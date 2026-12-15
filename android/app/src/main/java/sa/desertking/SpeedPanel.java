@@ -209,7 +209,15 @@ public final class SpeedPanel implements LocationListener, Runnable
     final int w = mPanel.getMeasuredWidth();
     final int h = mPanel.getMeasuredHeight();
     // In portrait the row of buttons fills the bottom: one step higher.
-    final int bottom = b[1] - r[1] + button.getHeight() - (wide ? 0 : dp(72));
+    int bottom = b[1] - r[1] + button.getHeight() - (wide ? 0 : dp(72));
+    // The card of a place has its own row of buttons at the bottom.
+    final View card = mActivity.findViewById(R.id.pp_buttons_fragment);
+    if (card != null && card.isShown() && card.getHeight() > 0)
+    {
+      card.getLocationInWindow(b);
+      if (b[1] - r[1] < mRoot.getHeight() - dp(4))
+        bottom = Math.min(bottom, b[1] - r[1] - dp(8));
+    }
     mPanel.setTranslationX(x < mRoot.getWidth() / 2 ? x + button.getWidth() + dp(12) : x - w - dp(12));
     mPanel.setTranslationY(bottom - h);
   }

@@ -123,6 +123,22 @@ def view(lat, lon, zoom):
         time.sleep(2)
 
 
+def drive(lat, lon, course):
+    """A fix with the way of the car, which «geo fix» does not give."""
+    def part(v, pos, neg, width):
+        a = abs(v)
+        return f"{int(a):0{width}d}{(a - int(a)) * 60:07.4f},{pos if v >= 0 else neg}"
+    t = time.gmtime()
+    place = f"{part(lat, 'N', 'S', 2)},{part(lon, 'E', 'W', 3)}"
+    body = [f"GPGGA,{time.strftime('%H%M%S', t)},{place},1,8,1.0,10,M,0,M,,",
+            f"GPRMC,{time.strftime('%H%M%S', t)},A,{place},45.0,{course:.1f},{time.strftime('%d%m%y', t)},,"]
+    for s in body:
+        c = 0
+        for ch in s:
+            c ^= ord(ch)
+        adb("emu", "geo", "nmea", f"${s}*{c:02X}")
+
+
 def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
@@ -347,7 +363,7 @@ shot("recording")
 menu("المنزل")
 expect("لم يُحدَّد", 5)
 shot("home-not-set")
-tap("إلغاء")
+tap("ألغ")
 sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
 time.sleep(8)
 shot("place-card-home")
@@ -376,7 +392,7 @@ sh("input tap 60 1020")  # my position
 time.sleep(2)
 tap("الشمال للأعلى")
 for i in range(14):
-    fix(26.3993, 50.1528 + i * 0.0004)
+    drive(26.3993, 50.1528 + i * 0.0004, 90)
     time.sleep(1.2)
 time.sleep(8)
 expect("الخريطة تدور مع اتجاه السيارة")
@@ -469,6 +485,9 @@ for _ in range(3):
         break
     sh("input keyevent BACK")
     time.sleep(1.5)
+tap("إيقاف تسجيل المسار")
+tap("احفظ")
+time.sleep(2)
 menu("الإعدادات")
 tap("الملاحة")
 time.sleep(1)
