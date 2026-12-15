@@ -123,20 +123,25 @@ def view(lat, lon, zoom):
         time.sleep(2)
 
 
-def drive(lat, lon, course):
-    """A fix with the way of the car, which «geo fix» does not give."""
-    def part(v, pos, neg, width):
-        a = abs(v)
-        return f"{int(a):0{width}d}{(a - int(a)) * 60:07.4f},{pos if v >= 0 else neg}"
-    t = time.gmtime()
-    place = f"{part(lat, 'N', 'S', 2)},{part(lon, 'E', 'W', 3)}"
-    body = [f"GPGGA,{time.strftime('%H%M%S', t)},{place},1,8,1.0,10,M,0,M,,",
-            f"GPRMC,{time.strftime('%H%M%S', t)},A,{place},45.0,{course:.1f},{time.strftime('%d%m%y', t)},,"]
-    for s in body:
-        c = 0
-        for ch in s:
-            c ^= ord(ch)
-        adb("emu", "geo", "nmea", f"${s}*{c:02X}")
+def drive(lat, lon, course, last=False):
+    """A fix with the way of the car, which «geo fix» does not give: GpsState by the emulator's own gRPC port."""
+    import struct
+    import grpc
+    body = b"\x08" + (b"\x01" if last else b"\x00")  # last: the emulator repeats its own place again
+    for field, value in ((2, lat), (3, lon), (4, 23.0), (5, course), (6, 10.0)):
+        body += bytes([field << 3 | 1]) + struct.pack("<d", value)
+    body += b"\x38\x08"
+    with grpc.insecure_channel("localhost:8554") as channel:
+        channel.unary_unary("/android.emulation.control.EmulatorController/setGps",
+                            request_serializer=lambda m: m, response_deserializer=lambda m: m)(body, timeout=10)
+
+
+def light():
+    """How light the map is: 0 black, 255 white."""
+    import io
+    from PIL import Image, ImageStat
+    im = Image.open(io.BytesIO(adb("exec-out", "screencap", "-p"))).convert("L").crop((500, 250, 1400, 850))
+    return ImageStat.Stat(im).mean[0]
 
 
 def fix(lat, lon):
@@ -395,13 +400,16 @@ tap("الشمال للأعلى")
 for i in range(14):
     drive(26.3993, 50.1528 + i * 0.0004, 90)
     time.sleep(1.2)
-time.sleep(8)
+for i in range(6):  # the car goes on while the picture is taken
+    drive(26.3993, 50.1584 + i * 0.0002, 90)
+    time.sleep(1)
 expect("الخريطة تدور مع اتجاه السيارة")
 shot("direction-heading")
 tap("الخريطة تدور مع اتجاه السيارة")
 time.sleep(8)
 expect("الشمال للأعلى")
 shot("direction-north")
+drive(26.3993, 50.1594, 90, last=True)
 layers("القمر الصناعي")
 menu("الرجوع على نفس المسار")
 time.sleep(2)
@@ -489,6 +497,10 @@ for _ in range(3):
 tap("إيقاف تسجيل المسار")
 tap("احفظ")
 time.sleep(2)
+sh("input keyevent BACK")  # the card of the saved track
+time.sleep(2)
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+time.sleep(4)
 menu("الإعدادات")
 tap("الملاحة")
 time.sleep(1)
@@ -515,6 +527,24 @@ time.sleep(1)
 sh(f"am start -n {PKG}/app.organicmaps.SplashActivity")
 time.sleep(5)
 expect("أنماط الخريطة")
+
+# Day and night by themselves: the clock of the device is moved, and the map is opened again.
+fix(26.3993, 50.1528)
+view(26.3993, 50.1528, 15)
+sh("settings put global auto_time 0")
+day = time.strftime("%m%d", time.gmtime())
+for name, clock in (("noon", "0900"), ("night", "1900")):  # UTC: 12:00 and 22:00 in Saudi Arabia
+    sh("input keyevent HOME")
+    print(name, sh(f"su 0 date -u {day}{clock}").strip())
+    time.sleep(2)
+    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+    time.sleep(12)
+    value = light()
+    ok = value > 150 if name == "noon" else value < 110
+    print("OK  " if ok else "FAIL", "auto theme", name, round(value))
+    if not ok:
+        failed.append("theme " + name)
+    shot("auto-" + name)
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)
