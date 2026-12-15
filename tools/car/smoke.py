@@ -363,6 +363,7 @@ for i in range(20):
     fix(26.3942 + i * 0.00027, 50.1528)
     time.sleep(1.2)
 expect("كم/س")
+expect("سرعة السيارة", 4)
 shot("recording")
 
 # Home: asked for once, then one tap in the menu.
@@ -372,6 +373,7 @@ shot("home-not-set")
 tap("ألغ")
 sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
 time.sleep(8)
+expect("سرعة السيارة", 4)
 shot("place-card-home")
 tap("المنزل / العمل")
 time.sleep(1)

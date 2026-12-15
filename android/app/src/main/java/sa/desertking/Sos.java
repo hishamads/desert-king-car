@@ -134,6 +134,7 @@ public final class Sos
   {
     final MaterialButton b = new MaterialButton(a);
     b.setText(title);
+    b.setTextColor(0xFFFFFFFF); // The theme of the night writes dark on green.
     b.setOnClickListener(v -> act.run());
     box.addView(b, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                                                 ViewGroup.LayoutParams.WRAP_CONTENT));

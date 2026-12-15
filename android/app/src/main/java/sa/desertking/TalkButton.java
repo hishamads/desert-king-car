@@ -22,6 +22,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 public final class TalkButton implements Radio.Listener, View.OnAttachStateChangeListener
 {
   static final int GREEN = 0xFF2E7D32;
+  private static final int GREEN_NIGHT = 0xFF66BB6A;
   static final int RED = 0xFFD32F2F;
   static final int ORANGE = 0xFFEF6C00;
 
@@ -106,7 +107,7 @@ public final class TalkButton implements Radio.Listener, View.OnAttachStateChang
   {
     return r.isTalking() ? RED
         : !r.talker().isEmpty() ? ORANGE
-        : r.isOnline() ? GREEN
+        : r.isOnline() ? (ThemeUtils.isNightTheme() ? GREEN_NIGHT : GREEN)
                        : ThemeUtils.getColor(c, R.attr.iconTint);
   }
 
