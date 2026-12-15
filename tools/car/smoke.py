@@ -53,9 +53,11 @@ def nodes():
 def find(text, wait=12):
     end = time.time() + wait
     while time.time() < end:
-        for n in nodes():
-            if text in n.get("text", "") or text in n.get("content-desc", ""):
-                return [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
+        seen = nodes()
+        same = [n for n in seen if text in (n.get("text"), n.get("content-desc"))]
+        part = [n for n in seen if text in n.get("text", "") or text in n.get("content-desc", "")]
+        for n in same + part:
+            return [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
         time.sleep(1)
     return None
 
@@ -157,7 +159,7 @@ shot("off-track")
 tap("ملك الصحراء")
 tap("إيقاف تسجيل المسار")
 shot("save-track")
-tap("حفظ")
+tap("احفظ")
 tap("ملك الصحراء")
 tap("حفظ نقطة هنا")
 tap("بئر")
