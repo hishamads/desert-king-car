@@ -564,9 +564,10 @@ public final class Radio
       c.setRequestMethod(method);
       c.setRequestProperty("X-Ably-Version", "2");
       c.setRequestProperty("Authorization", "Basic " + base64(key().getBytes(StandardCharsets.UTF_8)));
+      // The key serves only devices that say who they are, for reading too.
+      c.setRequestProperty("X-Ably-ClientId", base64(deviceId().getBytes(StandardCharsets.UTF_8)));
       if (body != null)
       {
-        c.setRequestProperty("X-Ably-ClientId", base64(deviceId().getBytes(StandardCharsets.UTF_8)));
         c.setRequestProperty("Content-Type", "application/json");
         c.setDoOutput(true);
         try (OutputStream o = c.getOutputStream())
@@ -619,10 +620,19 @@ public final class Radio
     return j;
   }
 
+  /**
+   * Android writes «/» as «\\/». Silence is a long row of «/» in base64, and inside the second JSON each
+   * would become four bytes: more than a message of the channel may hold.
+   */
+  private static String compact(String json)
+  {
+    return json.replace("\\/", "/");
+  }
+
   private void publish(String channel, String name, String data, @Nullable JSONObject extras, int tries,
                        @Nullable Sent sent)
   {
-    final JSONObject body = json("name", name, "data", data, "clientId", deviceId());
+    final JSONObject body = json("name", name, "data", compact(data), "clientId", deviceId());
     if (extras != null)
       try
       {
@@ -640,7 +650,7 @@ public final class Radio
         {
           if (i > 0)
             Thread.sleep(1500L * i);
-          request("POST", REST + encode(channel) + "/messages", body.toString());
+          request("POST", REST + encode(channel) + "/messages", compact(body.toString()));
           ok = true;
         }
         catch (IOException ignored)
