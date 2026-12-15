@@ -42,6 +42,26 @@ public class LayerBottomSheetItem
         drawableResId = R.drawable.ic_layers_satellite;
         yield R.string.dk_satellite;
       }
+      case RELIEF ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_relief;
+        yield R.string.dk_relief;
+      }
+      case PLANTS ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_plants;
+        yield R.string.dk_plants;
+      }
+      case WATER ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_water;
+        yield R.string.dk_water;
+      }
+      case RAIN ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_rain;
+        yield R.string.dk_rain;
+      }
       case OUTDOORS ->
       {
         drawableResId = R.drawable.ic_layers_outdoors;

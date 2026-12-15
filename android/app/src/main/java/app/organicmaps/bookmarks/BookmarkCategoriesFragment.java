@@ -496,6 +496,12 @@ public class BookmarkCategoriesFragment extends BaseMwmRecyclerFragment<Bookmark
   }
 
   @Override
+  public void onCampsButtonClick()
+  {
+    sa.desertking.DesertKing.addCamps(requireActivity());
+  }
+
+  @Override
   public void onExportButtonClick()
   {
     BookmarksSharingHelper.INSTANCE.prepareBookmarkCategoriesForSharing(requireActivity());

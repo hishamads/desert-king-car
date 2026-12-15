@@ -541,6 +541,30 @@
         android:enabled="true"
         android:stopWithTask="false"/>
 
+    <activity
+        android:name="sa.desertking.RadioActivity"
+        android:theme="@style/MwmTheme.WindowBg"
+        android:configChanges="orientation|screenLayout|screenSize"
+        android:label="@string/dk_radio"
+        android:launchMode="singleTop"
+        android:parentActivityName="app.organicmaps.MwmActivity"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name="sa.desertking.RadioSettingsActivity"
+        android:theme="@style/MwmTheme.WindowBg"
+        android:configChanges="orientation|screenLayout|screenSize"
+        android:label="@string/dk_radio"
+        android:parentActivityName="sa.desertking.RadioActivity" />
+
+    <service
+        android:name="sa.desertking.RadioService"
+        android:foregroundServiceType="specialUse"
+        android:exported="false">
+      <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="A radio channel between cars that has to stay connected behind other apps"/>
+    </service>
+
     <service
         android:name="sa.desertking.FloatService"
         android:foregroundServiceType="specialUse"

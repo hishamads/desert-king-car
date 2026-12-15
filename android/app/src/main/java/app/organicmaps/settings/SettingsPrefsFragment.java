@@ -34,6 +34,7 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
     super.onResume();
     updateProfileSettingsPrefsSummary();
     updateAboutSummary();
+    getPreference("dk_update").setSummary("نسختك الحالية: بناء " + getString(R.string.dk_build));
   }
 
   @Override
@@ -43,6 +44,10 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
     if (key != null && key.equals(getString(R.string.pref_osm_profile)))
     {
       startActivity(new Intent(requireActivity(), ProfileActivity.class));
+    }
+    else if ("dk_update".equals(key))
+    {
+      sa.desertking.DesertKing.update(requireActivity());
     }
     else if (key != null && key.equals(getString(R.string.pref_about)))
     {

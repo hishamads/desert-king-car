@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto">
+
+  <SwitchPreferenceCompat
+    android:key="dk_radio_on"
+    android:persistent="false"
+    android:title="@string/dk_radio_on"
+    android:summary="@string/dk_radio_on_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_radio"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="radio_freq"
+    android:persistent="false"
+    android:title="@string/dk_frequency"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="radio_name"
+    android:persistent="false"
+    android:title="@string/dk_my_name"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="radio_pin"
+    android:persistent="false"
+    android:title="@string/dk_pin"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_radio_toggle"
+    android:persistent="false"
+    android:title="@string/dk_toggle"
+    android:summary="@string/dk_toggle_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_radio_button"
+    android:persistent="false"
+    android:title="@string/dk_mic_button"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_mic"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="dk_boost"
+    android:persistent="false"
+    android:title="@string/dk_boost"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="dk_mic_test"
+    android:persistent="false"
+    android:title="@string/dk_mic_test"
+    android:summary="@string/dk_mic_test_summary"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="dk_share_channel"
+    android:persistent="false"
+    android:title="@string/dk_share_channel"
+    app:icon="@drawable/ic_dk_devices"
+    app:singleLineTitle="false" />
+
+</androidx.preference.PreferenceScreen>

@@ -94,6 +94,14 @@ public class SearchFragment extends BaseMwmFragment implements SearchListener, C
         return;
       }
 
+      if (sa.desertking.DesertKing.isLink(query))
+      {
+        stopSearch();
+        sa.desertking.DesertKing.openText(requireActivity(), query);
+        requireActivity().finish();
+        return;
+      }
+
       if (tryRecognizeHiddenCommand(query))
       {
         mSearchAdapter.clear();

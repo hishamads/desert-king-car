@@ -142,6 +142,8 @@ public class PlacePageView extends Fragment
   // Details.
   private MaterialTextView mTvLatlon;
   private MaterialTextView mTvElevation;
+  private MaterialTextView mTvWeather;
+  private String mWeatherPlace = "";
   private double mElevationLat = Double.NaN;
   private double mElevationLon;
   private View mWifi;
@@ -299,6 +301,11 @@ public class PlacePageView extends Fragment
     mToolbar = mFrame.findViewById(R.id.toolbar);
     mTvSubtitle = mPreview.findViewById(R.id.tv__subtitle);
     mTvElevation = mPreview.findViewById(R.id.tv__place_elevation);
+    mTvWeather = mPreview.findViewById(R.id.tv__place_weather);
+    mTvWeather.setOnClickListener(v -> {
+      final String place = mMapObject.isMyPosition() ? "موقعك" : mMapObject.getTitle();
+      sa.desertking.Weather.show(requireActivity(), mMapObject.getLat(), mMapObject.getLon(), place);
+    });
     mTvOpenState = mPreview.findViewById(R.id.tv__open_state);
 
     View directionFrame = mPreview.findViewById(R.id.direction_frame);
@@ -993,6 +1000,27 @@ public class PlacePageView extends Fragment
     });
   }
 
+  /** The weather of the place, when there is internet. A tap opens the next days. */
+  private void refreshWeather(double lat, double lon)
+  {
+    final String place = Math.round(lat * 100) + "," + Math.round(lon * 100);
+    if (place.equals(mWeatherPlace))
+      return;
+    mWeatherPlace = place;
+    mTvWeather.setVisibility(View.GONE);
+    sa.desertking.Weather.line(lat, lon, line -> {
+      if (!isAdded() || !place.equals(mWeatherPlace))
+        return;
+      if (line == null)
+      {
+        mWeatherPlace = "";
+        return;
+      }
+      mTvWeather.setText(line);
+      mTvWeather.setVisibility(View.VISIBLE);
+    });
+  }
+
   /** «26.39, 50.15» inside Arabic text would be shown as «50.15, 26.39»: the isolate keeps the order. */
   private static String keepOrder(String s)
   {
@@ -1004,7 +1032,15 @@ public class PlacePageView extends Fragment
     final double lat = mMapObject.getLat();
     final double lon = mMapObject.getLon();
     if (!mMapObject.isTrack())
+    {
       refreshElevation(lat, lon);
+      refreshWeather(lat, lon);
+    }
+    else
+    {
+      mWeatherPlace = "";
+      mTvWeather.setVisibility(View.GONE);
+    }
     final String name = mMapObject.getName();
     String latLon = Framework.nativeFormatLatLon(lat, lon, name, mCoordsFormat.getId());
     if (latLon == null) // Some coordinates couldn't be converted to UTM and MGRS
@@ -1385,8 +1421,20 @@ public class PlacePageView extends Fragment
       MenuBottomSheetFragment.newInstance(TRACK_SHARE_MENU_ID, getString(R.string.share_track))
           .show(getChildFragmentManager(), TRACK_SHARE_MENU_ID);
     }
+    else if (placeShareItems().size() > 1)
+      MenuBottomSheetFragment.newInstance(PLACE_SHARE_MENU_ID, getString(R.string.share))
+          .show(getChildFragmentManager(), PLACE_SHARE_MENU_ID);
     else
       SharingUtils.shareMapObject(requireContext(), mMapObject);
+  }
+
+  private static final String PLACE_SHARE_MENU_ID = "PLACE_SHARE_MENU_BOTTOM_SHEET";
+
+  private ArrayList<MenuBottomSheetItem> placeShareItems()
+  {
+    final MapObject shared = mMapObject;
+    return sa.desertking.DesertKing.shareItems(requireActivity(), shared,
+                                               () -> SharingUtils.shareMapObject(requireContext(), shared));
   }
 
   private void onShareTrackSelected(long trackId, KmlFileType kmlFileType)
@@ -1401,6 +1449,7 @@ public class PlacePageView extends Fragment
     return switch (id)
     {
       case TRACK_SHARE_MENU_ID -> getTrackShareMenuItems();
+      case PLACE_SHARE_MENU_ID -> placeShareItems();
       default -> null;
     };
   }

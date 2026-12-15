@@ -8,7 +8,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
@@ -17,7 +17,6 @@ import app.organicmaps.sdk.util.SharedPropertiesUtils;
 import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.Utils;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetFragment;
-import app.organicmaps.widget.recycler.SpanningLinearLayoutManager;
 import com.google.android.material.button.MaterialButton;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,8 +47,8 @@ public class ToggleMapLayerFragment extends Fragment
   private void initRecycler(@NonNull View root)
   {
     RecyclerView recycler = root.findViewById(R.id.recycler);
-    RecyclerView.LayoutManager layoutManager =
-        new SpanningLinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false);
+    // Two rows of four.
+    RecyclerView.LayoutManager layoutManager = new GridLayoutManager(requireContext(), 4);
     recycler.setLayoutManager(layoutManager);
     mAdapter = new LayersAdapter(getLayersItems());
     recycler.setAdapter(mAdapter);
@@ -74,6 +73,7 @@ public class ToggleMapLayerFragment extends Fragment
     SharedPropertiesUtils.setLayerMarkerShownForLayerMode(mode);
     mode.setEnabled(context, !mode.isEnabled(context));
     sa.desertking.DesertKing.onLayersChanged();
+    sa.desertking.DesertKing.explainLayer(context, mode);
     // TODO: dirty hack :(
     if (mode == Mode.OUTDOORS)
       ThemeSwitcher.INSTANCE.restart(true);

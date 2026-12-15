@@ -507,6 +507,11 @@ public class PlacePageController
     {
     case BOOKMARK_SAVE, BOOKMARK_DELETE -> onBookmarkBtnClicked();
     case TRACK_DELETE -> onTrackRemoveClicked();
+    case TRACK_FOLLOW ->
+    {
+      if (mMapObject != null && mMapObject.isTrack())
+        sa.desertking.DesertKing.followTrack(requireActivity(), ((Track) mMapObject).getTrackId(), mMapObject.getTitle());
+    }
     case BACK -> onBackBtnClicked();
     case ROUTE_FROM -> onRouteFromBtnClicked();
     case ROUTE_TO -> onRouteToBtnClicked();
@@ -714,7 +719,10 @@ public class PlacePageController
         buttons.add(mapObject.isBookmark() ? PlacePageButtons.ButtonType.BOOKMARK_DELETE
                                            : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
         if (mapObject.isTrack())
+        {
+          buttons.add(PlacePageButtons.ButtonType.TRACK_FOLLOW);
           buttons.add(PlacePageButtons.ButtonType.TRACK_DELETE);
+        }
       }
 
       if (needToShowRoutingButtons)

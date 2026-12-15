@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «اللاسلكي»: the channel on one side, its messages on the other. One above the other in portrait (RadioFragment). -->
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:id="@+id/radio_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:baselineAligned="false"
+  android:orientation="horizontal">
+
+  <LinearLayout
+    android:id="@+id/radio_channel"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="2"
+    android:background="?cardBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/margin_base">
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+      android:id="@+id/radio_power"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:text="@string/dk_radio_on"
+      android:textAppearance="@style/MwmTextAppearance.Body1" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/radio_frequency"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/margin_half"
+      android:background="?selectableItemBackground"
+      android:gravity="center"
+      android:padding="@dimen/margin_half"
+      android:textAppearance="@style/MwmTextAppearance.Headline6"
+      android:textSize="30sp"
+      tools:text="146.520" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/radio_state"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center"
+      android:textAppearance="@style/MwmTextAppearance.Body2"
+      tools:text="متصل" />
+
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+      android:id="@+id/radio_talk"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:contentDescription="@string/dk_talk"
+      app:fabCustomSize="112dp"
+      app:maxImageSize="56dp"
+      app:srcCompat="@drawable/ic_dk_mic"
+      app:tint="@android:color/white" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/radio_talk_hint"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/margin_half"
+      android:gravity="center"
+      android:textAppearance="@style/MwmTextAppearance.Body3"
+      tools:text="اضغط مطولًا وتكلّم" />
+
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+    <LinearLayout
+      android:id="@+id/radio_members"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical" />
+  </LinearLayout>
+
+  <View
+    android:layout_width="1dp"
+    android:layout_height="match_parent"
+    android:background="?dividerHorizontal" />
+
+  <LinearLayout
+    android:id="@+id/radio_chat"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="3"
+    android:orientation="vertical">
+
+    <ScrollView
+      android:id="@+id/radio_scroll"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:fillViewport="true">
+
+      <LinearLayout
+        android:id="@+id/radio_messages"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/margin_half" />
+    </ScrollView>
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:background="?cardBackground"
+      android:gravity="center_vertical"
+      android:orientation="horizontal"
+      android:paddingHorizontal="@dimen/margin_half">
+
+      <ImageButton
+        android:id="@+id/radio_place"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/dk_send_my_place"
+        app:srcCompat="@drawable/ic_dk_place" />
+
+      <ImageButton
+        android:id="@+id/radio_note"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/dk_voice_note"
+        app:srcCompat="@drawable/ic_dk_mic" />
+
+      <EditText
+        android:id="@+id/radio_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:background="@null"
+        android:hint="@string/dk_write"
+        android:imeOptions="actionSend|flagNoExtractUi"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:minHeight="56dp"
+        android:textAppearance="@style/MwmTextAppearance.Body1" />
+
+      <ImageButton
+        android:id="@+id/radio_send"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="?selectableItemBackgroundBorderless"
+        android:contentDescription="@string/dk_send"
+        app:srcCompat="@drawable/ic_dk_send" />
+    </LinearLayout>
+  </LinearLayout>
+</LinearLayout>

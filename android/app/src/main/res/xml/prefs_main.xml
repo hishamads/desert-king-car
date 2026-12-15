@@ -11,13 +11,6 @@
     tools:summary="LongLongUsernameHere" />
 
   <PreferenceScreen
-    android:key="pref_screen_desertking"
-    android:title="@string/dk_title"
-    app:fragment="app.organicmaps.settings.DesertKingSettingsFragment"
-    app:icon="@drawable/ic_dk_crown"
-    android:summary="@string/dk_prefs_summary" />
-
-  <PreferenceScreen
       android:key="pref_screen_nav"
       android:title="@string/prefs_group_route"
       app:fragment="app.organicmaps.settings.NavigationSettingsFragment"
@@ -37,6 +30,13 @@
     app:fragment="app.organicmaps.settings.InterfaceSettingsFragment"
     app:icon="@drawable/ic_phone_android"
     android:summary="@string/prefs_group_interface_summary" />
+
+  <PreferenceScreen
+    android:key="pref_screen_radio"
+    android:title="@string/dk_radio_settings"
+    app:fragment="sa.desertking.RadioSettingsFragment"
+    app:icon="@drawable/ic_dk_radio"
+    android:summary="@string/dk_radio_settings_summary" />
 
   <PreferenceScreen
       android:key="pref_screen_data_management"
@@ -65,6 +65,12 @@
     app:fragment="app.organicmaps.settings.AdvancedSettingsFragment"
     app:icon="@drawable/ic_settings_dark"
     android:summary="@string/prefs_group_advanced_summary" />
+
+  <Preference
+    android:key="dk_update"
+    android:title="@string/dk_update"
+    app:icon="@drawable/ic_dk_update"
+    app:singleLineTitle="false" />
 
   <Preference
     android:key="@string/pref_about"

@@ -1,19 +1,14 @@
 package sa.desertking;
 
 import android.app.Activity;
-import android.app.Application;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.net.Uri;
-import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
-import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
@@ -39,7 +34,6 @@ import app.organicmaps.sdk.bookmarks.data.MapObject;
 import app.organicmaps.sdk.location.LocationHelper;
 import app.organicmaps.sdk.location.LocationListener;
 import app.organicmaps.sdk.location.LocationState;
-import app.organicmaps.sdk.location.TrackRecorder;
 import app.organicmaps.sdk.maplayer.Mode;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.settings.MapLanguageCode;
@@ -47,34 +41,26 @@ import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.LocationUtils;
 import app.organicmaps.search.SearchActivity;
-import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 /**
- * Everything «ملك الصحراء» adds to the CoMaps map screen: the 👑 button and its menu, Google links,
- * the way back along a recorded walk, points with a category, the web app's pane, the floating
- * button and updates. MwmActivity only creates it and passes a few events on.
+ * What «ملك الصحراء» adds to the map: Google links, the way back along a recorded walk, following a
+ * saved track, points with a category, the weather. Each is reached from CoMaps' own menus; MwmActivity
+ * creates this and passes the choices on.
  */
-public final class DesertKing implements WebPanel.Host
+public final class DesertKing
 {
-  public static final String MENU_ID = "DESERT_KING_MENU";
-
   private static final String[][] CATEGORIES = {
       {"🚙", "السيارة"}, {"⛺", "مخيم"},      {"💧", "بئر / ماء"}, {"🌳", "شجرة"},   {"🪨", "صخرة"},    {"⛰️", "جبل"},
       {"🏞️", "وادي"},     {"🕳️", "كهف / دحل"}, {"🏜️", "غراز / رمل"}, {"🌄", "مطل"},    {"🚧", "بوابة / مدخل"}, {"🚩", "نقطة التقاء"},
@@ -87,7 +73,6 @@ public final class DesertKing implements WebPanel.Host
 
   private final TextView mCredit;
   private final PathGuide mGuide;
-  private final WebPanel mWeb;
   @Nullable
   private LocationListener mWaiting;
 
@@ -101,57 +86,11 @@ public final class DesertKing implements WebPanel.Host
     // The map engine takes its own few words («my position», «map point») once, at the start.
     if (!chosen.isEmpty())
       OrganicMaps.sAppLocale = chosen.get(0);
-    if (!sWatching)
-    {
-      sWatching = true;
-      activity.getApplication().registerActivityLifecycleCallbacks(new AppVisibility());
-    }
+    Alerts.watch(activity.getApplication());
     if (!first)
       return;
     p.edit().putBoolean("arabic", true).apply();
     AppCompatDelegate.setApplicationLocales(chosen);
-  }
-
-  private static boolean sWatching;
-
-  /** The floating button shows only while no screen of this app does: neither the map nor the settings. */
-  private static final class AppVisibility implements Application.ActivityLifecycleCallbacks
-  {
-    private int mStarted;
-
-    @Override
-    public void onActivityStarted(@NonNull Activity a)
-    {
-      if (++mStarted == 1)
-        FloatService.setAppVisible(true);
-    }
-
-    @Override
-    public void onActivityStopped(@NonNull Activity a)
-    {
-      if (--mStarted == 0)
-        FloatService.setAppVisible(false);
-    }
-
-    @Override
-    public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state)
-    {}
-
-    @Override
-    public void onActivityResumed(@NonNull Activity a)
-    {}
-
-    @Override
-    public void onActivityPaused(@NonNull Activity a)
-    {}
-
-    @Override
-    public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state)
-    {}
-
-    @Override
-    public void onActivityDestroyed(@NonNull Activity a)
-    {}
   }
 
   public DesertKing(@NonNull MwmActivity activity)
@@ -172,7 +111,6 @@ public final class DesertKing implements WebPanel.Host
     sCurrent = this;
 
     mGuide = new PathGuide(activity, root);
-    mWeb = new WebPanel(activity, root, this);
 
     final SharedPreferences p = FloatService.prefs(activity);
     if (!p.getBoolean("streets", false))
@@ -192,8 +130,12 @@ public final class DesertKing implements WebPanel.Host
 
   public void onStart()
   {
-    if (isWebAuto(mActivity))
-      mWeb.warm();
+    Radio.get(mActivity).start();
+    if (sText != null || sPlace != null)
+      new Handler(Looper.getMainLooper()).postDelayed(() -> {
+        if (sCurrent == this)
+          doAsked();
+      }, 400);
     FloatService.ensure(mActivity);
   }
 
@@ -216,6 +158,17 @@ public final class DesertKing implements WebPanel.Host
   {
     if (sCurrent != null)
       sCurrent.mCredit.setVisibility(Mode.SATELLITE.isEnabled(sCurrent.mActivity) ? View.VISIBLE : View.GONE);
+  }
+
+  /** What a layer needs or shows, when that is not plain from its name. */
+  public static void explainLayer(@NonNull Context c, @NonNull Mode mode)
+  {
+    if (!mode.isEnabled(c))
+      return;
+    if (mode == Mode.PLANTS || mode == Mode.WATER)
+      Alerts.toast(c, "تظهر من مستوى المنطقة وأقرب، وتحتاج إنترنت");
+    else if (mode == Mode.RAIN)
+      Alerts.toast(c, "أزرق: مطر متوقع خلال 6 ساعات، وكل ما غمق زاد. تحتاج إنترنت");
   }
 
   private interface WithPosition
@@ -268,12 +221,6 @@ public final class DesertKing implements WebPanel.Host
       MwmApplication.from(mActivity).getLocationHelper().removeListener(mWaiting);
     mWaiting = null;
     mGuide.destroy(finishing);
-    mWeb.destroy(finishing);
-  }
-
-  public boolean onBackPressed()
-  {
-    return mWeb.back();
   }
 
   /** A Google link opened with the app, or a text shared to it. */
@@ -299,67 +246,22 @@ public final class DesertKing implements WebPanel.Host
 
   // ---------------------------------------------------------------- menu
 
-  /** The rows of the 👑 menu, shown in CoMaps' own bottom sheet. */
-  @NonNull
-  public ArrayList<MenuBottomSheetItem> menuItems()
+  /** Added to the main menu of the map. */
+  public void addMenuItems(@NonNull List<MenuBottomSheetItem> l)
   {
-    final boolean recording = TrackRecorder.nativeIsTrackRecordingEnabled();
-    final boolean hiking = isHikingMap(mActivity);
-    final ArrayList<MenuBottomSheetItem> l = new ArrayList<>();
-    l.add(new MenuBottomSheetItem(R.string.dk_where, R.drawable.ic_navigation, this::askWhere));
-    l.add(new MenuBottomSheetItem(R.string.dk_web, R.drawable.ic_dk_radio, this::openWeb));
-    l.add(new MenuBottomSheetItem(recording ? R.string.dk_record_stop : R.string.dk_record,
-                                  recording ? R.drawable.ic_track_recording_on : R.drawable.ic_track_recording_off,
-                                  mActivity::toggleTrackRecording));
     if (mGuide.active())
       l.add(new MenuBottomSheetItem(R.string.dk_back_stop, R.drawable.ic_close, mGuide::stop));
     else
       l.add(new MenuBottomSheetItem(R.string.dk_back, R.drawable.ic_dk_back, this::goBack));
     l.add(new MenuBottomSheetItem(R.string.dk_point, R.drawable.ic_bookmark_add, this::savePoint));
-    l.add(new MenuBottomSheetItem(hiking ? R.string.dk_hiking_stop : R.string.dk_hiking,
-                                  R.drawable.ic_dk_hiking, () -> setHiking(!hiking)));
-    l.add(new MenuBottomSheetItem(R.string.dk_update, R.drawable.ic_dk_update, () -> update(mActivity)));
-    return l;
+    l.add(new MenuBottomSheetItem(R.string.dk_radio, R.drawable.ic_dk_radio, Radio.get(mActivity).unread(),
+                                  () -> mActivity.startActivity(new Intent(mActivity, RadioActivity.class))));
+    l.add(new MenuBottomSheetItem(R.string.dk_weather, R.drawable.ic_dk_weather,
+                                  () -> withPosition(me -> Weather.show(mActivity, me.getLat(), me.getLon(), "موقعك"))));
+    l.add(new MenuBottomSheetItem(R.string.dk_sos, R.drawable.ic_dk_sos, () -> Sos.open(mActivity)));
   }
 
-  private void openWeb()
-  {
-    try
-    {
-      mWeb.show();
-    }
-    catch (RuntimeException e)
-    {
-      toast("هذه الشاشة ليس فيها محرك ويب");
-    }
-  }
-
-  private void setHiking(boolean on)
-  {
-    setHikingMap(mActivity, on, true);
-    toast(on ? "خريطة الهايكنج وخطوط الارتفاع مفعّلة" : "رجعت الخريطة العادية");
-    if (on && !TrackRecorder.nativeIsTrackRecordingEnabled())
-      new MaterialAlertDialogBuilder(mActivity)
-          .setMessage("أبدأ تسجيل المسار؟ بعدها تقدر ترجع على نفس الطريق.")
-          .setPositiveButton("ابدأ التسجيل", (d, w) -> mActivity.toggleTrackRecording())
-          .setNegativeButton("لا", null)
-          .show();
-  }
-
-  // ---------------------------------------------------------------- settings (also used by the settings page)
-
-  public static boolean isHikingMap(@NonNull Context c)
-  {
-    return Mode.OUTDOORS.isEnabled(c);
-  }
-
-  /** @param mapOnScreen false from the settings page, where the map is not drawn at that moment. */
-  public static void setHikingMap(@NonNull Context c, boolean on, boolean mapOnScreen)
-  {
-    Mode.OUTDOORS.setEnabled(c, on);
-    Mode.ISOLINES.setEnabled(c, on);
-    ThemeSwitcher.INSTANCE.restart(mapOnScreen);
-  }
+  // ---------------------------------------------------------------- settings
 
   public static boolean isFloat(@NonNull Context c)
   {
@@ -385,16 +287,6 @@ public final class DesertKing implements WebPanel.Host
     return false;
   }
 
-  public static boolean isWebAuto(@NonNull Context c)
-  {
-    return FloatService.prefs(c).getBoolean("web_auto", false);
-  }
-
-  public static void setWebAuto(@NonNull Context c, boolean on)
-  {
-    FloatService.prefs(c).edit().putBoolean("web_auto", on).apply();
-  }
-
   public static void update(@NonNull Activity a)
   {
     Updater.check(a);
@@ -402,29 +294,57 @@ public final class DesertKing implements WebPanel.Host
 
   // ---------------------------------------------------------------- where to
 
-  private void askWhere()
+  /** True for a link of Google Maps and the like, pasted into the search. */
+  public static boolean isLink(@NonNull String text)
   {
-    final EditText in = new EditText(mActivity);
-    in.setHint("الصق رابط قوقل، أو اكتب اسم المكان أو الإحداثيات");
-    in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-    in.setMaxLines(4);
-    final ClipboardManager cb = (ClipboardManager) mActivity.getSystemService(Context.CLIPBOARD_SERVICE);
-    final ClipData clip = cb == null ? null : cb.getPrimaryClip();
-    if (clip != null && clip.getItemCount() > 0)
-    {
-      final CharSequence t = clip.getItemAt(0).getText();
-      if (t != null && (GoogleLinks.isShort(t.toString()) || GoogleLinks.parse(t.toString()) != null))
-        in.setText(t);
-    }
-    final FrameLayout box = new FrameLayout(mActivity);
-    box.setPadding(dp(20), dp(8), dp(20), 0);
-    box.addView(in);
-    new MaterialAlertDialogBuilder(mActivity)
-        .setTitle("إلى أين؟")
-        .setView(box)
-        .setPositiveButton("ابحث", (d, w) -> go(in.getText().toString().trim()))
-        .setNegativeButton("إلغاء", null)
-        .show();
+    return GoogleLinks.findUrl(text) != null && (GoogleLinks.isShort(text) || GoogleLinks.parse(text) != null);
+  }
+
+  // Asked for on another screen: done when the map is there.
+  @Nullable
+  private static String sText;
+  @Nullable
+  private static GoogleLinks.Point sPlace;
+  private static boolean sGo;
+
+  /** Reads a link on the map screen. */
+  public static void openText(@NonNull Activity from, @NonNull String text)
+  {
+    sText = text;
+    sPlace = null;
+    toMap(from);
+  }
+
+  /** Shows a place on the map, or begins the way to it. */
+  public static void open(@NonNull Activity from, double lat, double lon, @NonNull String name, boolean go)
+  {
+    sText = null;
+    sPlace = new GoogleLinks.Point(lat, lon, name);
+    sGo = go;
+    toMap(from);
+  }
+
+  private static void toMap(Activity from)
+  {
+    if (from instanceof MwmActivity && sCurrent != null)
+      sCurrent.doAsked();
+    else
+      from.startActivity(new Intent(from, MwmActivity.class)
+                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));
+  }
+
+  private void doAsked()
+  {
+    final String text = sText;
+    final GoogleLinks.Point place = sPlace;
+    sText = null;
+    sPlace = null;
+    if (text != null)
+      go(text);
+    else if (place != null && sGo)
+      route(place, new ArrayList<>());
+    else if (place != null)
+      showPlace(place);
   }
 
   private void go(@NonNull String text)
@@ -445,7 +365,7 @@ public final class DesertKing implements WebPanel.Host
     }
     toast("أفتح الرابط…");
     new Thread(() -> {
-      final GoogleLinks.Result opened = open(url);
+      final GoogleLinks.Result opened = read(url);
       mActivity.runOnUiThread(() -> {
         if (mActivity.isFinishing() || mActivity.isDestroyed())
           return;
@@ -463,8 +383,13 @@ public final class DesertKing implements WebPanel.Host
 
   /** Follows a short link by hand, and reads coordinates from each address or else from the page. */
   @Nullable
-  private static GoogleLinks.Result open(@NonNull String address)
+  static GoogleLinks.Result read(@Nullable String address)
   {
+    if (address == null || address.isEmpty())
+      return null;
+    final GoogleLinks.Result plain = GoogleLinks.parse(address);
+    if (plain != null)
+      return plain;
     String url = address;
     try
     {
@@ -542,7 +467,6 @@ public final class DesertKing implements WebPanel.Host
 
   private void showPlace(GoogleLinks.Point p)
   {
-    mWeb.hide();
     final String url =
         String.format(Locale.US, "cm://map?v=1&ll=%.7f,%.7f&n=%s", p.lat, p.lon, Uri.encode(label(p)));
     if (Framework.nativeParseAndSetApiUrl(url) == RequestType.MAP)
@@ -551,7 +475,6 @@ public final class DesertKing implements WebPanel.Host
 
   private void route(GoogleLinks.Point dest, List<GoogleLinks.Point> stops)
   {
-    mWeb.hide();
     mGuide.stop();
     withPosition(me -> {
       final RoutingController rc = RoutingController.get();
@@ -614,7 +537,6 @@ public final class DesertKing implements WebPanel.Host
 
   private void guide(String name, List<double[]> pts, boolean reverse)
   {
-    mWeb.hide();
     if (RoutingController.get().isNavigating() || RoutingController.get().isPlanning())
       RoutingController.get().cancel();
     startLocation();
@@ -661,102 +583,80 @@ public final class DesertKing implements WebPanel.Host
         .show();
   }
 
-  // ---------------------------------------------------------------- asked by the web pane
+  // ---------------------------------------------------------------- saved tracks and places
 
-  @Override
-  public void route(String json)
+  /** «اتبع المسار» on the card of a saved track. */
+  public static void followTrack(@NonNull Activity a, long trackId, @NonNull String name)
   {
-    try
-    {
-      final JSONObject j = new JSONObject(json);
-      final List<GoogleLinks.Point> stops = new ArrayList<>();
-      final JSONArray a = j.getJSONArray("stops");
-      for (int i = 0; i < a.length(); i++)
-        stops.add(point(a.getJSONObject(i)));
-      route(point(j.getJSONObject("dest")), stops);
-    }
-    catch (JSONException e)
-    {
-      toast("تعذّر نقل الوجهة إلى الخريطة");
-    }
-  }
-
-  private static GoogleLinks.Point point(JSONObject j) throws JSONException
-  {
-    return new GoogleLinks.Point(j.getDouble("lat"), j.getDouble("lon"), j.optString("name", ""));
-  }
-
-  @Override
-  public void follow(String json)
-  {
-    try
-    {
-      final JSONObject j = new JSONObject(json);
-      final JSONArray a = j.getJSONArray("pts");
-      final List<double[]> pts = new ArrayList<>();
-      for (int i = 0; i < a.length(); i++)
-        pts.add(new double[] {a.getJSONArray(i).getDouble(0), a.getJSONArray(i).getDouble(1)});
-      final String name = j.optString("name", "مسار");
-      draw(name, pts);
-      guide(name, pts, false);
-    }
-    catch (JSONException e)
-    {
-      toast("تعذّر نقل المسار إلى الخريطة");
-    }
-  }
-
-  /** Puts the line on the CoMaps map as one of its tracks, once for each line. */
-  private void draw(String name, List<double[]> pts)
-  {
-    if (pts.size() < 2)
-      return;
-    // The same line, whichever way it is followed.
-    final double[] a = pts.get(0);
-    final double[] b = pts.get(pts.size() - 1);
-    final String key = String.format(Locale.US, "line_%d_%.5f_%.5f", pts.size(), a[0] + b[0], a[1] + b[1]);
-    final SharedPreferences p = FloatService.prefs(mActivity);
-    if (p.getBoolean(key, false))
-      return;
-    final StringBuilder s =
-        new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"DesertKing\" ")
-            .append("xmlns=\"http://www.topografix.com/GPX/1/1\"><trk><name>")
-            .append(name.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
-            .append("</name><trkseg>");
-    for (double[] q : pts)
-      s.append(String.format(Locale.US, "<trkpt lat=\"%.7f\" lon=\"%.7f\"/>", q[0], q[1]));
-    s.append("</trkseg></trk></gpx>");
-    if (load(name + ".gpx", s.toString()))
-      p.edit().putBoolean(key, true).apply();
-  }
-
-  @Override
-  public void importGpx(String name, String text)
-  {
-    new MaterialAlertDialogBuilder(mActivity)
-        .setMessage("أضيف هذه النقاط والمسارات إلى «الأماكن» في الخريطة؟")
-        .setPositiveButton("أضف", (d, w) -> toast(load(name, text) ? "أُضيفت إلى «الأماكن»" : "تعذّرت الإضافة"))
-        .setNegativeButton("لا", null)
+    final double[] p = BookmarkManager.nativeGetTrackPoints(trackId);
+    final List<double[]> pts = new ArrayList<>();
+    for (int i = 0; i + 1 < p.length; i += 2)
+      pts.add(new double[] {p[i], p[i + 1]});
+    new MaterialAlertDialogBuilder(a)
+        .setTitle(name)
+        .setPositiveButton("من البداية للنهاية",
+                           (d, w) -> {
+                             if (sCurrent != null)
+                               sCurrent.guide("〰 " + name, pts, false);
+                           })
+        .setNegativeButton("من النهاية للبداية",
+                           (d, w) -> {
+                             if (sCurrent != null)
+                               sCurrent.guide("🔙 " + name, pts, true);
+                           })
         .show();
   }
 
-  private boolean load(String name, String gpx)
+  /** «مواقع الكشتات» in the places: they come with the app. */
+  public static void addCamps(@NonNull Activity a)
   {
-    final String safe = name.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", " ").trim();
-    final File dir = new File(mActivity.getCacheDir(), "dk");
-    //noinspection ResultOfMethodCallIgnored
-    dir.mkdirs();
-    final File f = new File(dir, (safe.endsWith(".gpx") ? safe.substring(0, safe.length() - 4) : safe) + ".gpx");
-    try (Writer w = new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8))
+    final SharedPreferences p = FloatService.prefs(a);
+    if (p.getBoolean("camps", false))
+      new MaterialAlertDialogBuilder(a)
+          .setMessage("أُضيفت مواقع الكشتات من قبل. أضيفها مرة ثانية؟")
+          .setPositiveButton("أضف", (d, w) -> loadCamps(a))
+          .setNegativeButton(R.string.cancel, null)
+          .show();
+    else
+      loadCamps(a);
+  }
+
+  private static void loadCamps(Activity a)
+  {
+    final File f = new File(a.getCacheDir(), "مواقع الكشتات.gpx");
+    try (InputStream in = a.getAssets().open("dk/camps.gpx"); FileOutputStream out = new FileOutputStream(f))
     {
-      w.write(gpx);
+      final byte[] b = new byte[8192];
+      for (int n; (n = in.read(b)) > 0;)
+        out.write(b, 0, n);
     }
     catch (IOException e)
     {
-      return false;
+      Alerts.toast(a, "تعذّرت الإضافة");
+      return;
     }
     BookmarkManager.INSTANCE.loadBookmarksFile(f.getAbsolutePath(), true);
-    return true;
+    FloatService.prefs(a).edit().putBoolean("camps", true).apply();
+    Alerts.toast(a, "أُضيفت مواقع الكشتات");
+  }
+
+  /** Sends a place of the map to the others on the frequency, or to the user's own devices. */
+  @NonNull
+  public static ArrayList<MenuBottomSheetItem> shareItems(@NonNull Activity a, @NonNull MapObject o,
+                                                          @NonNull Runnable plain)
+  {
+    final String name = o.getName().isEmpty() ? "موقع" : o.getName().replaceAll("[\u2066-\u2069]", "");
+    final ArrayList<MenuBottomSheetItem> l = new ArrayList<>();
+    l.add(new MenuBottomSheetItem(R.string.share, R.drawable.ic_share, plain::run));
+    if (Radio.get(a).isOn())
+      l.add(new MenuBottomSheetItem(R.string.dk_share_radio, R.drawable.ic_dk_radio, () -> {
+        Radio.get(a).sendPlace(o.getLat(), o.getLon(), name);
+        Alerts.toast(a, "أُرسل الموقع على التردد " + Radio.get(a).frequency());
+      }));
+    if (!DeviceShare.channel(a).isEmpty())
+      l.add(new MenuBottomSheetItem(R.string.dk_share_devices, R.drawable.ic_dk_devices,
+                                    () -> DeviceShare.send(a, o.getLat(), o.getLon(), name)));
+    return l;
   }
 
   // ---------------------------------------------------------------- helpers

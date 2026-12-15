@@ -159,7 +159,7 @@ public class MapButtonsController extends Fragment
     final View desertKing = mFrame.findViewById(R.id.dk_button);
     if (desertKing != null)
     {
-      desertKing.setOnClickListener(v -> mMapButtonClickListener.onMapButtonClick(MapButtons.desertKing));
+      sa.desertking.TalkButton.bind(desertKing);
       mButtonsMap.put(MapButtons.desertKing, desertKing);
     }
     mMapButtonsViewModel.setTopButtonsMarginTop(-1);
@@ -276,8 +276,8 @@ public class MapButtonsController extends Fragment
       break;
     case search: mSearchWheel.show(show);
     case bookmarks:
-    case desertKing:
     case menu: UiUtils.showIf(show, buttonView); break;
+    case desertKing: sa.desertking.TalkButton.setAllowed(buttonView, show); break;
     case trackRecordingStatus:
       UiUtils.showIf(show, buttonView);
       animateIconBlinking(show, (FloatingActionButton) buttonView);

@@ -1,27 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- «ملك الصحراء». Arabic in every language: the car version is made for Arabic. -->
 <resources>
-  <string name="dk_title" translatable="false">ملك الصحراء</string>
-  <string name="dk_where" translatable="false">إلى أين؟ رابط قوقل أو اسم</string>
-  <string name="dk_web" translatable="false">اللاسلكي والدردشة ومساراتي</string>
-  <string name="dk_record" translatable="false">تسجيل المسار</string>
-  <string name="dk_record_stop" translatable="false">إيقاف تسجيل المسار</string>
   <string name="dk_back" translatable="false">الرجوع على نفس المسار</string>
   <string name="dk_back_stop" translatable="false">إيقاف التوجيه على المسار</string>
   <string name="dk_point" translatable="false">حفظ نقطة هنا</string>
-  <string name="dk_hiking" translatable="false">وضع الهايكنج</string>
-  <string name="dk_hiking_stop" translatable="false">إيقاف وضع الهايكنج</string>
   <string name="dk_update" translatable="false">تحديث التطبيق</string>
-  <string name="dk_prefs_summary" translatable="false">الزر العائم، اللاسلكي، الهايكنج، التحديث</string>
   <string name="dk_float" translatable="false">الزر العائم</string>
   <string name="dk_float_summary" translatable="false">زر فوق البرامج الأخرى يرجعك إلى الخريطة</string>
-  <string name="dk_hiking_summary" translatable="false">خريطة المشي وخطوط الارتفاع</string>
-  <string name="dk_web_auto" translatable="false">تشغيل اللاسلكي مع التطبيق</string>
-  <string name="dk_web_auto_summary" translatable="false">تصلك رسائل اللاسلكي بدون فتح نافذته</string>
   <string name="dk_elevation" translatable="false">الارتفاع عن سطح البحر: %s</string>
   <string name="dk_elevation_below" translatable="false">تحت سطح البحر: %s</string>
   <string name="dk_elevation_wait" translatable="false">الارتفاع عن سطح البحر…</string>
   <string name="dk_elevation_offline" translatable="false">الارتفاع: يحتاج إنترنت أول مرة لهذه المنطقة</string>
   <string name="dk_satellite" translatable="false">القمر الصناعي</string>
   <string name="dk_satellite_credit" translatable="false">© Esri, Maxar, Earthstar Geographics</string>
+  <string name="dk_relief" translatable="false">تظليل الجبال</string>
+  <string name="dk_plants" translatable="false">الربيع</string>
+  <string name="dk_water" translatable="false">المياه</string>
+  <string name="dk_rain" translatable="false">الأمطار</string>
+  <string name="dk_weather" translatable="false">الطقس</string>
+  <string name="dk_sos" translatable="false">استغاثة</string>
+  <string name="dk_camps" translatable="false">أضف مواقع الكشتات</string>
+  <string name="dk_follow" translatable="false">اتبع المسار</string>
+  <string name="dk_share_radio" translatable="false">أرسل على التردد</string>
+  <string name="dk_share_devices" translatable="false">أرسل لأجهزتي</string>
+  <string name="dk_radio" translatable="false">اللاسلكي</string>
+  <string name="dk_radio_on" translatable="false">تشغيل اللاسلكي</string>
+  <string name="dk_radio_on_summary" translatable="false">يبقى متصلًا حتى وأنت في برنامج آخر</string>
+  <string name="dk_radio_settings" translatable="false">اللاسلكي والمشاركة</string>
+  <string name="dk_radio_settings_summary" translatable="false">التردد، الاسم، الميكروفون، مشاركة المواقع بين أجهزتك</string>
+  <string name="dk_frequency" translatable="false">التردد</string>
+  <string name="dk_my_name" translatable="false">اسمك على التردد</string>
+  <string name="dk_pin" translatable="false">رمز خاص</string>
+  <string name="dk_toggle" translatable="false">ضغطة واحدة للكلام</string>
+  <string name="dk_toggle_summary" translatable="false">ضغطة تبدأ وضغطة تنهي، بدل الضغط المطوّل</string>
+  <string name="dk_mic_button" translatable="false">زر الميكروفون على الخريطة</string>
+  <string name="dk_boost" translatable="false">حساسية الميكروفون</string>
+  <string name="dk_mic_test" translatable="false">اختبار الميكروفون</string>
+  <string name="dk_mic_test_summary" translatable="false">اضغط وتكلّم أربع ثوانٍ</string>
+  <string name="dk_share_channel" translatable="false">قناة المشاركة بين أجهزتك</string>
+  <string name="dk_talk" translatable="false">الميكروفون</string>
+  <string name="dk_send_my_place" translatable="false">أرسل موقعي</string>
+  <string name="dk_voice_note" translatable="false">رسالة صوتية</string>
+  <string name="dk_write" translatable="false">اكتب رسالة</string>
+  <string name="dk_send" translatable="false">إرسال</string>
 </resources>

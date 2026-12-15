@@ -31,6 +31,7 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
   private final static int TYPE_ACTION_ADD = 2;
   private final static int TYPE_ACTION_IMPORT = 3;
   private final static int TYPE_ACTION_EXPORT_ALL_AS_KMZ = 4;
+  private final static int TYPE_ACTION_CAMPS = 5;
   @Nullable
   private OnItemLongClickListener<BookmarkCategory> mLongClickListener;
   private long mDraggedCategoryId = -1;
@@ -137,6 +138,15 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
       });
       return new Holders.GeneralViewHolder(item);
     }
+    case TYPE_ACTION_CAMPS ->
+    {
+      View item = inflater.inflate(R.layout.item_bookmark_button, parent, false);
+      item.setOnClickListener(v -> {
+        if (mCategoryListCallback != null)
+          mCategoryListCallback.onCampsButtonClick();
+      });
+      return new Holders.GeneralViewHolder(item);
+    }
     default -> throw new AssertionError("Invalid item type: " + viewType);
     }
   }
@@ -193,6 +203,12 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
       generalViewHolder.getImage().setImageResource(R.drawable.ic_export);
       generalViewHolder.getText().setText(R.string.bookmarks_export);
     }
+    case TYPE_ACTION_CAMPS ->
+    {
+      Holders.GeneralViewHolder generalViewHolder = (Holders.GeneralViewHolder) holder;
+      generalViewHolder.getImage().setImageResource(R.drawable.ic_dk_tent);
+      generalViewHolder.getText().setText(R.string.dk_camps);
+    }
     default -> throw new AssertionError("Invalid item type: " + type);
     }
   }
@@ -205,6 +221,7 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
      * - TYPE_ACTION_HEADER              = 0
      * - TYPE_CATEGORY_ITEM 0            = 1
      * - TYPE_CATEGORY_ITEM n            = n + 1
+     * - TYPE_ACTION_CAMPS               = count - 4
      * - TYPE_ACTION_ADD                 = count - 3
      * - TYPE_ACTION_IMPORT              = count - 2
      * - TYPE_ACTION_EXPORT_ALL_AS_KMZ   = count - 1
@@ -212,6 +229,9 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
 
     if (position == 0)
       return TYPE_ACTION_HEADER;
+
+    if (position == getItemCount() - 4)
+      return TYPE_ACTION_CAMPS;
 
     if (position == getItemCount() - 3)
       return TYPE_ACTION_ADD;
@@ -241,7 +261,7 @@ public class BookmarkCategoriesAdapter extends BaseBookmarkCategoryAdapter<Recyc
     int count = super.getItemCount();
     if (count == 0)
       return 0;
-    return 1 /* header */ + count + 1 /* add button */ + 1 /* import button */ + 1 /* export button */;
+    return 1 /* header */ + count + 1 /* camps button */ + 1 /* add button */ + 1 /* import button */ + 1 /* export button */;
   }
 
   void onItemMove(int fromAdapterPosition, int toAdapterPosition)

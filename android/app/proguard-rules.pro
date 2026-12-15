@@ -33,8 +33,3 @@
 # An alternative fix is to update androidx.work:work to 2.11.2, but it requires minSDK 23
 -keep class androidx.work.impl.WorkDatabase { *; }
 -keep class androidx.work.impl.WorkDatabase_Impl { *; }
-
-# «ملك الصحراء»: called from the web pane by name.
--keepclassmembers class sa.desertking.** {
-    @android.webkit.JavascriptInterface <methods>;
-}

@@ -130,6 +130,16 @@
           android:focusable="true"
           tools:text="345 m" />
       <com.google.android.material.textview.MaterialTextView
+          android:id="@+id/tv__place_weather"
+          android:textAlignment="viewStart"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:background="?selectableItemBackground"
+          android:paddingVertical="@dimen/margin_quarter"
+          android:textAppearance="@style/MwmTextAppearance.Body3"
+          android:visibility="gone"
+          tools:text="31°" />
+      <com.google.android.material.textview.MaterialTextView
           android:id="@+id/tv__open_state"
           android:textAlignment="viewStart"
           android:layout_width="match_parent"

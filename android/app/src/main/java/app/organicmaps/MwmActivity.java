@@ -950,7 +950,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
     }
     case help -> showHelp();
     case trackRecordingStatus -> showTrackSaveDialog();
-    case desertKing -> showDesertKingMenu();
     }
   }
 
@@ -961,13 +960,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return false;
     bottomSheet.dismiss();
     return true;
-  }
-
-  private void showDesertKingMenu()
-  {
-    closeFloatingPanels();
-    MenuBottomSheetFragment.newInstance(sa.desertking.DesertKing.MENU_ID, getString(R.string.dk_title))
-        .show(getSupportFragmentManager(), sa.desertking.DesertKing.MENU_ID);
   }
 
   private void showBottomSheet(String id)
@@ -1188,11 +1180,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void onIsolinesStateChanged(@NonNull IsolinesState type)
   {
-    if (type == IsolinesState.NODATA)
-    {
-      Toast.makeText(this, R.string.isolines_location_error_dialog, Toast.LENGTH_SHORT).show();
-    }
-
+    // NODATA needs no notice: the far zoom levels have contour lines of their own (df::ContourLayer).
     if (type == IsolinesState.EXPIREDDATA)
     {
       mAlertDialog = new MaterialAlertDialogBuilder(this)
@@ -1327,10 +1315,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   public void onBackPressed()
   {
-    if (mDesertKing != null && mDesertKing.onBackPressed())
-      return;
     final RoutingController routingController = RoutingController.get();
-    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(sa.desertking.DesertKing.MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
+    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
         && !closeSearchToolbar(true, true) && !closeSidePanel() && !closePositionChooser()
         && !exitRoutePreviewIfPreviewing()
         && !routingController.resetToPlanningStateIfNavigating() && !routingController.cancel())
@@ -2604,7 +2590,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
       final String activeLeftButton = buttonsHolder.getActiveButtonCode();
       ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
 
-      items.add(new MenuBottomSheetItem(R.string.dk_title, R.drawable.ic_dk_crown, this::showDesertKingMenu));
+      if (!BUTTON_RECORD_TRACK_CODE.equals(activeLeftButton))
+        items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
+                                          this::onTrackRecordingOptionSelected));
+
+      if (mDesertKing != null)
+        mDesertKing.addMenuItems(items);
 
       if (!BUTTON_ADD_PLACE_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
@@ -2620,10 +2611,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
       if (!BUTTON_SETTINGS_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
 
-      if (!BUTTON_RECORD_TRACK_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
-                                          this::onTrackRecordingOptionSelected));
-
       items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
                                         this::onShareLocationOptionSelected));
 
@@ -2632,8 +2619,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
       return items;
     }
-    if (id.equals(sa.desertking.DesertKing.MENU_ID) && mDesertKing != null)
-      return mDesertKing.menuItems();
     return null;
   }
 

@@ -43,6 +43,8 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
     initMapStylePrefsCallbacks();
     initZoomPrefsCallbacks();
     initLeftButtonPrefs();
+    getPreference("dk_float")
+        .setOnPreferenceChangeListener((p, on) -> sa.desertking.DesertKing.setFloat(requireActivity(), (Boolean) on));
   }
 
   @Override
@@ -50,6 +52,9 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
   {
     super.onResume();
     updateAppLanguageCodeSummary();
+    // Read again here: its permission is given on a page of Android.
+    ((TwoStatePreference) getPreference("dk_float"))
+        .setChecked(sa.desertking.DesertKing.isFloat(requireContext()));
   }
 
   @Override

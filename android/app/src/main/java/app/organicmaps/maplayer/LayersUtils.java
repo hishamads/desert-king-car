@@ -13,6 +13,10 @@ public class LayersUtils
     availableLayers.add(Mode.OUTDOORS);
     availableLayers.add(Mode.ISOLINES);
     availableLayers.add(Mode.SUBWAY);
+    availableLayers.add(Mode.RELIEF);
+    availableLayers.add(Mode.PLANTS);
+    availableLayers.add(Mode.WATER);
+    availableLayers.add(Mode.RAIN);
     return availableLayers;
   }
 }
