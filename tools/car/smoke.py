@@ -94,6 +94,28 @@ def layers(name):
         time.sleep(1.5)
 
 
+def menu(item):
+    """Chooses a row of the main menu."""
+    sh("input tap 1530 1020")
+    time.sleep(1.5)
+    for _ in range(3):
+        if tap(item, 3, required=False):
+            return
+        sh("input swipe 960 950 960 500 300")
+        time.sleep(1)
+    print("NOT IN THE MENU:", item)
+    failed.append(item)
+    shot("missing")
+
+
+def view(lat, lon, zoom):
+    sh(f"am start -a android.intent.action.VIEW -d 'geo:{lat},{lon}?z={zoom}' -p {PKG}")
+    time.sleep(7)
+    for _ in range(2):
+        if not tap("إغلاق", 2, required=False):
+            break
+
+
 def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
@@ -112,13 +134,141 @@ for later in ("لاحقًا", "لاحقا", "إلغاء", "Not now", "Cancel"): 
         break
 shot("map")
 
-tap("ملك الصحراء")
-expect("الرجوع على نفس المسار")
+sh("input tap 1530 1020")
+time.sleep(2)
+for item in ("تسجيل", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
+    expect(item, 4)
 shot("menu")
 sh("input keyevent BACK")
 time.sleep(1)
 
-# The user's own kind of link, shared as text.
+# Contour lines where the user missed them, with the map of the region not even downloaded.
+layers("تضاريس")
+for zoom in (8, 10, 11, 12):
+    view(25.07, 45.46, zoom)
+    time.sleep(5)
+    shot(f"contours-marat-z{zoom}")
+view(18.27, 42.37, 11)
+time.sleep(5)
+shot("contours-sawda-z11")
+
+# The second radio: what the iPhone app sends, through the same channel.
+import base64, json, math, urllib.request  # noqa: E402
+
+KEY = base64.b64decode("NENNeFRHOU95b000UlZpMHpZN01JbzlMT01OVVRaMEtPdjVuXzNETmZpQjpRcXFBTFcuQXprcHE5").decode()[::-1]
+FREQ = f"9{int(time.time()) % 100000:05d}"
+URL = f"https://rest.ably.io/channels/dkr-{FREQ}/messages"
+
+
+def ably(body=None):
+    q = urllib.request.Request(URL if body else URL + "?limit=100", data=json.dumps(body).encode() if body else None)
+    q.add_header("Authorization", "Basic " + base64.b64encode(KEY.encode()).decode())
+    q.add_header("Content-Type", "application/json")
+    q.add_header("X-Ably-Version", "2")
+    with urllib.request.urlopen(q, timeout=20) as r:
+        return json.load(r)
+
+
+def peer(**o):
+    o.update(k="dkr2", **{"from": "peer0001"}, n="آيفون التجربة")
+    ably({"name": "sig", "data": json.dumps(o)})
+
+
+def heard(name, test, what):
+    for _ in range(12):
+        for m in ably():
+            d = m["data"] if isinstance(m["data"], dict) else json.loads(m["data"] or "{}")
+            if m["name"] == name and test(d):
+                print("OK   peer got", what)
+                return
+        time.sleep(2)
+    print("FAIL peer did not get", what)
+    failed.append("peer: " + what)
+
+
+def ulaw(v):
+    s = 0x80 if v < 0 else 0
+    v = min(abs(v), 32635) + 0x84
+    e = max(0, v.bit_length() - 8)
+    return ~(s | e << 4 | (v >> (e + 3)) & 15) & 255
+
+
+menu("اللاسلكي")
+time.sleep(2)
+shot("radio-off")
+tap("تشغيل اللاسلكي")
+time.sleep(1)
+sh(f"input text {FREQ}")
+time.sleep(1)
+tap("حفظ")
+expect("متصل", 25)
+shot("radio-on")
+heard("sig", lambda d: d.get("t") == "hello", "the car on the channel")
+peer(t="hello", lat=26.45, lon=50.1)
+expect("آيفون التجربة", 10)
+peer(t="chat", txt="السلام عليكم، وين وصلتوا؟")
+expect("وين وصلتوا", 10)
+tone = base64.b64encode(bytes(ulaw(int(9000 * math.sin(i * 0.3))) for i in range(40000))).decode()
+peer(t="talk", on=1, tx="t1")
+ably({"name": "clip", "data": json.dumps({"m": {"k": "dkr1", "n": "آيفون التجربة", "dev": "peer0001", "tx": "t1", "s": 0,
+                                              "last": 0, "d": 4}, "r": 10000, "a": tone})})
+expect("يتكلم", 8)
+shot("radio-hearing")
+ably({"name": "clip", "data": json.dumps({"m": {"k": "dkr1", "n": "آيفون التجربة", "dev": "peer0001", "tx": "t1", "s": 1,
+                                              "last": 1, "d": 4}, "r": 10000, "a": tone})})
+peer(t="talk", on=0, tx="t1")
+time.sleep(12)
+b = find("الميكروفون")
+if b:
+    x, y = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+    holding = subprocess.Popen(["adb", "shell", f"input swipe {x} {y} {x} {y} 6000"])
+    time.sleep(3)
+    shot("radio-talking")
+    holding.wait()
+heard("clip", lambda d: d["m"]["dev"] != "peer0001", "the voice of the car")
+tap("أرسل موقعي")
+heard("sig", lambda d: d.get("t") == "chat" and d.get("from") != "peer0001" and d.get("loc"), "the place of the car")
+peer(t="chat", txt="", loc={"lat": 26.5, "lon": 50.05, "name": "المخيم"})
+expect("أرسل موقعًا", 10)
+shot("radio-place-arrived")
+tap("على الخريطة")
+time.sleep(5)
+expect("المخيم")
+expect("سطح البحر")
+shot("place-card")
+tap("°", 8)
+time.sleep(5)
+expect("اليوم")
+shot("weather-of-place")
+tap("إغلاق")
+tap("مشاركة", 4, required=False)
+expect("أرسل على التردد", 5)
+shot("share-place")
+sh("input keyevent BACK")
+time.sleep(1)
+sh("input keyevent BACK")
+time.sleep(1)
+peer(t="sos", lat=26.6, lon=50.0, bat=41, at=int(time.time() * 1000))
+expect("استغاثة من", 10)
+shot("sos-arrived")
+tap("إغلاق")
+menu("استغاثة")
+expect("بث على التردد")
+shot("sos-menu")
+tap("إغلاق")
+shot("map-with-microphone")
+
+# A Google link pasted into the search.
+tap("بحث", 4, required=False) or sh("input tap 1746 1020")
+time.sleep(2)
+sh("input text 'https://maps.google.com/?q=26.4000,50.1500'")
+time.sleep(5)
+expect("سطح البحر")
+shot("link-in-search")
+sh("input keyevent BACK")
+time.sleep(1)
+
+# A route with stops, shared as text.
 link = ("https://www.google.com/maps?saddr=26.3938322,50.1527682&daddr=26.3942963,50.1529131+to:26.48891,50.02822"
         "+to:26.55702,50.03799")
 sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{link}' -p {PKG}")
@@ -133,91 +283,82 @@ for _ in range(3):
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(6)
 
-sh("am start -a android.intent.action.VIEW -d 'https://maps.google.com/?q=26.4000,50.1500' -p " + PKG)
-time.sleep(5)
-expect("سطح البحر")
-shot("google-place")
-sh("input keyevent BACK")
-time.sleep(1)
-
 # A walk of 600 m north, then the way back.
-tap("ملك الصحراء")
-tap("تسجيل المسار")
+fix(26.3942, 50.1528)
+menu("تسجيل")
 time.sleep(3)
 for i in range(20):
     fix(26.3942 + i * 0.00027, 50.1528)
     time.sleep(1.2)
-shot("recording")
-tap("ملك الصحراء")
-tap("الرجوع على نفس المسار")
+menu("الرجوع على نفس المسار")
 time.sleep(2)
 expect("الباقي")
 shot("way-back")
-fix(26.3960, 50.1550)
-time.sleep(2)
-for i in range(4):
-    fix(26.3960, 50.1550 + i * 0.00001)
-    time.sleep(1.2)
-expect("بعيد عن المسار")
-shot("off-track")
-
-tap("ملك الصحراء")
-tap("إيقاف تسجيل المسار")
-shot("save-track")
-tap("احفظ")
-tap("ملك الصحراء")
-tap("حفظ نقطة هنا")
+menu("إيقاف التوجيه")
+menu("حفظ نقطة هنا")
 tap("بئر")
 tap("حفظ")
 shot("point")
-tap("إيقاف", 3, required=False)
 
-# Night theme: the screen is rebuilt, and the card must still be there.
-tap("ملك الصحراء")
-tap("وضع الهايكنج")
-tap("لا", 4, required=False)  # no new recording
+# Saved places: the camps that come with the app.
+sh(f"am start -n {PKG}/app.organicmaps.bookmarks.BookmarkCategoriesActivity")
 time.sleep(3)
-shot("hiking")
-
-layers("القمر الصناعي")
-time.sleep(25)
-shot("satellite-contours")
-# Jabal Sawda, for contour lines. The map of this part of the country is on the device by now.
-sh("am start -a android.intent.action.VIEW -d 'https://maps.google.com/?q=18.2680,42.3680' -p " + PKG)
-time.sleep(6)
+if not find("أضف مواقع الكشتات", 4):  # the screen is not open to other apps
+    sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+    time.sleep(3)
+    sh("input tap 1638 1020")
+    time.sleep(3)
+tap("أضف مواقع الكشتات")
+time.sleep(4)
+shot("places-camps")
 for _ in range(2):
-    sh("input tap 60 875")
+    sh("input keyevent BACK")
     time.sleep(1)
-time.sleep(25)
-shot("mountain-satellite-contours")
-layers("القمر الصناعي")
-time.sleep(8)
-shot("mountain-map-contours")
-layers("القمر الصناعي")
-
-tap("ملك الصحراء")
-tap("اللاسلكي")
-time.sleep(25)
-shot("web-pane")
-tap("إغلاق", required=False)
-
-sh(f"am start -n {PKG}/app.organicmaps.settings.SettingsActivity")
-time.sleep(3)
-shot("settings-from-shell")
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(4)
-tap("القائمة", 3, required=False) or sh("input tap 1530 1020")
-if tap("الإعدادات", 4, required=False):
-    time.sleep(2)
-    shot("settings")
-    tap("ملك الصحراء")
-    expect("الزر العائم")
-    tap("الزر العائم")
-    time.sleep(2)
-    shot("settings-desert-king")
-    sh("input keyevent HOME")
-    time.sleep(3)
-    shot("floating-button")
+
+tap("أنماط الخريطة")
+for item in ("القمر الصناعي", "تضاريس", "الربيع", "المياه", "الأمطار", "تظليل الجبال"):
+    expect(item, 4)
+shot("layers-sheet")
+sh("input keyevent BACK")
+time.sleep(1)
+view(18.27, 42.37, 11)
+for name in ("تظليل الجبال", "الربيع", "المياه", "الأمطار"):
+    layers(name)
+    time.sleep(25)
+    shot("overlay-" + {"تظليل الجبال": "relief", "الربيع": "plants", "المياه": "water", "الأمطار": "rain"}[name])
+    layers(name)
+view(18.268, 42.368, 12)
+time.sleep(12)
+shot("satellite-contours-z12")
+# The lines of the map itself, nearer. Its region is downloaded first.
+view(18.268, 42.368, 14)
+time.sleep(45)
+shot("satellite-contours-z14")
+layers("القمر الصناعي")
+time.sleep(8)
+shot("map-contours-z14")
+
+menu("الإعدادات")
+time.sleep(2)
+expect("اللاسلكي والمشاركة")
+expect("تحديث التطبيق")
+shot("settings")
+tap("اللاسلكي والمشاركة")
+expect("حساسية الميكروفون")
+shot("settings-radio")
+sh("input keyevent BACK")
+time.sleep(1)
+tap("الواجهة")
+sh("input swipe 960 900 960 300 300")
+time.sleep(1)
+tap("الزر العائم")
+time.sleep(2)
+shot("settings-interface")
+sh("input keyevent HOME")
+time.sleep(3)
+shot("floating-button")
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)
