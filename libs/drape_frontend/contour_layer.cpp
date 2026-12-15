@@ -48,13 +48,13 @@ int constexpr kLineX = 16;
 
 int constexpr kDemSize = 256;
 int constexpr kMinDemZoom = 5;
-auto constexpr kRetryAfter = std::chrono::seconds(20);
+auto constexpr kContourRetryAfter = std::chrono::seconds(20);
 auto constexpr kMaxWaitForZoom = std::chrono::milliseconds(1500);
 
 using Dem = std::vector<int16_t>;
 
-// Heights of web tiles: from the app, from the device, else from the internet.
-class Heights
+// ContourHeights of web tiles: from the app, from the device, else from the internet.
+class ContourHeights
 {
 public:
   std::shared_ptr<Dem const> Get(int z, int x, int y)
@@ -200,18 +200,18 @@ private:
   std::chrono::steady_clock::time_point m_offlineUntil;
 };
 
-void AddVertex(std::vector<float> & to, float x, float y, float nx, float ny, float u, float v)
+void AddContourVertex(std::vector<float> & to, float x, float y, float nx, float ny, float u, float v)
 {
   to.insert(to.end(), {x, y, 0.0f, nx, ny, u / kAtlasWidth, v / kAtlasHeight});
 }
 
 // One for the life of the process: its threads may be busy when the map closes.
-class Builder
+class ContourBuilder
 {
 public:
-  static Builder & Instance()
+  static ContourBuilder & Instance()
   {
-    static Builder * builder = new Builder();
+    static ContourBuilder * builder = new ContourBuilder();
     return *builder;
   }
 
@@ -238,7 +238,7 @@ public:
   }
 
 private:
-  Builder() : m_pool(2 /* threads */) {}
+  ContourBuilder() : m_pool(2 /* threads */) {}
 
   void Work(TileKey const & key, uint64_t request)
   {
@@ -342,12 +342,12 @@ private:
       float constexpr u = kLineX;
       float constexpr v0 = kLineTop + 0.5f, v1 = kLineTop + kLineHeight - 0.5f;
       auto & to = tile.m_lines;
-      AddVertex(to, (x1 + nx) * size, (y1 + ny) * size, 0, 0, u, v0);
-      AddVertex(to, (x1 - nx) * size, (y1 - ny) * size, 0, 0, u, v1);
-      AddVertex(to, (x2 + nx) * size, (y2 + ny) * size, 0, 0, u, v0);
-      AddVertex(to, (x2 + nx) * size, (y2 + ny) * size, 0, 0, u, v0);
-      AddVertex(to, (x1 - nx) * size, (y1 - ny) * size, 0, 0, u, v1);
-      AddVertex(to, (x2 - nx) * size, (y2 - ny) * size, 0, 0, u, v1);
+      AddContourVertex(to, (x1 + nx) * size, (y1 + ny) * size, 0, 0, u, v0);
+      AddContourVertex(to, (x1 - nx) * size, (y1 - ny) * size, 0, 0, u, v1);
+      AddContourVertex(to, (x2 + nx) * size, (y2 + ny) * size, 0, 0, u, v0);
+      AddContourVertex(to, (x2 + nx) * size, (y2 + ny) * size, 0, 0, u, v0);
+      AddContourVertex(to, (x1 - nx) * size, (y1 - ny) * size, 0, 0, u, v1);
+      AddContourVertex(to, (x2 - nx) * size, (y2 - ny) * size, 0, 0, u, v1);
     }
 
     // Numbers are placed in pixels of the screen, so they stay upright when the map turns.
@@ -375,26 +375,26 @@ private:
         float const t0 = kTop * scale, t1 = -t0;
         float const px = l.m_x * size, py = (1.0f - l.m_y) * size;
         auto & to = tile.m_labels;
-        AddVertex(to, px, py, l0, t0, u0, 0);
-        AddVertex(to, px, py, l0, t1, u0, kGlyphHeight);
-        AddVertex(to, px, py, l1, t0, u0 + w, 0);
-        AddVertex(to, px, py, l1, t0, u0 + w, 0);
-        AddVertex(to, px, py, l0, t1, u0, kGlyphHeight);
-        AddVertex(to, px, py, l1, t1, u0 + w, kGlyphHeight);
+        AddContourVertex(to, px, py, l0, t0, u0, 0);
+        AddContourVertex(to, px, py, l0, t1, u0, kGlyphHeight);
+        AddContourVertex(to, px, py, l1, t0, u0 + w, 0);
+        AddContourVertex(to, px, py, l1, t0, u0 + w, 0);
+        AddContourVertex(to, px, py, l0, t1, u0, kGlyphHeight);
+        AddContourVertex(to, px, py, l1, t1, u0 + w, kGlyphHeight);
         x += w - 2 * kGlyphPad + (k == 0 ? kSpace : 0.0f);
       }
     }
     return true;
   }
 
-  Heights m_heights;
+  ContourHeights m_heights;
   std::mutex m_mutex;
   ContourLayer::OnTileFn m_listener;
   std::map<TileKey, uint64_t> m_wanted;
   base::DelayedThreadPool m_pool;
 };
 
-class AtlasTexture : public dp::Texture
+class ContourAtlas : public dp::Texture
 {
 public:
   ref_ptr<ResourceInfo> FindResource(Key const &, bool & newResource) override
@@ -404,7 +404,7 @@ public:
   }
 };
 
-drape_ptr<dp::Texture> CreateAtlas(ref_ptr<dp::GraphicsContext> context, ContourLayer::Colors colors)
+drape_ptr<dp::Texture> CreateContourAtlas(ref_ptr<dp::GraphicsContext> context, ContourLayer::Colors colors)
 {
   struct Palette
   {
@@ -450,12 +450,12 @@ drape_ptr<dp::Texture> CreateAtlas(ref_ptr<dp::GraphicsContext> context, Contour
   p.m_format = dp::TextureFormat::RGBA8;
   p.m_width = kAtlasWidth;
   p.m_height = kAtlasHeight;
-  drape_ptr<dp::Texture> texture = make_unique_dp<AtlasTexture>();
+  drape_ptr<dp::Texture> texture = make_unique_dp<ContourAtlas>();
   texture->Create(context, p, make_ref(pixels.data()));
   return texture;
 }
 
-drape_ptr<dp::MeshObject> CreateMesh(ref_ptr<dp::GraphicsContext> context, std::vector<float> && vertices)
+drape_ptr<dp::MeshObject> CreateContourMesh(ref_ptr<dp::GraphicsContext> context, std::vector<float> && vertices)
 {
   if (vertices.empty())
     return nullptr;
@@ -470,12 +470,12 @@ drape_ptr<dp::MeshObject> CreateMesh(ref_ptr<dp::GraphicsContext> context, std::
 
 ContourLayer::ContourLayer(OnTileFn && onTile)
 {
-  Builder::Instance().SetListener(std::move(onTile));
+  ContourBuilder::Instance().SetListener(std::move(onTile));
 }
 
 ContourLayer::~ContourLayer()
 {
-  Builder::Instance().SetListener(nullptr);
+  ContourBuilder::Instance().SetListener(nullptr);
 }
 
 void ContourLayer::SetEnabled(bool enabled)
@@ -500,7 +500,7 @@ void ContourLayer::OnUpdateViewport(CoverageResult const & coverage, int zoomLev
   if (zoomLevel < kMinZoom || zoomLevel > kMaxZoom)
   {
     for (auto const & p : m_pending)
-      Builder::Instance().Cancel(p.first);
+      ContourBuilder::Instance().Cancel(p.first);
     m_pending.clear();
     m_tiles.clear();
     m_zoomLevel = m_shownZoom = 0;
@@ -518,7 +518,7 @@ void ContourLayer::OnUpdateViewport(CoverageResult const & coverage, int zoomLev
       ++it;
       continue;
     }
-    Builder::Instance().Cancel(it->first);
+    ContourBuilder::Instance().Cancel(it->first);
     it = m_pending.erase(it);
   }
   std::erase_if(m_failed, [this](auto const & f) { return !IsInCoverage(f.first); });
@@ -532,11 +532,11 @@ void ContourLayer::OnUpdateViewport(CoverageResult const & coverage, int zoomLev
       if (m_tiles.count(key) != 0 || m_pending.count(key) != 0)
         continue;
       auto const failed = m_failed.find(key);
-      if (failed != m_failed.end() && now - failed->second < kRetryAfter)
+      if (failed != m_failed.end() && now - failed->second < kContourRetryAfter)
         continue;
       m_failed.erase(key);
       m_pending[key] = ++m_lastRequest;
-      Builder::Instance().Request(key, m_lastRequest);
+      ContourBuilder::Instance().Request(key, m_lastRequest);
     }
   }
   std::erase_if(m_tiles, [this](auto const & t)
@@ -562,7 +562,7 @@ void ContourLayer::OnTile(ref_ptr<dp::GraphicsContext> context, ContourTile & ti
   m_pending.erase(it);
   if (tile.m_found)
     m_tiles.insert_or_assign(TileKey(tile.m_key.m_x, tile.m_key.m_y, tile.m_key.m_zoomLevel),
-                             Tile{CreateMesh(context, std::move(tile.m_lines)), CreateMesh(context, std::move(tile.m_labels))});
+                             Tile{CreateContourMesh(context, std::move(tile.m_lines)), CreateContourMesh(context, std::move(tile.m_labels))});
   else
     m_failed[tile.m_key] = Clock::now();
   UpdateShownZoom();
@@ -579,7 +579,7 @@ void ContourLayer::Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::Pro
 
   auto & texture = m_textures[static_cast<size_t>(colors)];
   if (!texture)
-    texture = CreateAtlas(context, colors);
+    texture = CreateContourAtlas(context, colors);
 
   auto state = CreateRenderState(gpu::Program::Texturing, DepthLayer::GeometryLayer);
   state.SetBlending(dp::Blending(true /* isEnabled */));
@@ -615,7 +615,7 @@ void ContourLayer::Render(ref_ptr<dp::GraphicsContext> context, ref_ptr<gpu::Pro
 void ContourLayer::ClearContextDependentResources()
 {
   for (auto const & p : m_pending)
-    Builder::Instance().Cancel(p.first);
+    ContourBuilder::Instance().Cancel(p.first);
   m_pending.clear();
   m_failed.clear();
   m_tiles.clear();
