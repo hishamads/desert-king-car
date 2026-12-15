@@ -714,6 +714,14 @@ void DrapeEngine::Allow3dMode(bool allowPerspectiveInNavigation, bool allow3dBui
                                   MessagePriority::Normal);
 }
 
+void DrapeEngine::SetSatelliteEnabled(bool enabled)
+{
+  m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread, make_unique_dp<SetSatelliteMessage>(enabled),
+                                  MessagePriority::Normal);
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SetSatelliteMessage>(enabled),
+                                  MessagePriority::Normal);
+}
+
 void DrapeEngine::SetMapLangIndex(int8_t mapLangIndex)
 {
   m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread,

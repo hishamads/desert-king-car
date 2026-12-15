@@ -208,6 +208,12 @@ FrontendRenderer::FrontendRenderer(Params && params)
   , m_notifier(make_unique_dp<DrapeNotifier>(params.m_commutator))
   , m_renderInjectionHandler(std::move(params.m_renderInjectionHandler))
 {
+  m_satelliteLayer = make_unique_dp<SatelliteLayer>([commutator = m_commutator](std::shared_ptr<SatelliteImage> image)
+  {
+    commutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SatelliteImageMessage>(std::move(image)),
+                            MessagePriority::Normal);
+  });
+
 #ifdef DEBUG
   m_isTeardowned = false;
 #endif
@@ -729,6 +735,22 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
       if (m_myPositionController->IsInRouting())
         AddUserEvent(make_unique_dp<SetAutoPerspectiveEvent>(m_enablePerspectiveInNavigation));
     }
+    break;
+  }
+  case Message::Type::SetSatellite:
+  {
+    ref_ptr<SetSatelliteMessage> msg = message;
+    m_satelliteLayer->SetEnabled(msg->IsEnabled());
+    m_forceUpdateScene = true;
+    m_frameData.m_forceFullRedrawNextFrame = true;
+    break;
+  }
+  case Message::Type::SatelliteImage:
+  {
+    ref_ptr<SatelliteImageMessage> msg = message;
+    CHECK(m_context != nullptr, ());
+    m_satelliteLayer->OnImage(m_context, msg->GetImage());
+    m_frameData.m_forceFullRedrawNextFrame = true;
     break;
   }
   case Message::Type::SetMapLangIndex:
@@ -1450,6 +1472,8 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
     m_context->Clear(clearBits, storeBits);
     m_context->ApplyFramebuffer("Static frame");
     m_viewport.Apply(m_context);
+
+    m_satelliteLayer->Render(m_context, make_ref(m_gpuProgramManager), modelView, m_frameValues);
 
     Render2dLayer(modelView);
     RenderUserMarksLayer(modelView, DepthLayer::UserLineLayer);
@@ -2378,6 +2402,17 @@ TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
 
   m_trafficRenderer->OnUpdateViewport(result, GetCurrentZoom(), tilesToDelete);
 
+  if (m_satelliteLayer->IsEnabled())
+  {
+    // Screens of high density show finer pictures. The far part of a tilted view would need very many.
+    int zoom = std::min(GetCurrentZoom() + (vs >= 2.0 && !screen.isPerspective() ? 1 : 0), scales::GetUpperStyleScale());
+    auto coverage = CalcTilesCoverage(rect, zoom, nullptr /* processTile */);
+    int constexpr kMaxPictures = 120;
+    while (zoom > 2 && (coverage.m_maxTileX - coverage.m_minTileX) * (coverage.m_maxTileY - coverage.m_minTileY) > kMaxPictures)
+      coverage = CalcTilesCoverage(rect, --zoom, nullptr /* processTile */);
+    m_satelliteLayer->OnUpdateViewport(coverage, static_cast<uint8_t>(zoom));
+  }
+
 #if defined(DRAPE_MEASURER_BENCHMARK) && defined(GENERATING_STATISTIC)
   DrapeMeasurer::Instance().StartScenePreparing();
 #endif
@@ -2410,6 +2445,7 @@ void FrontendRenderer::OnContextDestroy()
   m_selectionShape.reset();
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
+  m_satelliteLayer->ClearContextDependentResources();
 
   m_myPositionController->ResetRenderShape();
   m_routeRenderer->ClearContextDependentResources();
@@ -2573,6 +2609,7 @@ void FrontendRenderer::ReleaseResources()
   m_routeRenderer.reset();
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
+  m_satelliteLayer.reset();
   m_trafficRenderer.reset();
   m_transitSchemeRenderer.reset();
   m_postprocessRenderer.reset();

@@ -319,7 +319,8 @@ void RuleDrawer::ProcessAreaAndPointStyle(FeatureType & f, Stylist const & s, TI
   ApplyAreaFeature apply(m_context->GetTileKey(), insertShape, f, m_currentScaleGtoP, isBuilding,
                          areaMinHeight /* minPosZ */, areaHeight /* posZ */, s.GetCaptionDescription());
 
-  if (!skipTriangles && (s.m_areaRule || s.m_hatchingRule))
+  // Over satellite pictures there are only lines and names: fills would hide them.
+  if (!m_context->IsSatelliteEnabled() && !skipTriangles && (s.m_areaRule || s.m_hatchingRule))
   {
     f.ForEachTriangle(apply, m_zoomLevel);
     if (apply.HasGeometry())

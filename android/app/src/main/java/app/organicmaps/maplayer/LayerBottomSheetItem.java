@@ -37,6 +37,11 @@ public class LayerBottomSheetItem
     @StringRes
     int buttonTextResource = switch (mode)
     {
+      case SATELLITE ->
+      {
+        drawableResId = R.drawable.ic_layers_satellite;
+        yield R.string.dk_satellite;
+      }
       case OUTDOORS ->
       {
         drawableResId = R.drawable.ic_layers_outdoors;

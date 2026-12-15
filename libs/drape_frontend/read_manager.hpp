@@ -52,6 +52,7 @@ public:
 
   bool CheckTileKey(TileKey const & tileKey) const;
   void Allow3dBuildings(bool allow3dBuildings);
+  void SetSatelliteEnabled(bool enabled);
 
   void SetMapLangIndex(int8_t mapLangIndex);
 
@@ -85,6 +86,7 @@ private:
   ScreenBase m_currentViewport;
   bool m_have3dBuildings;
   bool m_allow3dBuildings;
+  bool m_satelliteEnabled = false;
   bool m_trafficEnabled;
   bool m_isolinesEnabled;
   bool m_modeChanged;

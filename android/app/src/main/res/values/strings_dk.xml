@@ -22,4 +22,6 @@
   <string name="dk_elevation_below" translatable="false">تحت سطح البحر: %s</string>
   <string name="dk_elevation_wait" translatable="false">الارتفاع عن سطح البحر…</string>
   <string name="dk_elevation_offline" translatable="false">الارتفاع: يحتاج إنترنت أول مرة لهذه المنطقة</string>
+  <string name="dk_satellite" translatable="false">القمر الصناعي</string>
+  <string name="dk_satellite_credit" translatable="false">© Esri, Maxar, Earthstar Geographics</string>
 </resources>

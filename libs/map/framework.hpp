@@ -849,6 +849,8 @@ public:
   void Allow3dMode(bool allow3d, bool allow3dBuildings);
   void Save3dMode(bool allow3d, bool allow3dBuildings);
   void Load3dMode(bool & allow3d, bool & allow3dBuildings);
+  bool HasSatelliteLayer() const;
+  void SetSatelliteLayer(bool enabled);
 
 private:
   void ApplyMapLanguageCode(std::string const & langCode);

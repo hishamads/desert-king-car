@@ -1764,6 +1764,17 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetOutdoorsLayer
   frm()->SetOutdoorLayer(static_cast<bool>(enabled));
 }
 
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetSatelliteLayerEnabled(JNIEnv * env, jclass,
+                                                                                         jboolean enabled)
+{
+  frm()->SetSatelliteLayer(static_cast<bool>(enabled));
+}
+
+JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsSatelliteLayerEnabled(JNIEnv * env, jclass)
+{
+  return static_cast<jboolean>(frm()->HasSatelliteLayer());
+}
+
 JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsOutdoorsLayerEnabled(JNIEnv * env, jclass)
 {
   return static_cast<jboolean>(frm()->HasOutdoorLayer());

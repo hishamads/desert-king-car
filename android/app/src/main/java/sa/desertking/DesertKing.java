@@ -12,8 +12,11 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -75,6 +78,10 @@ public final class DesertKing implements WebPanel.Host
   };
 
   private final MwmActivity mActivity;
+  @Nullable
+  private static DesertKing sCurrent;
+
+  private final TextView mCredit;
   private final PathGuide mGuide;
   private final WebPanel mWeb;
   @Nullable
@@ -94,6 +101,19 @@ public final class DesertKing implements WebPanel.Host
   {
     mActivity = activity;
     final FrameLayout root = activity.findViewById(android.R.id.content);
+    // The owners of the satellite pictures ask to be named wherever they are shown.
+    mCredit = new TextView(activity);
+    mCredit.setText(R.string.dk_satellite_credit);
+    mCredit.setTextSize(10);
+    mCredit.setTextColor(0xFFFFFFFF);
+    mCredit.setShadowLayer(3, 0, 0, 0xFF000000);
+    mCredit.setVisibility(View.GONE);
+    final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+        FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+    lp.bottomMargin = dp(4);
+    root.addView(mCredit, lp);
+    sCurrent = this;
+
     mGuide = new PathGuide(activity, root);
     mWeb = new WebPanel(activity, root, this);
 
@@ -118,6 +138,7 @@ public final class DesertKing implements WebPanel.Host
   /** The map is drawn: in a car the position is wanted at once, not after a tap on its button. */
   public void onMapReady()
   {
+    onLayersChanged();
     startLocation();
   }
 
@@ -126,6 +147,13 @@ public final class DesertKing implements WebPanel.Host
     if (LocationState.getMode() == LocationState.NOT_FOLLOW_NO_POSITION
         && LocationUtils.checkLocationPermission(mActivity))
       LocationState.nativeStartPendingPositionMode();
+  }
+
+  /** Called after a layer was switched in the layers sheet. */
+  public static void onLayersChanged()
+  {
+    if (sCurrent != null)
+      sCurrent.mCredit.setVisibility(Mode.SATELLITE.isEnabled(sCurrent.mActivity) ? View.VISIBLE : View.GONE);
   }
 
   private interface WithPosition
@@ -177,6 +205,8 @@ public final class DesertKing implements WebPanel.Host
   /** @param finishing false when Android only rebuilds the screen: for a rotation, or day and night. */
   public void onDestroy(boolean finishing)
   {
+    if (sCurrent == this)
+      sCurrent = null;
     if (mWaiting != null)
       MwmApplication.from(mActivity).getLocationHelper().removeListener(mWaiting);
     mWaiting = null;

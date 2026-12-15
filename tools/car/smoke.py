@@ -161,6 +161,21 @@ tap("وضع الهايكنج")
 time.sleep(3)
 shot("hiking")
 
+# Satellite pictures with the contour lines above them.
+sh("input tap 60 60")
+if not tap("القمر الصناعي", 4, required=False):
+    for name in ("الطبقات", "طبقات", "Layers"):
+        if tap(name, 3, required=False):
+            break
+    tap("القمر الصناعي")
+sh("input keyevent BACK")
+time.sleep(20)
+shot("satellite-contours")
+for _ in range(2):
+    sh("input swipe 900 500 900 500 50; input swipe 900 500 900 500 50")  # double tap: closer
+    time.sleep(6)
+shot("satellite-close")
+
 tap("ملك الصحراء")
 tap("اللاسلكي")
 time.sleep(25)

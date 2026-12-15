@@ -9,6 +9,19 @@ import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 
 public enum Mode
 {
+  SATELLITE {
+    @Override
+    public boolean isEnabled(@NonNull Context context)
+    {
+      return Framework.nativeIsSatelliteLayerEnabled();
+    }
+
+    @Override
+    public void setEnabled(@NonNull Context context, boolean isEnabled)
+    {
+      Framework.nativeSetSatelliteLayerEnabled(isEnabled);
+    }
+  },
   TRAFFIC {
     @Override
     public boolean isEnabled(@NonNull Context context)

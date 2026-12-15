@@ -107,6 +107,8 @@ public:
     OnEnterBackground,
     Arrow3dRecache,
     VisualScaleChanged,
+    SetSatellite,
+    SatelliteImage,
   };
 
   virtual ~Message() = default;

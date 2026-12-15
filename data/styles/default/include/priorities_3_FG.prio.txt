@@ -12,6 +12,14 @@
 # - BG-top: water (linear and areal)
 # - BG-by-size: landcover areas sorted by their size
 
+isoline-step_10                                     # line z15- (also has pathtext z17-)
+isoline-step_100                                    # line z12- (also has pathtext z14-)
+isoline-step_1000                                   # line z11- (also has pathtext z11-)
+isoline-step_50                                     # line z14- (also has pathtext z16-)
+isoline-step_500                                    # line z11- (also has pathtext z12-)
+isoline-zero                                        # line z15- (also has pathtext z17-)
+=== 390
+
 aerialway-cable_car::dash                           # line::dash z12- (also has line z12-, pathtext z15-)
 aerialway-chair_lift::dash                          # line::dash z13- (also has line z13-, pathtext z15-)
 aerialway-drag_lift::dash                           # line::dash z13- (also has line z13-, pathtext z15-)
@@ -588,14 +596,6 @@ aeroway-runway                                      # line z12-
 aeroway-taxiway                                     # line z14-
 barrier-ditch                                       # line z16-
 === 60
-
-isoline-step_10                                     # line z15- (also has pathtext z17-)
-isoline-step_100                                    # line z12- (also has pathtext z14-)
-isoline-step_1000                                   # line z11- (also has pathtext z11-)
-isoline-step_50                                     # line z14- (also has pathtext z16-)
-isoline-step_500                                    # line z11- (also has pathtext z12-)
-isoline-zero                                        # line z15- (also has pathtext z17-)
-=== 50
 
 man_made-breakwater                                 # line z14- and area z12- (also has caption z17-)
 man_made-pier                                       # line z14- and area z12- (also has caption z17-)

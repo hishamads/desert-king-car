@@ -878,6 +878,35 @@ private:
   bool const m_allow3dBuildings;
 };
 
+class SetSatelliteMessage : public Message
+{
+public:
+  explicit SetSatelliteMessage(bool enabled) : m_enabled(enabled) {}
+
+  Type GetType() const override { return Type::SetSatellite; }
+
+  bool IsEnabled() const { return m_enabled; }
+
+private:
+  bool const m_enabled;
+};
+
+struct SatelliteImage;
+
+class SatelliteImageMessage : public Message
+{
+public:
+  explicit SatelliteImageMessage(std::shared_ptr<SatelliteImage> image) : m_image(std::move(image)) {}
+
+  Type GetType() const override { return Type::SatelliteImage; }
+  bool IsGraphicsContextDependent() const override { return true; }
+
+  SatelliteImage & GetImage() const { return *m_image; }
+
+private:
+  std::shared_ptr<SatelliteImage> const m_image;
+};
+
 class SetMapLangIndexMessage : public Message
 {
 public:

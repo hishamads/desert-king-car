@@ -166,6 +166,8 @@ set(SRC
   screen_animations.hpp
   screen_operations.cpp
   screen_operations.hpp
+  satellite_layer.cpp
+  satellite_layer.hpp
   screen_quad_renderer.cpp
   screen_quad_renderer.hpp
   selection_shape.cpp
@@ -224,6 +226,7 @@ target_link_libraries(${PROJECT_NAME}
     shaders
     traffic
     transit
+    stb_image
   PRIVATE
     cppjansson
     editor
