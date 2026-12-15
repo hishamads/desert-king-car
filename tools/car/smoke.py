@@ -101,12 +101,6 @@ for later in ("لاحقًا", "لاحقا", "إلغاء", "Not now", "Cancel"): 
         break
 shot("map")
 
-sh("input swipe 700 500 700 500 1200")  # a long press anywhere: the place card
-time.sleep(6)
-expect("سطح البحر")
-shot("place-elevation")
-tap("إغلاق", 3, required=False)
-
 tap("ملك الصحراء")
 expect("الرجوع على نفس المسار")
 shot("menu")
@@ -163,7 +157,6 @@ tap("احفظ")
 tap("ملك الصحراء")
 tap("حفظ نقطة هنا")
 tap("بئر")
-sh("input keyevent 111")  # hide the keyboard
 tap("حفظ")
 shot("point")
 tap("إيقاف", 3, required=False)
@@ -181,15 +174,23 @@ tap("القمر الصناعي")
 tap("إغلاق", 3, required=False)
 time.sleep(25)
 shot("satellite-contours")
-tap("تصغير", 3, required=False)
-for _ in range(3):
+# Jabal Sawda, for contour lines. The map of this part of the country is on the device by now.
+sh("am start -a android.intent.action.VIEW -d 'https://maps.google.com/?q=18.2680,42.3680' -p " + PKG)
+time.sleep(6)
+tap("إغلاق", 4, required=False)
+for _ in range(2):
     sh("input tap 60 875")
     time.sleep(1)
-time.sleep(20)
-shot("satellite-far")
-for _ in range(3):
-    sh("input tap 60 800")
-    time.sleep(1)
+time.sleep(25)
+shot("mountain-satellite-contours")
+tap("أنماط الخريطة")
+tap("القمر الصناعي")
+tap("إغلاق", 3, required=False)
+time.sleep(8)
+shot("mountain-map-contours")
+tap("أنماط الخريطة")
+tap("القمر الصناعي")
+tap("إغلاق", 3, required=False)
 
 tap("ملك الصحراء")
 tap("اللاسلكي")
