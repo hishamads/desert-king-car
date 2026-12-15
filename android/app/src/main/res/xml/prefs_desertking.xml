@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto">
+
+  <SwitchPreferenceCompat
+    android:key="dk_float"
+    android:persistent="false"
+    android:title="@string/dk_float"
+    android:summary="@string/dk_float_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_float"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_web_auto"
+    android:persistent="false"
+    android:title="@string/dk_web_auto"
+    android:summary="@string/dk_web_auto_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_groups"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_hiking"
+    android:persistent="false"
+    android:title="@string/dk_hiking"
+    android:summary="@string/dk_hiking_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_layers_outdoors"
+    app:singleLineTitle="false" />
+  <Preference
+    android:key="dk_update"
+    android:title="@string/dk_update"
+    app:icon="@drawable/ic_update"
+    app:singleLineTitle="false" />
+
+</androidx.preference.PreferenceScreen>

@@ -110,6 +110,8 @@ android {
         targetSdk = providers.gradleProperty("propTargetSdkVersion").get().toInt()
         base.archivesName = "${appName.replace(" ", "")}-${defaultConfig.versionCode!!}"
         ndk.debugSymbolLevel = "full"
+        // The GitHub build number: «تحديث التطبيق» compares it with the latest release.
+        resValue("string", "dk_build", System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         buildConfigField("String", "REVIEW_URL", "\"\"")
         buildConfigField("String", "SUPPORT_MAIL", "\"android@comaps.app\"") // Customized in flavors.
         // Non-release variants append this git identifier to the About page version.

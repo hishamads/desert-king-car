@@ -1,0 +1,18 @@
+# Quick check of the Java, resources and manifest (minutes), without the native map engine.
+name: Check Java
+on:
+  push:
+    branches: ['work/**']
+permissions:
+  contents: read
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compile Java and link resources
+        working-directory: android
+        run: ./gradlew -Parm64 :app:compileWebReleaseJavaWithJavac :app:processWebReleaseResources

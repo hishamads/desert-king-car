@@ -207,6 +207,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private int mNavBarHeight;
 
   private LeftButtonsHolder buttonsHolder;
+  @Nullable
+  private sa.desertking.DesertKing mDesertKing;
 
   private PlacePageViewModel mPlacePageViewModel;
   private MapButtonsViewModel mMapButtonsViewModel;
@@ -313,6 +315,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (intent == null || intent.getBooleanExtra(EXTRA_CONSUMED, false))
       return;
     intent.putExtra(EXTRA_CONSUMED, true);
+
+    if (mDesertKing != null && mDesertKing.onIntent(intent))
+      return;
 
     final long categoryId = intent.getLongExtra(EXTRA_CATEGORY_ID, -1);
     final long bookmarkId = intent.getLongExtra(EXTRA_BOOKMARK_ID, -1);
@@ -548,6 +553,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     final boolean isLaunchByDeepLink = intent != null && !intent.hasCategory(Intent.CATEGORY_LAUNCHER);
     initViews(isLaunchByDeepLink);
     updateViewsInsets();
+    mDesertKing = new sa.desertking.DesertKing(this);
 
     if (getIntent().getBooleanExtra(EXTRA_UPDATE_THEME, false))
       ThemeSwitcher.INSTANCE.restart(mMapController.isRenderingActive());
@@ -942,6 +948,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     }
     case help -> showHelp();
     case trackRecordingStatus -> showTrackSaveDialog();
+    case desertKing -> showDesertKingMenu();
     }
   }
 
@@ -952,6 +959,13 @@ public class MwmActivity extends BaseMwmFragmentActivity
       return false;
     bottomSheet.dismiss();
     return true;
+  }
+
+  private void showDesertKingMenu()
+  {
+    closeFloatingPanels();
+    MenuBottomSheetFragment.newInstance(sa.desertking.DesertKing.MENU_ID, getString(R.string.dk_title))
+        .show(getSupportFragmentManager(), sa.desertking.DesertKing.MENU_ID);
   }
 
   private void showBottomSheet(String id)
@@ -1250,6 +1264,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   protected void onStart()
   {
     super.onStart();
+    if (mDesertKing != null)
+      mDesertKing.onStart();
     Framework.nativePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.addLoadingListener(this);
     RoutingController.get().attach(this);
@@ -1264,6 +1280,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   protected void onStop()
   {
     super.onStop();
+    if (mDesertKing != null)
+      mDesertKing.onStop();
     Framework.nativeRemovePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.removeLoadingListener(this);
     MwmApplication.from(this).getLocationHelper().removeListener(this);
@@ -1291,6 +1309,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
   protected void onSafeDestroy()
   {
     super.onSafeDestroy();
+    if (mDesertKing != null)
+      mDesertKing.onDestroy(isFinishing());
+    mDesertKing = null;
     mLocationPermissionRequest.unregister();
     mLocationPermissionRequest = null;
     mLocationResolutionRequest.unregister();
@@ -1306,8 +1327,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
   @Override
   public void onBackPressed()
   {
+    if (mDesertKing != null && mDesertKing.onBackPressed())
+      return;
     final RoutingController routingController = RoutingController.get();
-    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
+    if (!closeBottomSheet(MAIN_MENU_ID) && !closeBottomSheet(sa.desertking.DesertKing.MENU_ID) && !closeBottomSheet(LAYERS_MENU_ID) && !collapseNavMenu() && !closePlacePage()
         && !closeSearchToolbar(true, true) && !closeSidePanel() && !closePositionChooser()
         && !exitRoutePreviewIfPreviewing()
         && !routingController.resetToPlanningStateIfNavigating() && !routingController.cancel())
@@ -2523,6 +2546,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
     stopTrackRecording();
   }
 
+  /** The same as the menu's own item; used by «ملك الصحراء». */
+  public void toggleTrackRecording()
+  {
+    onTrackRecordingOptionSelected();
+  }
+
   private void onTrackRecordingOptionSelected()
   {
     if (TrackRecorder.nativeIsTrackRecordingEnabled())
@@ -2575,6 +2604,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       final String activeLeftButton = buttonsHolder.getActiveButtonCode();
       ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
 
+      items.add(new MenuBottomSheetItem(R.string.dk_title, R.drawable.ic_dk_crown, this::showDesertKingMenu));
+
       if (!BUTTON_ADD_PLACE_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
                                           this::onAddPlaceOptionSelected));
@@ -2601,6 +2632,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
       return items;
     }
+    if (id.equals(sa.desertking.DesertKing.MENU_ID) && mDesertKing != null)
+      return mDesertKing.menuItems();
     return null;
   }
 

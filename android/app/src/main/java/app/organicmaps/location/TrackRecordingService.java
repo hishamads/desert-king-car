@@ -129,6 +129,7 @@ public class TrackRecordingService extends Service implements LocationListener
   @Override
   public void onDestroy()
   {
+    sa.desertking.Trail.end();
     mNotificationBuilder = null;
     mWarningBuilder = null;
     if (TrackRecorder.nativeIsTrackRecordingEnabled())
@@ -186,6 +187,8 @@ public class TrackRecordingService extends Service implements LocationListener
 
     final LocationHelper locationHelper = MwmApplication.from(this).getLocationHelper();
 
+    sa.desertking.Trail.begin(this);
+
     // Subscribe to location updates. This call is idempotent.
     locationHelper.addListener(this);
 
@@ -238,6 +241,7 @@ public class TrackRecordingService extends Service implements LocationListener
   public void onLocationUpdated(@NonNull Location location)
   {
     Logger.i(TAG, "Location is being updated in Track Recording service");
+    sa.desertking.Trail.add(location);
 
     if (mWarningNotification)
     {

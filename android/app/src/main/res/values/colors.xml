@@ -76,6 +76,7 @@
   <color name="bg_statusbar_translucent">#66000000</color>
 
   <!-- App icons background and foreground colors -->
+  <color name="dk_icon_background">#070A0E</color>
   <color name="bg_app_icon_release">#588157</color>
   <color name="bg_app_icon_test">#588157</color>
   <color name="bg_app_icon_debug">#f8b42e</color>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- «ملك الصحراء». Arabic in every language: the car version is made for Arabic. -->
+<resources>
+  <string name="dk_title" translatable="false">ملك الصحراء</string>
+  <string name="dk_where" translatable="false">إلى أين؟ رابط قوقل أو اسم</string>
+  <string name="dk_web" translatable="false">اللاسلكي والدردشة ومساراتي</string>
+  <string name="dk_record" translatable="false">تسجيل المسار</string>
+  <string name="dk_record_stop" translatable="false">إيقاف تسجيل المسار</string>
+  <string name="dk_back" translatable="false">الرجوع على نفس المسار</string>
+  <string name="dk_back_stop" translatable="false">إيقاف التوجيه على المسار</string>
+  <string name="dk_point" translatable="false">حفظ نقطة هنا</string>
+  <string name="dk_hiking" translatable="false">وضع الهايكنج</string>
+  <string name="dk_hiking_stop" translatable="false">إيقاف وضع الهايكنج</string>
+  <string name="dk_update" translatable="false">تحديث التطبيق</string>
+  <string name="dk_prefs_summary" translatable="false">الزر العائم، اللاسلكي، الهايكنج، التحديث</string>
+  <string name="dk_float" translatable="false">الزر العائم</string>
+  <string name="dk_float_summary" translatable="false">زر فوق البرامج الأخرى يرجعك إلى الخريطة</string>
+  <string name="dk_hiking_summary" translatable="false">خريطة المشي وخطوط الارتفاع</string>
+  <string name="dk_web_auto" translatable="false">تشغيل اللاسلكي مع التطبيق</string>
+  <string name="dk_web_auto_summary" translatable="false">تصلك رسائل اللاسلكي بدون فتح نافذته</string>
+</resources>

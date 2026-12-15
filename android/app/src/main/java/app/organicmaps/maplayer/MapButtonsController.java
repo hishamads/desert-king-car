@@ -156,6 +156,12 @@ public class MapButtonsController extends Fragment
           view -> mMapButtonClickListener.onMapButtonClick(MapButtons.toggleMapLayer));
       mToggleMapLayerButton.setVisibility(View.VISIBLE);
     }
+    final View desertKing = mFrame.findViewById(R.id.dk_button);
+    if (desertKing != null)
+    {
+      desertKing.setOnClickListener(v -> mMapButtonClickListener.onMapButtonClick(MapButtons.desertKing));
+      mButtonsMap.put(MapButtons.desertKing, desertKing);
+    }
     mMapButtonsViewModel.setTopButtonsMarginTop(-1);
     mTrackRecordingStatusButton = mFrame.findViewById(R.id.track_recording_status);
     if (mTrackRecordingStatusButton != null)
@@ -270,6 +276,7 @@ public class MapButtonsController extends Fragment
       break;
     case search: mSearchWheel.show(show);
     case bookmarks:
+    case desertKing:
     case menu: UiUtils.showIf(show, buttonView); break;
     case trackRecordingStatus:
       UiUtils.showIf(show, buttonView);
@@ -578,7 +585,8 @@ public class MapButtonsController extends Fragment
     trackRecordingStatus,
     routePreviewPrevious,
     routePreviewNext,
-    routePreviewCancel
+    routePreviewCancel,
+    desertKing
   }
 
   public interface MapButtonClickListener

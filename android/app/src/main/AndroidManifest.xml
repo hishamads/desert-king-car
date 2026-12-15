@@ -50,6 +50,14 @@
   //-->
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+  <!-- «ملك الصحراء»: the radio in the web pane, the floating button, updates from GitHub. -->
+  <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+  <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+
   <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES"/>
   <uses-permission android:name="androidx.car.app.ACCESS_SURFACE"/>
 
@@ -114,6 +122,32 @@
         <data android:scheme="ge0"/>
         <data android:scheme="cm"/>
         <data android:scheme="comaps"/>
+      </intent-filter>
+
+      <!-- «ملك الصحراء»: Google Maps links, opened or shared as text. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https"/>
+        <data android:scheme="http"/>
+        <data android:host="maps.app.goo.gl"/>
+        <data android:host="maps.google.com"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https"/>
+        <data android:host="www.google.com"/>
+        <data android:host="google.com"/>
+        <data android:host="goo.gl"/>
+        <data android:pathPrefix="/maps"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.SEND"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="text/plain"/>
       </intent-filter>
 
       <intent-filter>
@@ -506,6 +540,15 @@
         android:exported="false"
         android:enabled="true"
         android:stopWithTask="false"/>
+
+    <service
+        android:name="sa.desertking.FloatService"
+        android:foregroundServiceType="specialUse"
+        android:exported="false">
+      <property
+          android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+          android:value="A button over other apps that brings the navigation map back"/>
+    </service>
 
     <service android:name=".location.TrackRecordingService"
       android:foregroundServiceType="location"

@@ -11,6 +11,13 @@
     tools:summary="LongLongUsernameHere" />
 
   <PreferenceScreen
+    android:key="pref_screen_desertking"
+    android:title="@string/dk_title"
+    app:fragment="app.organicmaps.settings.DesertKingSettingsFragment"
+    app:icon="@drawable/ic_dk_crown"
+    android:summary="@string/dk_prefs_summary" />
+
+  <PreferenceScreen
       android:key="pref_screen_nav"
       android:title="@string/prefs_group_route"
       app:fragment="app.organicmaps.settings.NavigationSettingsFragment"
