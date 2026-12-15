@@ -121,10 +121,7 @@ public final class Map
   {
     final int x = offsetX < 0 ? mCurrentCompassOffsetX : offsetX;
     final int y = offsetY < 0 ? mCurrentCompassOffsetY : offsetY;
-    final int navPadding = Utils.dimen(context, R.dimen.nav_frame_padding);
-    final int marginX = Utils.dimen(context, R.dimen.margin_compass) + navPadding;
-    final int marginY = Utils.dimen(context, R.dimen.margin_compass_top) + navPadding;
-    nativeSetupWidget(WIDGET_COMPASS, mWidth - x - marginX, y + marginY, ANCHOR_CENTER);
+    // No compass on the map: the button «اتجاه الخريطة» is the only one for the direction.
     if (forceRedraw && mSurfaceCreated)
       nativeApplyWidgets();
     mCurrentCompassOffsetX = x;

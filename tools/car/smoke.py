@@ -144,6 +144,36 @@ def light():
     return ImageStat.Stat(im).mean[0]
 
 
+def turned(name, a, b, angle):
+    """Two pictures of the same place: b must be a turned by the angle (counterclockwise), and not the same way up."""
+    import io
+    from PIL import Image, ImageChops, ImageFilter, ImageStat
+
+    def middle(data):
+        return Image.open(io.BytesIO(data)).convert("L").crop((640, 220, 1280, 860)).filter(
+            ImageFilter.GaussianBlur(10))
+
+    def differ(x, y):  # the car is not in the very same place: the best of small moves
+        best = 255
+        for dx in range(-60, 61, 12):
+            for dy in range(-60, 61, 12):
+                d = ImageChops.difference(x.crop((160, 160, 480, 480)),
+                                          y.crop((160 + dx, 160 + dy, 480 + dx, 480 + dy)))
+                best = min(best, ImageStat.Stat(d).mean[0])
+        return best
+
+    x, y = middle(a), middle(b)
+    same, after = differ(x, y), differ(x.rotate(angle), y)
+    ok = after < same
+    print("OK  " if ok else "FAIL", "map turned", name, f"turned {after:.1f}, not turned {same:.1f}")
+    if not ok:
+        failed.append("turned " + name)
+
+
+def screen():
+    return adb("exec-out", "screencap", "-p")
+
+
 def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
@@ -161,6 +191,10 @@ for later in ("لاحقًا", "لاحقا", "إلغاء", "Not now", "Cancel"): 
     if tap(later, 2, required=False):
         break
 shot("map")
+expect("الخريطة تدور مع اتجاه السيارة")  # so from the first start
+tap("الخريطة تدور مع اتجاه السيارة")  # what follows looks at other places
+time.sleep(1)
+expect("الشمال للأعلى")
 
 sh("input tap 1530 1020")
 time.sleep(2)
@@ -407,10 +441,39 @@ for i in range(6):  # the car goes on while the picture is taken
     time.sleep(1)
 expect("الخريطة تدور مع اتجاه السيارة")
 shot("direction-heading")
+east = screen()
+
+
+def go(lat, lon, north, east, course, seconds):
+    """Drives from a place; the course 0 is a receiver that does not give it."""
+    for i in range(seconds):
+        drive(lat + i * north, lon + i * east, course)
+        time.sleep(1)
+
+
+go(26.3990, 50.1594, -0.0002, 0, 180, 12)  # a turn to the south
+shot("direction-south")
+south = screen()
+turned("east to south", east, south, 90)
+go(26.3966, 50.1592, 0, -0.0002, 0, 14)  # to the west, and no course from the GPS
+shot("direction-west-no-course")
+turned("south to west without a course", south, screen(), 90)
+sh("input swipe 1000 500 600 700 400")  # moved by hand
+go(26.3966, 50.1564, 0, -0.0002, 270, 3)
+shot("direction-moved-by-hand")
+go(26.3966, 50.1558, 0, -0.0002, 270, 26)
+shot("direction-back-by-itself")
+sh("input swipe 1000 500 600 700 400")
+go(26.3966, 50.1506, 0, 0.0002, 90, 2)
+tap("الخريطة تدور مع اتجاه السيارة")  # brings it back, and does not switch it off
+go(26.3966, 50.1510, 0, 0.0002, 90, 6)
+expect("الخريطة تدور مع اتجاه السيارة")
+shot("direction-back-by-button")
 tap("الخريطة تدور مع اتجاه السيارة")
 time.sleep(8)
 expect("الشمال للأعلى")
 shot("direction-north")
+turned("heading east to north", east, screen(), -90)
 drive(26.3993, 50.1594, 90, last=True)
 layers("القمر الصناعي")
 menu("الرجوع على نفس المسار")

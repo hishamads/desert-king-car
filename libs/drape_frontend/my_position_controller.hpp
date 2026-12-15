@@ -163,7 +163,7 @@ public:
     Heading = 1,  // Always turns with the way of the car.
     North = 2     // Never turns by itself.
   };
-  static constexpr char const * kMapDirectionKey = "DesertKingMapDirection";
+  static constexpr char const * kMapDirectionKey = "DesertKingMapDirection2";
   void SetMapDirection(MapDirection direction);
   void OnLocationUpdate(location::GpsInfo const & info, df::NavigationContext const & navigationContext,
                         ScreenBase const & screen);
@@ -214,14 +214,15 @@ private:
 
   /// @brief The current position mode
   location::EMyPositionMode m_mode;
-  MapDirection m_mapDirection = MapDirection::Auto;
+  MapDirection m_mapDirection = MapDirection::Heading;
+  bool m_hasGpsCourse = false;
   location::EMyPositionMode ApplyMapDirection(location::EMyPositionMode mode) const;
   /// @brief The desired mode to switch to when the location is resolved
   location::EMyPositionMode m_desiredInitMode;
   /// @brief The user preferred mode when routing
   location::EMyPositionMode m_preferredRoutingMode;
   /// @brief The last follow mode used
-  location::EMyPositionMode m_lastFollowMode;
+  location::EMyPositionMode m_lastFollowMode = location::Follow;
 
   TMyPositionModeChanged m_modeChangeCallback;
   Hints m_hints;
@@ -246,7 +247,8 @@ private:
 
   bool m_enablePerspectiveInRouting;
   bool m_enableAutoZoomInRouting;
-  bool m_preferRouteDirectionInRouting;
+  // Without a value here the map turned, or stayed with the north, by chance.
+  bool m_preferRouteDirectionInRouting = false;
   double m_autoScale2d;
   double m_autoScale3d;
 

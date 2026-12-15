@@ -37,6 +37,7 @@ double constexpr kMinSpeedThresholdMps = 0.7;  // 2.5 km/h
 double constexpr kGpsBearingLifetimeSec = 5.0;
 double constexpr kMaxTimeInBackgroundSec = 60.0 * 60 * 30;  // 30 hours before starting detecting position again
 double constexpr kMaxNotFollowRoutingTimeSec = 20.0;
+double constexpr kReturnToHeadingSpeedMps = 2.8;  // 10 km/h
 double constexpr kMaxUpdateLocationInvervalSec = 30.0;
 double constexpr kMaxBlockAutoZoomTimeSec = 10.0;
 
@@ -249,6 +250,13 @@ MyPositionController::MyPositionController(Params && params, ref_ptr<DrapeNotifi
   if (settings::Get(kMapDirectionKey, direction) && direction >= 0 && direction <= 2)
     m_mapDirection = static_cast<MapDirection>(direction);
 
+  if (m_mapDirection == MapDirection::Heading && !m_hints.m_isLaunchByDeepLink)
+  {
+    // The map turns with the car from the start, however the previous session ended.
+    m_desiredInitMode = Follow;
+    m_mode = PendingPosition;
+  }
+
   if (m_modeChangeCallback)
     m_modeChangeCallback(m_mode, m_isInRouting, false);
 }
@@ -328,7 +336,17 @@ void MyPositionController::ScaleEnded()
   if (m_wasRotationInScaling)
   {
     m_wasRotationInScaling = false;
-    StopLocationFollow();
+    if (m_mapDirection == MapDirection::North)
+    {
+      if (m_mode == location::Follow)
+        ChangeModelView(m_position, 0.0, m_visiblePixelRect.Center(), kDoNotChangeZoom);
+      else
+        ChangeModelView(0.0);
+      return;
+    }
+    // Two fingers always turn the map a little, that is no wish to leave the car.
+    if (m_mapDirection != MapDirection::Heading)
+      StopLocationFollow();
   }
 
   UpdateViewport(kDoNotChangeZoom);
@@ -336,7 +354,7 @@ void MyPositionController::ScaleEnded()
 
 void MyPositionController::Rotated()
 {
-  if (m_mode == location::FollowAndRotate)
+  if (m_mode == location::FollowAndRotate || m_mapDirection == MapDirection::North)
     m_wasRotationInScaling = true;
 }
 
@@ -353,7 +371,7 @@ void MyPositionController::Scrolled(m2::PointD const & distance)
 
 void MyPositionController::ResetRoutingNotFollowTimer(bool blockTimer)
 {
-  if (m_isInRouting)
+  if (m_isInRouting || m_mapDirection == MapDirection::Heading)
   {
     m_routingNotFollowTimer.Reset();
     m_blockRoutingNotFollowTimer = blockTimer;
@@ -576,8 +594,10 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
     }
   }
 
-  if ((!m_isCompassAvailable || glueArrowInRouting || isMovingFast) && info.HasBearing())
+  // Some screens of cars give no speed.
+  if ((!m_isCompassAvailable || glueArrowInRouting || isMovingFast || !info.HasSpeed()) && info.HasBearing())
   {
+    m_hasGpsCourse = true;
     SetArrowDirection(math::DegToRad(info.m_bearing));
     m_lastGPSBearingTimer.Reset();
   }
@@ -658,6 +678,14 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
     ChangeMode(location::Follow);
     UpdateViewport(kDoNotChangeZoom);
   }
+  else if (m_mode == location::NotFollow && m_mapDirection == MapDirection::Heading && !m_isInRouting &&
+           info.m_speed > kReturnToHeadingSpeedMps && !m_blockRoutingNotFollowTimer &&
+           m_routingNotFollowTimer.ElapsedSeconds() >= kMaxNotFollowRoutingTimeSec)
+  {
+    // The map was moved by hand, and the car goes on: back to the car, as in navigation.
+    ChangeMode(location::Follow);
+    UpdateViewport(kDoNotChangeZoom);
+  }
 
   m_isPositionAssigned = true;
 
@@ -691,7 +719,8 @@ void MyPositionController::OnCompassUpdate(location::CompassInfo const & info, S
   m_isCompassAvailable = true;
 
   bool const existsFreshGpsBearing = m_lastGPSBearingTimer.ElapsedSeconds() < kGpsBearingLifetimeSec;
-  if ((IsInRouting() && m_isArrowGluedInRouting) || existsFreshGpsBearing)
+  // The sensor of a car's screen does not know where the car looks: after the first course of the GPS only that counts.
+  if ((IsInRouting() && m_isArrowGluedInRouting) || existsFreshGpsBearing || m_hasGpsCourse)
     return;
 
   SetArrowDirection(info.m_bearing);
@@ -869,6 +898,13 @@ void MyPositionController::SetMapDirection(MapDirection direction)
 {
   m_mapDirection = direction;
 
+  if (direction == MapDirection::Heading && m_mode == location::NotFollowNoPosition)
+  {
+    m_desiredInitMode = location::Follow;
+    ChangeMode(location::PendingPosition);
+    return;
+  }
+
   bool const follows = m_mode == location::Follow || m_mode == location::FollowAndRotate;
   if (!follows && !(direction == MapDirection::Heading && m_mode == location::NotFollow && m_isPositionAssigned))
   {
@@ -886,12 +922,6 @@ void MyPositionController::SetMapDirection(MapDirection direction)
 
 void MyPositionController::OnCompassTapped()
 {
-  if (m_mapDirection == MapDirection::Heading && m_mode == location::FollowAndRotate)
-  {
-    settings::Set(kMapDirectionKey, static_cast<int>(MapDirection::North));
-    SetMapDirection(MapDirection::North);
-    return;
-  }
   if (m_mode == location::FollowAndRotate)
   {
     ChangeMode(location::Follow);
@@ -1091,11 +1121,14 @@ void MyPositionController::DeactivateRouting()
     m_isArrowGluedInRouting = false;
     m_preferRouteDirectionInRouting = false;
 
-    m_isArrowDirectionAssigned = m_isCompassAvailable && m_isArrowDirectionAssigned;
+    bool const heading = m_mapDirection == MapDirection::Heading;
+    m_isArrowDirectionAssigned = (m_isCompassAvailable || heading) && m_isArrowDirectionAssigned;
     m_isRouteDirectionAssigned = false;
+    m_direction = m_arrowDirection;
 
     ChangeMode(location::Follow);
-    ChangeModelView(m_position, 0.0, m_visiblePixelRect.Center(), kDoNotChangeZoom);
+    ChangeModelView(m_position, m_mode == location::FollowAndRotate ? m_direction : 0.0, m_visiblePixelRect.Center(),
+                    kDoNotChangeZoom);
   }
 }
 
