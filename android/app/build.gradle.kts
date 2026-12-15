@@ -165,7 +165,7 @@ android {
     splits.abi {
         isEnable = project.hasProperty("splitApk").also { println("Create separate apks: $it") }
         reset()
-        include("x86", "armeabi-v7a", "arm64-v8a", "x86_64")
+        include("armeabi-v7a", "arm64-v8a") // Not x86: the map engine is not built for it, and half an app would be chosen there.
         isUniversalApk = true
     }
 

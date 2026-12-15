@@ -79,7 +79,7 @@ def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat))
 
 
-adb("install", "-g", "-r", APK, check=True)
+adb("install", "-g", "-r", "--abi", "arm64-v8a", APK, check=True)
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0")
 sh("settings put secure location_mode 3")
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow; appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
