@@ -166,8 +166,8 @@ public final class DesertKing implements WebPanel.Host
     mCredit.setShadowLayer(3, 0, 0, 0xFF000000);
     mCredit.setVisibility(View.GONE);
     final FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-        FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-    lp.bottomMargin = dp(4);
+        FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+    lp.topMargin = dp(22); // Between the system's status bar and the card of the way back.
     root.addView(mCredit, lp);
     sCurrent = this;
 

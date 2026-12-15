@@ -44,7 +44,12 @@ public:
 
   virtual ~BaseApplyFeature() = default;
 
+  // Contour lines over satellite pictures: their own soft colour is lost on dark ground.
+  void SetBright(bool bright) { m_bright = bright; }
+
 protected:
+  bool m_bright = false;
+
   void FillCommonParams(CommonOverlayViewParams & p) const;
   double PriorityToDepth(int priority, drule::TypeT ruleType, double areaDepth) const;
 

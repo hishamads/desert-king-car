@@ -83,6 +83,17 @@ def expect(text, wait=12):
         shot("missing")
 
 
+def layers(name):
+    """Switches one layer in the layers sheet, and closes the sheet."""
+    tap("أنماط الخريطة")
+    tap(name)
+    for _ in range(3):
+        if not find(name, 1):
+            break
+        sh("input keyevent BACK")
+        time.sleep(1.5)
+
+
 def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
@@ -168,29 +179,21 @@ tap("لا", 4, required=False)  # no new recording
 time.sleep(3)
 shot("hiking")
 
-tap("أنماط الخريطة")
-shot("layers")
-tap("القمر الصناعي")
-tap("إغلاق", 3, required=False)
+layers("القمر الصناعي")
 time.sleep(25)
 shot("satellite-contours")
 # Jabal Sawda, for contour lines. The map of this part of the country is on the device by now.
 sh("am start -a android.intent.action.VIEW -d 'https://maps.google.com/?q=18.2680,42.3680' -p " + PKG)
 time.sleep(6)
-tap("إغلاق", 4, required=False)
 for _ in range(2):
     sh("input tap 60 875")
     time.sleep(1)
 time.sleep(25)
 shot("mountain-satellite-contours")
-tap("أنماط الخريطة")
-tap("القمر الصناعي")
-tap("إغلاق", 3, required=False)
+layers("القمر الصناعي")
 time.sleep(8)
 shot("mountain-map-contours")
-tap("أنماط الخريطة")
-tap("القمر الصناعي")
-tap("إغلاق", 3, required=False)
+layers("القمر الصناعي")
 
 tap("ملك الصحراء")
 tap("اللاسلكي")

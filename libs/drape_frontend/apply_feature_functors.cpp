@@ -1040,6 +1040,12 @@ void ApplyLineFeatureGeometry::ProcessRule(LineRuleProto const & lineRule)
     params.m_baseGtoPScale = m_currentScaleGtoP;
     params.m_zoomLevel = m_tileKey.m_zoomLevel;
 
+    if (m_bright)
+    {
+      params.m_color = dp::Color(255, 224, 70, 255);
+      params.m_width *= 1.6f;
+    }
+
     for (auto const & spline : m_clippedSplines)
       m_insertShape(make_unique_dp<LineShape>(spline, params));
   }
@@ -1224,6 +1230,11 @@ void ApplyLineFeatureAdditional::ProcessAdditionalLineRules(PathTextRuleProto co
 
     dp::FontDecl fontDecl;
     CaptionDefProtoToFontDecl(m_captionRule, fontDecl);
+    if (m_bright)
+    {
+      fontDecl.m_color = dp::Color(255, 236, 130, 255);
+      fontDecl.m_outlineColor = dp::Color(0, 0, 0, 220);
+    }
     PathTextViewParams params;
     FillCommonParams(params);
     params.m_depthLayer = DepthLayer::OverlayLayer;
