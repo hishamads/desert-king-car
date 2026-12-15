@@ -95,7 +95,6 @@ shot("map")
 
 sh("input swipe 700 500 700 500 1200")  # a long press anywhere: the place card
 time.sleep(6)
-sh("input swipe 960 900 960 250 300")
 expect("سطح البحر")
 shot("place-elevation")
 sh("input keyevent BACK")
@@ -111,12 +110,8 @@ time.sleep(1)
 link = ("https://www.google.com/maps?saddr=26.3938322,50.1527682&daddr=26.3942963,50.1529131+to:26.48891,50.02822"
         "+to:26.55702,50.03799")
 sh(f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT '{link}' -p {PKG}")
-time.sleep(4)
-expect("26.55702")
+time.sleep(8)
 shot("google-route")
-tap("توجيه")
-time.sleep(6)
-shot("route")
 for later in ("إلغاء", "لاحقًا", "Cancel"):
     if tap(later, 2, required=False):
         break
@@ -125,6 +120,13 @@ for _ in range(3):
     time.sleep(1)
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(6)
+
+sh("am start -a android.intent.action.VIEW -d 'https://maps.google.com/?q=26.4000,50.1500' -p " + PKG)
+time.sleep(5)
+expect("سطح البحر")
+shot("google-place")
+sh("input keyevent BACK")
+time.sleep(1)
 
 # A walk of 600 m north, then the way back.
 tap("ملك الصحراء")

@@ -24,7 +24,9 @@ import app.organicmaps.MwmActivity;
 import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.Map;
 import app.organicmaps.sdk.Router;
+import app.organicmaps.sdk.api.RequestType;
 import app.organicmaps.sdk.bookmarks.data.Bookmark;
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.bookmarks.data.FeatureId;
@@ -427,22 +429,17 @@ public final class DesertKing implements WebPanel.Host
     return null;
   }
 
+  /** A place opens CoMaps' own card on its point; a route opens its own planning screen. */
   private void found(@NonNull GoogleLinks.Result r)
   {
-    final String name = label(r.dest);
-    final StringBuilder msg = new StringBuilder();
-    for (GoogleLinks.Point s : r.stops)
-      msg.append("• ").append(label(s)).append('\n');
+    if (!r.route)
+    {
+      showPlace(r.dest);
+      return;
+    }
     if (r.lost > 0)
-      msg.append("⚠️ محطات بدون إحداثيات في الرابط: ").append(r.lost).append('\n');
-    final MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(mActivity)
-                                      .setTitle((r.route ? "🏁 " : "📍 ") + name)
-                                      .setPositiveButton("توجيه", (d, w) -> route(r.dest, r.stops, false))
-                                      .setNeutralButton("على الخريطة", (d, w) -> showOnMap(r.dest));
-    b.setNegativeButton("خط مباشر", (d, w) -> route(r.dest, new ArrayList<>(), true));
-    if (msg.length() > 0)
-      b.setMessage(msg.toString().trim());
-    b.show();
+      toast("محطات بدون إحداثيات في الرابط: " + r.lost);
+    route(r.dest, r.stops);
   }
 
   private static String label(GoogleLinks.Point p)
@@ -455,22 +452,23 @@ public final class DesertKing implements WebPanel.Host
     return MapObject.createMapObject(FeatureId.EMPTY, MapObject.API_POINT, label(p), "", p.lat, p.lon);
   }
 
-  private void showOnMap(GoogleLinks.Point p)
+  private void showPlace(GoogleLinks.Point p)
   {
     mWeb.hide();
-    Framework.nativeStopLocationFollow();
-    Framework.nativeSetViewportCenter(p.lat, p.lon, 16);
+    final String url =
+        String.format(Locale.US, "cm://map?v=1&ll=%.7f,%.7f&n=%s", p.lat, p.lon, Uri.encode(label(p)));
+    if (Framework.nativeParseAndSetApiUrl(url) == RequestType.MAP)
+      Map.executeMapApiRequest();
   }
 
-  /** @param straight for places no road reaches: a straight line instead of a route. */
-  private void route(GoogleLinks.Point dest, List<GoogleLinks.Point> stops, boolean straight)
+  private void route(GoogleLinks.Point dest, List<GoogleLinks.Point> stops)
   {
     mWeb.hide();
     mGuide.stop();
     withPosition(me -> {
       final RoutingController rc = RoutingController.get();
-      // This is the car's screen: by car, unless a straight line is asked for.
-      rc.prepare(me, object(dest), straight ? Router.Ruler : Router.Vehicle);
+      // This is the car's screen. The planning screen itself offers walking and the straight line.
+      rc.prepare(me, object(dest), Router.Vehicle);
       for (GoogleLinks.Point s : stops)
         if (rc.isStopPointAllowed())
           rc.addStop(object(s));
@@ -595,7 +593,7 @@ public final class DesertKing implements WebPanel.Host
       final JSONArray a = j.getJSONArray("stops");
       for (int i = 0; i < a.length(); i++)
         stops.add(point(a.getJSONObject(i)));
-      route(point(j.getJSONObject("dest")), stops, false);
+      route(point(j.getJSONObject("dest")), stops);
     }
     catch (JSONException e)
     {

@@ -298,6 +298,7 @@ public class PlacePageView extends Fragment
     mTvSecondaryTitle.setOnClickListener(this);
     mToolbar = mFrame.findViewById(R.id.toolbar);
     mTvSubtitle = mPreview.findViewById(R.id.tv__subtitle);
+    mTvElevation = mPreview.findViewById(R.id.tv__place_elevation);
     mTvOpenState = mPreview.findViewById(R.id.tv__open_state);
 
     View directionFrame = mPreview.findViewById(R.id.direction_frame);
@@ -337,7 +338,6 @@ public class PlacePageView extends Fragment
     openIn.setOnLongClickListener(this);
     openIn.setVisibility(VISIBLE);
     mTvLatlon = mFrame.findViewById(R.id.tv__place_latlon);
-    mTvElevation = mFrame.findViewById(R.id.tv__place_elevation);
     mWifi = mFrame.findViewById(R.id.ll__place_wifi);
     mTvWiFi = mFrame.findViewById(R.id.tv__place_wifi);
     mOutdoorSeating = mFrame.findViewById(R.id.ll__place_outdoor_seating);
@@ -452,8 +452,7 @@ public class PlacePageView extends Fragment
       refreshMyPosition(loc);
     else
       refreshDistanceToObject(loc);
-    UiUtils.hideIf(mMapObject.isTrack(), mFrame.findViewById(R.id.ll__place_latlon),
-                   mFrame.findViewById(R.id.ll__place_elevation),
+    UiUtils.hideIf(mMapObject.isTrack(), mTvElevation, mFrame.findViewById(R.id.ll__place_latlon),
                    mFrame.findViewById(R.id.ll__place_open_in));
     if (mMapObject.isTrack())
     {
