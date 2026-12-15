@@ -852,6 +852,19 @@ private:
   bool const m_allow3dBuildings;
 };
 
+class SetMapDirectionMessage : public Message
+{
+public:
+  explicit SetMapDirectionMessage(int direction) : m_direction(direction) {}
+
+  Type GetType() const override { return Type::SetMapDirection; }
+
+  int GetDirection() const { return m_direction; }
+
+private:
+  int const m_direction;
+};
+
 class AllowAutoZoomMessage : public Message
 {
 public:

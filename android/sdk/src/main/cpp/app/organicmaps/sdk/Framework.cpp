@@ -1775,6 +1775,16 @@ JNIEXPORT jboolean JNICALL Java_app_organicmaps_sdk_Framework_nativeIsSatelliteL
   return static_cast<jboolean>(frm()->HasSatelliteLayer());
 }
 
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetMapDirection(JNIEnv * env, jclass)
+{
+  return static_cast<jint>(frm()->GetMapDirection());
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_Framework_nativeSetMapDirection(JNIEnv * env, jclass, jint direction)
+{
+  frm()->SetMapDirection(static_cast<int>(direction));
+}
+
 JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_Framework_nativeGetSatelliteOverlays(JNIEnv * env, jclass)
 {
   return static_cast<jint>(frm()->GetSatelliteOverlays());

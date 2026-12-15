@@ -71,6 +71,8 @@ public class MapButtonsController extends Fragment
   private LayersButton mToggleMapLayerButton;
   @Nullable
   FloatingActionButton mTrackRecordingStatusButton;
+  @Nullable
+  private View mDirectionButton;
 
   @Nullable
   private MyPositionButton mNavMyPosition;
@@ -156,6 +158,9 @@ public class MapButtonsController extends Fragment
           view -> mMapButtonClickListener.onMapButtonClick(MapButtons.toggleMapLayer));
       mToggleMapLayerButton.setVisibility(View.VISIBLE);
     }
+    mDirectionButton = mFrame.findViewById(R.id.dk_direction);
+    if (mDirectionButton != null)
+      sa.desertking.DirectionButton.bind(mDirectionButton);
     final View desertKing = mFrame.findViewById(R.id.dk_button);
     if (desertKing != null)
     {
@@ -470,6 +475,9 @@ public class MapButtonsController extends Fragment
   {
     if (mNavMyPosition != null)
       mNavMyPosition.update(newMode);
+    // A tap on the compass changes it too.
+    if (mDirectionButton != null)
+      sa.desertking.DirectionButton.update(mDirectionButton);
   }
 
   private int getViewTopOffset(float translation, View v)

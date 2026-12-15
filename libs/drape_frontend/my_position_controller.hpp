@@ -155,6 +155,16 @@ public:
   void OnEnterBackground();
 
   void OnCompassTapped();
+
+  // «ملك الصحراء»: how the map lies while it follows the position. The values are stored.
+  enum class MapDirection
+  {
+    Auto = 0,     // As CoMaps does: turns in navigation, or after a second tap on the position button.
+    Heading = 1,  // Always turns with the way of the car.
+    North = 2     // Never turns by itself.
+  };
+  static constexpr char const * kMapDirectionKey = "DesertKingMapDirection";
+  void SetMapDirection(MapDirection direction);
   void OnLocationUpdate(location::GpsInfo const & info, df::NavigationContext const & navigationContext,
                         ScreenBase const & screen);
   void OnCompassUpdate(location::CompassInfo const & info, ScreenBase const & screen);
@@ -204,6 +214,8 @@ private:
 
   /// @brief The current position mode
   location::EMyPositionMode m_mode;
+  MapDirection m_mapDirection = MapDirection::Auto;
+  location::EMyPositionMode ApplyMapDirection(location::EMyPositionMode mode) const;
   /// @brief The desired mode to switch to when the location is resolved
   location::EMyPositionMode m_desiredInitMode;
   /// @brief The user preferred mode when routing

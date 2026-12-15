@@ -341,6 +341,20 @@ for i in range(20):
     time.sleep(1.2)
 expect("كم/س")
 shot("recording")
+
+# The map turns with the car, then north is at the top again.
+sh("input tap 60 1020")  # my position
+time.sleep(2)
+tap("الشمال للأعلى")
+for i in range(10):
+    fix(26.3993, 50.1528 + i * 0.0004)
+    time.sleep(1.2)
+expect("الخريطة تدور مع اتجاه السيارة")
+shot("direction-heading")
+tap("الخريطة تدور مع اتجاه السيارة")
+time.sleep(3)
+expect("الشمال للأعلى")
+shot("direction-north")
 menu("الرجوع على نفس المسار")
 time.sleep(2)
 expect("الباقي")

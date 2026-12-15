@@ -329,6 +329,10 @@ public class Framework
 
   public static native int nativeGetSatelliteOverlays();
 
+  public static native int nativeGetMapDirection();
+
+  public static native void nativeSetMapDirection(int direction);
+
   public static native void nativeSetSatelliteOverlays(int overlays);
 
   public static native void nativeSwitchToUsingVehicleStyle(boolean enabled);

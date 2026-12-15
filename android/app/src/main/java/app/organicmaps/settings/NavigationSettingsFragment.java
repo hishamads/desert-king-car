@@ -35,6 +35,13 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     initAutoZoomPrefsCallbacks();
     initAndroidAutoSupportPrefsCallback();
     initAutoRerouteCallback();
+
+    final androidx.preference.ListPreference direction = getPreference("dk_direction");
+    direction.setValue(String.valueOf(app.organicmaps.sdk.Framework.nativeGetMapDirection()));
+    direction.setOnPreferenceChangeListener((p, v) -> {
+      app.organicmaps.sdk.Framework.nativeSetMapDirection(Integer.parseInt((String) v));
+      return true;
+    });
   }
 
   @Override

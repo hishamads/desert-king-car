@@ -208,6 +208,8 @@ public:
   void SetWidgetLayout(gui::TWidgetsLayoutInfo && info);
 
   void AllowAutoZoom(bool allowAutoZoom);
+  // A value of MyPositionController::MapDirection.
+  void SetMapDirection(int direction);
 
   void Allow3dMode(bool allowPerspectiveInNavigation, bool allow3dBuildings);
   void EnablePerspective();

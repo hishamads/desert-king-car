@@ -46,4 +46,17 @@
   <string name="dk_record_on_map" translatable="false">تسجيل المسار على الخريطة</string>
   <string name="dk_record_on_map_summary" translatable="false">زر للبدء والإيقاف، وأثناء التسجيل الوقت والمسافة والسرعة</string>
   <string name="dk_record_stop" translatable="false">إيقاف تسجيل المسار</string>
+  <string name="dk_direction" translatable="false">اتجاه الخريطة</string>
+  <string name="dk_direction_heading" translatable="false">الخريطة تدور مع اتجاه السيارة</string>
+  <string name="dk_direction_north" translatable="false">الشمال للأعلى</string>
+  <string-array name="dk_directions" translatable="false">
+    <item>تلقائي: تدور أثناء التوجيه فقط</item>
+    <item>تدور دائمًا مع اتجاه السيارة</item>
+    <item>الشمال دائمًا للأعلى</item>
+  </string-array>
+  <string-array name="dk_direction_values" translatable="false">
+    <item>0</item>
+    <item>1</item>
+    <item>2</item>
+  </string-array>
 </resources>

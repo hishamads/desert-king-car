@@ -17,6 +17,7 @@
 
 #include "platform/location.hpp"
 #include "platform/measurement_utils.hpp"
+#include "platform/settings.hpp"
 
 #include "base/logging.hpp"
 #include "base/math.hpp"
@@ -244,6 +245,9 @@ MyPositionController::MyPositionController(Params && params, ref_ptr<DrapeNotifi
   }
 
   m_preferredRoutingMode = params.m_preferredRoutingMode;
+  int direction = 0;
+  if (settings::Get(kMapDirectionKey, direction) && direction >= 0 && direction <= 2)
+    m_mapDirection = static_cast<MapDirection>(direction);
 
   if (m_modeChangeCallback)
     m_modeChangeCallback(m_mode, m_isInRouting, false);
@@ -465,6 +469,11 @@ void MyPositionController::NextMode(ScreenBase const & screen)
   // From follow-and-rotate mode we can transit to follow mode.
   if (m_mode == location::FollowAndRotate)
   {
+    if (m_mapDirection == MapDirection::Heading)
+    {
+      UpdateViewport(preferredZoomLevel);
+      return;
+    }
     if (m_isInRouting && screen.isPerspective())
       preferredZoomLevel = static_cast<int>(GetZoomLevel(ScreenBase::GetStartPerspectiveScale() * 1.1));
     ChangeMode(location::Follow, true);
@@ -643,6 +652,12 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
       ChangeMode(location::NotFollow, true);
     }
   }
+  else if (m_mode == location::Follow && ApplyMapDirection(location::Follow) != location::Follow)
+  {
+    // The car began to move, so its way is known now.
+    ChangeMode(location::Follow);
+    UpdateViewport(kDoNotChangeZoom);
+  }
 
   m_isPositionAssigned = true;
 
@@ -776,6 +791,10 @@ void MyPositionController::ChangeMode(location::EMyPositionMode newMode)
 
 void MyPositionController::ChangeMode(location::EMyPositionMode newMode, bool shouldPersist)
 {
+  newMode = ApplyMapDirection(newMode);
+  // What CoMaps remembers is for the automatic direction only.
+  shouldPersist = shouldPersist && m_mapDirection == MapDirection::Auto;
+
   if (m_isInRouting && (m_mode != newMode) && (newMode == location::FollowAndRotate))
     ResetBlockAutoZoomTimer();
 
@@ -836,8 +855,43 @@ void MyPositionController::OnEnterForeground(double backgroundTime)
 
 void MyPositionController::OnEnterBackground() {}
 
+location::EMyPositionMode MyPositionController::ApplyMapDirection(location::EMyPositionMode mode) const
+{
+  if (m_mapDirection == MapDirection::North && mode == location::FollowAndRotate)
+    return location::Follow;
+  if (m_mapDirection == MapDirection::Heading && mode == location::Follow &&
+      (m_isInRouting || m_isArrowDirectionAssigned))
+    return location::FollowAndRotate;
+  return mode;
+}
+
+void MyPositionController::SetMapDirection(MapDirection direction)
+{
+  m_mapDirection = direction;
+
+  bool const follows = m_mode == location::Follow || m_mode == location::FollowAndRotate;
+  if (!follows && !(direction == MapDirection::Heading && m_mode == location::NotFollow && m_isPositionAssigned))
+  {
+    if (direction == MapDirection::North)
+      ChangeModelView(0.0);
+    return;
+  }
+
+  ChangeMode(direction == MapDirection::Auto && m_isInRouting ? m_preferredRoutingMode : location::Follow);
+  if (m_mode == location::FollowAndRotate)
+    UpdateViewport(kDoNotChangeZoom);
+  else
+    ChangeModelView(m_position, 0.0, m_visiblePixelRect.Center(), kDoNotChangeZoom);
+}
+
 void MyPositionController::OnCompassTapped()
 {
+  if (m_mapDirection == MapDirection::Heading && m_mode == location::FollowAndRotate)
+  {
+    settings::Set(kMapDirectionKey, static_cast<int>(MapDirection::North));
+    SetMapDirection(MapDirection::North);
+    return;
+  }
   if (m_mode == location::FollowAndRotate)
   {
     ChangeMode(location::Follow);
@@ -1013,7 +1067,7 @@ void MyPositionController::ActivateRouting(int zoomLevel, bool enableAutoZoom, b
     m_enableAutoZoomInRouting = enableAutoZoom;
     m_preferRouteDirectionInRouting = allowRouteRotation;
 
-    if (m_preferredRoutingMode == location::Follow)
+    if (ApplyMapDirection(m_preferredRoutingMode) == location::Follow)
     {
       ChangeMode(location::Follow);
       ChangeModelView(m_position, kDoNotChangeZoom);

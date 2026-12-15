@@ -742,6 +742,12 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     }
     break;
   }
+  case Message::Type::SetMapDirection:
+  {
+    ref_ptr<SetMapDirectionMessage> msg = message;
+    m_myPositionController->SetMapDirection(static_cast<MyPositionController::MapDirection>(msg->GetDirection()));
+    break;
+  }
   case Message::Type::SetSatellite:
   {
     ref_ptr<SetSatelliteMessage> msg = message;

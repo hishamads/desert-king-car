@@ -2588,6 +2588,19 @@ void Framework::Allow3dMode(bool allow3d, bool allow3dBuildings)
   m_drapeEngine->Allow3dMode(allow3d, allow3dBuildings);
 }
 
+int Framework::GetMapDirection() const
+{
+  int direction = 0;
+  return settings::Get(df::MyPositionController::kMapDirectionKey, direction) ? direction : 0;
+}
+
+void Framework::SetMapDirection(int direction)
+{
+  settings::Set(df::MyPositionController::kMapDirectionKey, direction);
+  if (m_drapeEngine != nullptr)
+    m_drapeEngine->SetMapDirection(direction);
+}
+
 bool Framework::HasSatelliteLayer() const
 {
   bool enabled = false;

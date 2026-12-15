@@ -849,6 +849,10 @@ public:
   void Allow3dMode(bool allow3d, bool allow3dBuildings);
   void Save3dMode(bool allow3d, bool allow3dBuildings);
   void Load3dMode(bool & allow3d, bool & allow3dBuildings);
+  // Values of df::MyPositionController::MapDirection.
+  int GetMapDirection() const;
+  void SetMapDirection(int direction);
+
   bool HasSatelliteLayer() const;
   void SetSatelliteLayer(bool enabled);
   // Pictures blended over the satellite ones: bits of df::SatelliteLayer::Overlay.

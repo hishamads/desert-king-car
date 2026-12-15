@@ -702,6 +702,12 @@ void DrapeEngine::SetWidgetLayout(gui::TWidgetsLayoutInfo && info)
                                   make_unique_dp<GuiLayerLayoutMessage>(m_widgetsLayout), MessagePriority::Normal);
 }
 
+void DrapeEngine::SetMapDirection(int direction)
+{
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SetMapDirectionMessage>(direction),
+                                  MessagePriority::Normal);
+}
+
 void DrapeEngine::AllowAutoZoom(bool allowAutoZoom)
 {
   m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<AllowAutoZoomMessage>(allowAutoZoom),
