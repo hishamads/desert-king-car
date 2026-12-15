@@ -1,0 +1,24 @@
+# Publishes the APK of a build that was made and tried on a side branch: push its commit to release/<run id>.
+name: Publish tried APK
+on:
+  push:
+    branches: ['release/**']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Publish
+        run: |
+          id="${GITHUB_REF_NAME#release/}"
+          read -r ok number < <(gh api "repos/$GH_REPO/actions/runs/$id" -q '"\(.conclusion) \(.run_number)"')
+          [ "$ok" = success ] || { echo "Build $id did not pass its try"; exit 1; }
+          gh run download "$id" -n DesertKingCar
+          gh release create "b$number" DesertKingCar.apk --target "$GITHUB_SHA" --latest \
+            --title "ملك الصحراء — بناء b$number" \
+            --notes "المميزات داخل القوائم الأساسية، ولاسلكي أصلي، وخطوط كنتور من التكبير البعيد بالأمتار وبدون إنترنت."
