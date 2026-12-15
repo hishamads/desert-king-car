@@ -13,6 +13,8 @@ jobs:
       JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
     steps:
       - uses: actions/checkout@v6
+      - name: Submodule
+        run: git submodule update --depth 1 --init --recursive 3party/jndcrash
       - name: Compile Java and link resources
         working-directory: android
         run: ./gradlew -Parm64 :app:compileWebReleaseJavaWithJavac :app:processWebReleaseResources
