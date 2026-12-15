@@ -163,7 +163,7 @@ public:
     Heading = 1,  // Always turns with the way of the car.
     North = 2     // Never turns by itself.
   };
-  static constexpr char const * kMapDirectionKey = "DesertKingMapDirection";
+  static constexpr char const * kMapDirectionKey = "DesertKingMapDirection2";
   void SetMapDirection(MapDirection direction);
   void OnLocationUpdate(location::GpsInfo const & info, df::NavigationContext const & navigationContext,
                         ScreenBase const & screen);
@@ -214,7 +214,8 @@ private:
 
   /// @brief The current position mode
   location::EMyPositionMode m_mode;
-  MapDirection m_mapDirection = MapDirection::Auto;
+  MapDirection m_mapDirection = MapDirection::Heading;
+  bool m_hasGpsCourse = false;
   location::EMyPositionMode ApplyMapDirection(location::EMyPositionMode mode) const;
   /// @brief The desired mode to switch to when the location is resolved
   location::EMyPositionMode m_desiredInitMode;

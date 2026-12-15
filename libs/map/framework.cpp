@@ -2591,7 +2591,9 @@ void Framework::Allow3dMode(bool allow3d, bool allow3dBuildings)
 int Framework::GetMapDirection() const
 {
   int direction = 0;
-  return settings::Get(df::MyPositionController::kMapDirectionKey, direction) ? direction : 0;
+  return settings::Get(df::MyPositionController::kMapDirectionKey, direction)
+           ? direction
+           : static_cast<int>(df::MyPositionController::MapDirection::Heading);
 }
 
 void Framework::SetMapDirection(int direction)

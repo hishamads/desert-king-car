@@ -5,6 +5,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.location.LocationState;
 import app.organicmaps.sdk.routing.RoutingController;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -21,7 +22,10 @@ public final class DirectionButton
   public static void bind(@NonNull View v)
   {
     v.setOnClickListener(x -> {
-      final boolean turn = !isTurning();
+      // Turning is chosen, but the map was moved away from the car: the tap brings it back.
+      final int mode = LocationState.getMode();
+      final boolean away = mode == LocationState.NOT_FOLLOW || mode == LocationState.NOT_FOLLOW_NO_POSITION;
+      final boolean turn = !isTurning() || away && Framework.nativeGetMapDirection() == HEADING;
       Framework.nativeSetMapDirection(turn ? HEADING : NORTH);
       update(v);
       Toast.makeText(v.getContext(), turn ? "الخريطة تدور مع اتجاه السيارة" : "الشمال دائمًا للأعلى", Toast.LENGTH_SHORT)

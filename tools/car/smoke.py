@@ -161,6 +161,10 @@ for later in ("لاحقًا", "لاحقا", "إلغاء", "Not now", "Cancel"): 
     if tap(later, 2, required=False):
         break
 shot("map")
+expect("الخريطة تدور مع اتجاه السيارة")  # so from the first start
+tap("الخريطة تدور مع اتجاه السيارة")  # what follows looks at other places
+time.sleep(1)
+expect("الشمال للأعلى")
 
 sh("input tap 1530 1020")
 time.sleep(2)
@@ -407,6 +411,30 @@ for i in range(6):  # the car goes on while the picture is taken
     time.sleep(1)
 expect("الخريطة تدور مع اتجاه السيارة")
 shot("direction-heading")
+
+
+def go(lat, lon, north, east, course, seconds):
+    """Drives from a place; the course 0 is a receiver that does not give it."""
+    for i in range(seconds):
+        drive(lat + i * north, lon + i * east, course)
+        time.sleep(1)
+
+
+go(26.3990, 50.1594, -0.0002, 0, 180, 12)  # a turn to the south
+shot("direction-south")
+go(26.3966, 50.1592, 0, -0.0002, 0, 14)  # to the west, and no course from the GPS
+shot("direction-west-no-course")
+sh("input swipe 1000 500 600 700 400")  # moved by hand
+go(26.3966, 50.1564, 0, -0.0002, 270, 3)
+shot("direction-moved-by-hand")
+go(26.3966, 50.1558, 0, -0.0002, 270, 26)
+shot("direction-back-by-itself")
+sh("input swipe 1000 500 600 700 400")
+go(26.3966, 50.1506, 0, 0.0002, 90, 2)
+tap("الخريطة تدور مع اتجاه السيارة")  # brings it back, and does not switch it off
+go(26.3966, 50.1510, 0, 0.0002, 90, 6)
+expect("الخريطة تدور مع اتجاه السيارة")
+shot("direction-back-by-button")
 tap("الخريطة تدور مع اتجاه السيارة")
 time.sleep(8)
 expect("الشمال للأعلى")

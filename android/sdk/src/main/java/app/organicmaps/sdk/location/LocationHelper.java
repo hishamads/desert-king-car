@@ -48,6 +48,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
 
   @Nullable
   private Location mSavedLocation;
+  private final CourseFromTrack mCourse = new CourseFromTrack();
   private MapObject mMyPosition;
   @NonNull
   private BaseLocationProvider mLocationProvider;
@@ -231,6 +232,7 @@ public class LocationHelper implements BaseLocationProvider.Listener
       }
     }
 
+    mCourse.complete(location);
     mSavedLocation = location;
     mMyPosition = null;
     notifyLocationUpdated();
