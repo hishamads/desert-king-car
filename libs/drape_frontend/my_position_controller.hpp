@@ -222,7 +222,7 @@ private:
   /// @brief The user preferred mode when routing
   location::EMyPositionMode m_preferredRoutingMode;
   /// @brief The last follow mode used
-  location::EMyPositionMode m_lastFollowMode;
+  location::EMyPositionMode m_lastFollowMode = location::Follow;
 
   TMyPositionModeChanged m_modeChangeCallback;
   Hints m_hints;
@@ -247,7 +247,8 @@ private:
 
   bool m_enablePerspectiveInRouting;
   bool m_enableAutoZoomInRouting;
-  bool m_preferRouteDirectionInRouting;
+  // Without a value here the map turned, or stayed with the north, by chance.
+  bool m_preferRouteDirectionInRouting = false;
   double m_autoScale2d;
   double m_autoScale3d;
 
