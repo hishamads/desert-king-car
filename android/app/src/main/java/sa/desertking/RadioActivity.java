@@ -1,5 +1,6 @@
 package sa.desertking;
 
+import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import app.organicmaps.R;
 import app.organicmaps.base.BaseToolbarActivity;
@@ -7,6 +8,13 @@ import app.organicmaps.base.BaseToolbarActivity;
 /** «اللاسلكي» from the main menu. */
 public final class RadioActivity extends BaseToolbarActivity
 {
+  @Override
+  protected void onSafeCreate(@androidx.annotation.Nullable Bundle savedInstanceState)
+  {
+    super.onSafeCreate(savedInstanceState);
+    BackButton.add(this, getToolbar());
+  }
+
   @Override
   protected int getToolbarTitle()
   {

@@ -59,4 +59,35 @@
     <item>1</item>
     <item>2</item>
   </string-array>
+  <string name="dk_home" translatable="false">المنزل</string>
+  <string name="dk_work" translatable="false">العمل</string>
+  <string name="dk_home_work" translatable="false">المنزل / العمل</string>
+  <string name="dk_scale" translatable="false">حجم الخط والأيقونات</string>
+  <string name="dk_speed" translatable="false">السرعة على الخريطة</string>
+  <string name="dk_speed_summary" translatable="false">سرعتك، وبجانبها سرعة الطريق حيث تعرفها الخريطة</string>
+  <string name="dk_speed_warning" translatable="false">تنبيه تجاوز سرعة الطريق</string>
+  <string name="dk_speed_warning_summary" translatable="false">صوت ونطق، مع التوجيه وبدونه</string>
+  <string name="dk_speed_margin" translatable="false">هامش التنبيه</string>
+  <string-array name="dk_scales" translatable="false">
+    <item>عادي</item>
+    <item>أكبر (115%)</item>
+    <item>كبير (130%)</item>
+    <item>كبير جدًا (150%)</item>
+  </string-array>
+  <string-array name="dk_scale_values" translatable="false">
+    <item>100</item>
+    <item>115</item>
+    <item>130</item>
+    <item>150</item>
+  </string-array>
+  <string-array name="dk_margins" translatable="false">
+    <item>بدون هامش</item>
+    <item>بعد 5 كم/س</item>
+    <item>بعد 10 كم/س</item>
+  </string-array>
+  <string-array name="dk_margin_values" translatable="false">
+    <item>0</item>
+    <item>5</item>
+    <item>10</item>
+  </string-array>
 </resources>

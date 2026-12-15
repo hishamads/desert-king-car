@@ -14,6 +14,13 @@ public class SettingsActivity
                                            PreferenceFragmentCompat.OnPreferenceStartScreenCallback
 {
   @Override
+  protected void onSafeCreate(@androidx.annotation.Nullable Bundle savedInstanceState)
+  {
+    super.onSafeCreate(savedInstanceState);
+    sa.desertking.BackButton.add(this, getToolbar());
+  }
+
+  @Override
   protected int getToolbarTitle()
   {
     return R.string.settings;

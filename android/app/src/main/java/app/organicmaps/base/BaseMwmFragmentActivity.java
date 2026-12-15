@@ -29,6 +29,12 @@ public abstract class BaseMwmFragmentActivity extends AppCompatActivity
 
   private boolean mSafeCreated;
 
+  @Override
+  protected void attachBaseContext(android.content.Context base)
+  {
+    super.attachBaseContext(sa.desertking.UiScale.wrap(base));
+  }
+
   /**
    * Shows splash screen and initializes the core in case when it was not initialized.
    * <p>

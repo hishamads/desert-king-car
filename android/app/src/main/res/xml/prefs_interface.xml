@@ -32,6 +32,15 @@
     android:title="@string/enable_long_tap_fullscreen"
     android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_scales"
+    android:entryValues="@array/dk_scale_values"
+    android:key="dk_scale"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_scale"
+    app:icon="@drawable/ic_dk_text_size"
+    app:singleLineTitle="false" />
   <SwitchPreferenceCompat
     android:key="dk_float"
     android:persistent="false"

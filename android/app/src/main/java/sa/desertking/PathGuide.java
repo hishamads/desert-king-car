@@ -206,7 +206,7 @@ final class PathGuide implements LocationListener
     return m < 1000 ? Math.round(m / 10) * 10 + " متر" : String.format(Locale.US, "%.1f كيلومتر", m / 1000);
   }
 
-  private void say(String s)
+  void say(String s)
   {
     if (mTtsReady)
     {

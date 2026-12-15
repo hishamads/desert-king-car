@@ -145,6 +145,7 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     BOOKMARK_DELETE,
     TRACK_DELETE,
     TRACK_FOLLOW,
+    HOME_WORK,
     ROUTE_FROM,
     ROUTE_TO,
     ROUTE_ADD,

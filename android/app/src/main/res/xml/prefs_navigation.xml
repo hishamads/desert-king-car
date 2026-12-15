@@ -22,6 +22,29 @@
     </intent>
   </PreferenceScreen>
 
+  <SwitchPreferenceCompat
+    android:key="dk_speed"
+    android:persistent="false"
+    android:title="@string/dk_speed"
+    android:summary="@string/dk_speed_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_speed"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_speed_warning"
+    android:persistent="false"
+    android:title="@string/dk_speed_warning"
+    android:summary="@string/dk_speed_warning_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_margins"
+    android:entryValues="@array/dk_margin_values"
+    android:key="dk_speed_margin"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_speed_margin"
+    app:singleLineTitle="false" />
   <ListPreference
     android:entries="@array/dk_directions"
     android:entryValues="@array/dk_direction_values"

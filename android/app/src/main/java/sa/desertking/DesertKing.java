@@ -74,6 +74,7 @@ public final class DesertKing
   private final TextView mCredit;
   private final PathGuide mGuide;
   private final RecordPanel mRecord;
+  private final SpeedPanel mSpeed;
   @Nullable
   private LocationListener mWaiting;
 
@@ -113,6 +114,7 @@ public final class DesertKing
 
     mGuide = new PathGuide(activity, root);
     mRecord = new RecordPanel(activity, root);
+    mSpeed = new SpeedPanel(activity, root, mGuide);
 
     final SharedPreferences p = FloatService.prefs(activity);
     if (!p.getBoolean("streets", false))
@@ -134,6 +136,7 @@ public final class DesertKing
   {
     Radio.get(mActivity).start();
     mRecord.start();
+    mSpeed.start();
     if (sText != null || sPlace != null)
       new Handler(Looper.getMainLooper()).postDelayed(() -> {
         if (sCurrent == this)
@@ -223,8 +226,9 @@ public final class DesertKing
     if (mWaiting != null)
       MwmApplication.from(mActivity).getLocationHelper().removeListener(mWaiting);
     mWaiting = null;
-    mGuide.destroy(finishing);
     mRecord.stop();
+    mSpeed.stop();
+    mGuide.destroy(finishing);
   }
 
   /** A Google link opened with the app, or a text shared to it. */
@@ -249,6 +253,12 @@ public final class DesertKing
   }
 
   // ---------------------------------------------------------------- menu
+
+  /** The first rows of the main menu. */
+  public static void addPlaces(@NonNull Activity a, @NonNull List<MenuBottomSheetItem> l)
+  {
+    HomeWork.addMenuItems(a, l);
+  }
 
   /** Added to the main menu of the map. */
   public void addMenuItems(@NonNull List<MenuBottomSheetItem> l)

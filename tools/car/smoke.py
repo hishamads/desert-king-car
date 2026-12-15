@@ -143,7 +143,7 @@ shot("map")
 
 sh("input tap 1530 1020")
 time.sleep(2)
-for item in ("سجل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
+for item in ("المنزل", "العمل", "سجل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
     expect(item, 4)
 shot("menu")
 sh("input keyevent BACK")
@@ -330,6 +330,7 @@ sh("input swipe 960 900 960 300 300")
 time.sleep(1)
 tap("تسجيل المسار على الخريطة")
 shot("setting-record-on-map")
+expect("رجوع", 3)
 for _ in range(2):
     sh("input keyevent BACK")
     time.sleep(1.5)
@@ -341,6 +342,33 @@ for i in range(20):
     time.sleep(1.2)
 expect("كم/س")
 shot("recording")
+
+# Home: asked for once, then one tap in the menu.
+menu("المنزل")
+expect("لم يُحدَّد", 5)
+shot("home-not-set")
+tap("إلغاء")
+sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
+time.sleep(8)
+shot("place-card-home")
+tap("المنزل / العمل")
+time.sleep(1)
+shot("home-choose")
+tap("المنزل")
+time.sleep(1)
+sh("input keyevent BACK")
+time.sleep(2)
+menu("المنزل")
+time.sleep(12)
+shot("home-route")
+for later in ("لاحقًا", "إلغاء"):
+    if tap(later, 2, required=False):
+        break
+for _ in range(2):
+    sh("input keyevent BACK")
+    time.sleep(1.5)
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+time.sleep(4)
 
 # The map turns with the car, then north is at the top again.
 layers("القمر الصناعي")  # something to see turning
@@ -432,6 +460,41 @@ shot("settings-interface")
 sh("input keyevent HOME")
 time.sleep(3)
 shot("floating-button")
+
+# Navigation settings, then larger letters and signs: the app starts again with them.
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+time.sleep(5)
+for _ in range(3):
+    if find("أنماط الخريطة", 2):
+        break
+    sh("input keyevent BACK")
+    time.sleep(1.5)
+menu("الإعدادات")
+tap("الملاحة")
+time.sleep(1)
+for item in ("السرعة على الخريطة", "تنبيه تجاوز سرعة الطريق", "اتجاه الخريطة"):
+    if not find(item, 2):
+        sh("input swipe 960 900 960 400 300")
+        time.sleep(1)
+    expect(item, 4)
+shot("settings-navigation")
+tap("رجوع")
+time.sleep(1)
+tap("الواجهة")
+time.sleep(1)
+tap("حجم الخط والأيقونات")
+time.sleep(1)
+tap("كبير (130%)")
+time.sleep(14)
+shot("large-map")
+sh("input tap 60 60")
+tap("أنماط الخريطة", 4, required=False)
+shot("large-layers")
+sh("input keyevent BACK")
+time.sleep(1)
+sh(f"am start -n {PKG}/app.organicmaps.SplashActivity")
+time.sleep(5)
+expect("أنماط الخريطة")
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)

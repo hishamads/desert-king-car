@@ -39,6 +39,11 @@ public class PlacePageButtonFactory
         titleId = R.string.delete;
         yield R.drawable.ic_delete;
       }
+      case HOME_WORK ->
+      {
+        titleId = R.string.dk_home_work;
+        yield R.drawable.ic_dk_home;
+      }
       case TRACK_FOLLOW ->
       {
         titleId = R.string.dk_follow;

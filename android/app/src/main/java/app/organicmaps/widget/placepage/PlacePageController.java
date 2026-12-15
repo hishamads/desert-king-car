@@ -507,6 +507,11 @@ public class PlacePageController
     {
     case BOOKMARK_SAVE, BOOKMARK_DELETE -> onBookmarkBtnClicked();
     case TRACK_DELETE -> onTrackRemoveClicked();
+    case HOME_WORK ->
+    {
+      if (mMapObject != null)
+        sa.desertking.HomeWork.choose(requireActivity(), mMapObject);
+    }
     case TRACK_FOLLOW ->
     {
       if (mMapObject != null && mMapObject.isTrack())
@@ -733,6 +738,9 @@ public class PlacePageController
                                              : PlacePageButtons.ButtonType.BOOKMARK_SAVE);
       }
     }
+    if (!mapObject.isTrack() && !RoutingController.get().isPlanning() && !RoutingController.get().isNavigating()
+        && mapObject.getRoadWarningMarkType() == RoadWarningMarkType.UNKNOWN)
+      buttons.add(PlacePageButtons.ButtonType.HOME_WORK);
     mViewModel.setCurrentButtons(buttons);
   }
 

@@ -2612,6 +2612,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       final String activeLeftButton = buttonsHolder.getActiveButtonCode();
       ArrayList<MenuBottomSheetItem> items = new ArrayList<>();
 
+      sa.desertking.DesertKing.addPlaces(this, items);
+
       if (!BUTTON_RECORD_TRACK_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.start_track_recording, R.drawable.ic_track_recording_off, -1,
                                           this::onTrackRecordingOptionSelected));
