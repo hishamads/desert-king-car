@@ -324,11 +324,23 @@ time.sleep(6)
 
 # A walk of 600 m north, then the way back.
 fix(26.3942, 50.1528)
-menu("سجل مسار")
+menu("الإعدادات")
+tap("الواجهة")
+sh("input swipe 960 900 960 300 300")
+time.sleep(1)
+tap("تسجيل المسار على الخريطة")
+shot("setting-record-on-map")
+for _ in range(2):
+    sh("input keyevent BACK")
+    time.sleep(1.5)
+shot("record-button-idle")
+tap("سجل مسار")  # the button on the map
 time.sleep(3)
 for i in range(20):
     fix(26.3942 + i * 0.00027, 50.1528)
     time.sleep(1.2)
+expect("كم/س")
+shot("recording")
 menu("الرجوع على نفس المسار")
 time.sleep(2)
 expect("الباقي")

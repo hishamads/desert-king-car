@@ -279,9 +279,19 @@ public class MapButtonsController extends Fragment
     case menu: UiUtils.showIf(show, buttonView); break;
     case desertKing: sa.desertking.TalkButton.setAllowed(buttonView, show); break;
     case trackRecordingStatus:
-      UiUtils.showIf(show, buttonView);
+      UiUtils.showIf(show || sa.desertking.RecordPanel.isOnMap(requireContext()), buttonView);
+      showRecordIcon(show, (FloatingActionButton) buttonView);
       animateIconBlinking(show, (FloatingActionButton) buttonView);
     }
+  }
+
+  /** Red while recording; otherwise, when the settings keep it on the map, the sign to begin. */
+  private void showRecordIcon(boolean recording, @NonNull FloatingActionButton button)
+  {
+    button.setImageResource(recording ? R.drawable.ic_track_recording_status : R.drawable.ic_track_recording_off);
+    button.setImageTintList(recording ? ContextCompat.getColorStateList(requireContext(), R.color.accent_color_selector)
+                                      : ColorStateList.valueOf(ThemeUtils.getColor(requireContext(), R.attr.iconTint)));
+    button.setContentDescription(getString(recording ? R.string.dk_record_stop : R.string.start_track_recording));
   }
 
   void animateIconBlinking(boolean show, @NonNull FloatingActionButton button)

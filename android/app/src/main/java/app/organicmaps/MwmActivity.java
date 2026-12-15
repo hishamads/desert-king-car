@@ -596,13 +596,32 @@ public class MwmActivity extends BaseMwmFragmentActivity
                                       || ChoosePositionMode.get() != ChoosePositionMode.None));
   }
 
+  /** The button for track recording is in the corner of the compass. */
+  private boolean isRecordButtonShown()
+  {
+    return TrackRecorder.nativeIsTrackRecordingEnabled() || sa.desertking.RecordPanel.isOnMap(this);
+  }
+
+  private boolean mRecordButtonWasShown;
+
+  /** After the settings may have put the button on the map or taken it away. */
+  private void moveCompassFromRecordButton()
+  {
+    final boolean shown = isRecordButtonShown();
+    if (shown != mRecordButtonWasShown && mCurrentWindowInsets != null && !RoutingController.get().isPlanning()
+        && !RoutingController.get().isNavigating())
+      updateCompassOffset(mCurrentWindowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+                          + (shown ? dimen(this, R.dimen.map_button_size) : 0));
+    mRecordButtonWasShown = shown;
+  }
+
   private void updateViewsInsets()
   {
     ViewCompat.setOnApplyWindowInsetsListener(mPointChooser, (view, windowInsets) -> {
       UiUtils.setViewInsetsPaddingBottom(mPointChooser, windowInsets);
       UiUtils.setViewInsetsPaddingNoBottom(mPointChooserToolbar, windowInsets);
       final int trackRecorderOffset =
-          TrackRecorder.nativeIsTrackRecordingEnabled() ? dimen(this, R.dimen.map_button_size) : 0;
+          isRecordButtonShown() ? dimen(this, R.dimen.map_button_size) : 0;
       mNavBarHeight = isFullscreen() ? 0 : windowInsets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
       // For the first loading, set compass top margin to status bar size
       // The top inset will be then be updated by the routing controller
@@ -949,7 +968,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
       showBottomSheet(MAIN_MENU_ID);
     }
     case help -> showHelp();
-    case trackRecordingStatus -> showTrackSaveDialog();
+    case trackRecordingStatus -> onTrackRecordingOptionSelected();
     }
   }
 
@@ -1256,6 +1275,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     super.onStart();
     if (mDesertKing != null)
       mDesertKing.onStart();
+    moveCompassFromRecordButton();
     Framework.nativePlacePageActivationListener(this);
     BookmarkManager.INSTANCE.addLoadingListener(this);
     RoutingController.get().attach(this);
@@ -1634,7 +1654,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
         offsetY = height;
     }
     final int orientation = getResources().getConfiguration().orientation;
-    final boolean isTrackRecordingEnabled = TrackRecorder.nativeIsTrackRecordingEnabled();
+    final boolean isTrackRecordingEnabled = isRecordButtonShown();
     if (isTrackRecordingEnabled && (orientation != Configuration.ORIENTATION_LANDSCAPE))
       offsetY += dimen(this, R.dimen.map_button_size);
     if (orientation == Configuration.ORIENTATION_LANDSCAPE)
@@ -1642,7 +1662,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
       if (show)
       {
         final boolean isSmallScreen = UiUtils.getDisplayTotalHeight(this) < dimen(this, R.dimen.dp_400);
-        if (!isSmallScreen || TrackRecorder.nativeIsTrackRecordingEnabled())
+        if (!isSmallScreen || isTrackRecordingEnabled)
           offsetX += dimen(this, R.dimen.map_button_size);
       }
       else if (isTrackRecordingEnabled)
@@ -2518,6 +2538,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
         if (height != 0)
           offsetY = height;
       }
+      if (sa.desertking.RecordPanel.isOnMap(this))
+        offsetY += dimen(this, R.dimen.map_button_size);
       updateCompassOffset(offsetY, offsetX);
     }
     TrackRecordingService.stopService(getApplicationContext());

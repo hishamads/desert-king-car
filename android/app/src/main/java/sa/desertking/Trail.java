@@ -30,6 +30,8 @@ public final class Trail
   private static File sFile;
   private static double sLat = Double.NaN;
   private static double sLon;
+  private static double sMetres;
+  private static long sBegan;
 
   private Trail() {}
 
@@ -52,6 +54,19 @@ public final class Trail
       old.get(i).delete();
     sFile = new File(dir(context), new SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US).format(new Date()) + ".csv");
     sLat = Double.NaN;
+    sMetres = 0;
+    sBegan = android.os.SystemClock.elapsedRealtime();
+  }
+
+  /** When the recording began, in the time since the start of the device; 0 without a recording. */
+  static synchronized long began()
+  {
+    return sFile == null ? 0 : sBegan;
+  }
+
+  static synchronized double metres()
+  {
+    return sMetres;
   }
 
   public static synchronized void add(@NonNull Location l)
@@ -65,6 +80,8 @@ public final class Trail
     try (FileWriter w = new FileWriter(sFile, true))
     {
       w.write(String.format(Locale.US, "%.7f,%.7f\n", lat, lon));
+      if (!Double.isNaN(sLat))
+        sMetres += GoogleLinks.distance(sLat, sLon, lat, lon);
       sLat = lat;
       sLon = lon;
     }

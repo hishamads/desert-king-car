@@ -43,6 +43,12 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
     initMapStylePrefsCallbacks();
     initZoomPrefsCallbacks();
     initLeftButtonPrefs();
+    final TwoStatePreference record = getPreference("dk_record_on_map");
+    record.setChecked(sa.desertking.RecordPanel.isOnMap(requireContext()));
+    record.setOnPreferenceChangeListener((p, on) -> {
+      sa.desertking.RecordPanel.setOnMap(requireContext(), (Boolean) on);
+      return true;
+    });
     getPreference("dk_float")
         .setOnPreferenceChangeListener((p, on) -> sa.desertking.DesertKing.setFloat(requireActivity(), (Boolean) on));
   }

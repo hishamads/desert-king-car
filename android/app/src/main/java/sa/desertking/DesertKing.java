@@ -73,6 +73,7 @@ public final class DesertKing
 
   private final TextView mCredit;
   private final PathGuide mGuide;
+  private final RecordPanel mRecord;
   @Nullable
   private LocationListener mWaiting;
 
@@ -111,6 +112,7 @@ public final class DesertKing
     sCurrent = this;
 
     mGuide = new PathGuide(activity, root);
+    mRecord = new RecordPanel(activity, root);
 
     final SharedPreferences p = FloatService.prefs(activity);
     if (!p.getBoolean("streets", false))
@@ -131,6 +133,7 @@ public final class DesertKing
   public void onStart()
   {
     Radio.get(mActivity).start();
+    mRecord.start();
     if (sText != null || sPlace != null)
       new Handler(Looper.getMainLooper()).postDelayed(() -> {
         if (sCurrent == this)
@@ -221,6 +224,7 @@ public final class DesertKing
       MwmApplication.from(mActivity).getLocationHelper().removeListener(mWaiting);
     mWaiting = null;
     mGuide.destroy(finishing);
+    mRecord.stop();
   }
 
   /** A Google link opened with the app, or a text shared to it. */

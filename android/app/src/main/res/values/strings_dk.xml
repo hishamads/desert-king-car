@@ -43,4 +43,7 @@
   <string name="dk_voice_note" translatable="false">رسالة صوتية</string>
   <string name="dk_write" translatable="false">اكتب رسالة</string>
   <string name="dk_send" translatable="false">إرسال</string>
+  <string name="dk_record_on_map" translatable="false">تسجيل المسار على الخريطة</string>
+  <string name="dk_record_on_map_summary" translatable="false">زر للبدء والإيقاف، وأثناء التسجيل الوقت والمسافة والسرعة</string>
+  <string name="dk_record_stop" translatable="false">إيقاف تسجيل المسار</string>
 </resources>
