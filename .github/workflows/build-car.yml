@@ -76,6 +76,12 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: shots, path: shots }
+      - name: Keep the pictures of the last try in the «shots» branch
+        if: always() && hashFiles('shots/*.png') != ''
+        run: |
+          cd shots && git init -q -b shots && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Try of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
 
   # Only a build that passed the try reaches «تحديث» in the car.
   publish:

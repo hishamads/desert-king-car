@@ -18,4 +18,8 @@
   <string name="dk_hiking_summary" translatable="false">خريطة المشي وخطوط الارتفاع</string>
   <string name="dk_web_auto" translatable="false">تشغيل اللاسلكي مع التطبيق</string>
   <string name="dk_web_auto_summary" translatable="false">تصلك رسائل اللاسلكي بدون فتح نافذته</string>
+  <string name="dk_elevation" translatable="false">%s فوق سطح البحر</string>
+  <string name="dk_elevation_below" translatable="false">%s تحت سطح البحر</string>
+  <string name="dk_elevation_wait" translatable="false">الارتفاع عن سطح البحر…</string>
+  <string name="dk_elevation_offline" translatable="false">الارتفاع: يحتاج إنترنت أول مرة لهذه المنطقة</string>
 </resources>

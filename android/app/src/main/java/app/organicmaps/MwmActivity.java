@@ -300,6 +300,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
       saveAndStopTrackRecording();
     }
 
+    if (mDesertKing != null)
+      mDesertKing.onMapReady();
     processIntent();
   }
 

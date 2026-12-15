@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  android:id="@+id/ll__place_elevation"
+  style="@style/PlacePageItemFrame"
+  android:visibility="visible"
+  tools:background="#20FF0000">
+
+  <com.google.android.material.imageview.ShapeableImageView
+    android:id="@+id/iv__place_elevation"
+    style="@style/PlacePageMetadataIcon"
+    app:srcCompat="@drawable/ic_dk_elevation" />
+
+  <com.google.android.material.textview.MaterialTextView
+    android:id="@+id/tv__place_elevation"
+    android:textAlignment="viewStart"
+    style="@style/PlacePageMetadataText"
+    android:maxLines="1"
+    android:ellipsize="end"
+    tools:text="345 m" />
+</LinearLayout>

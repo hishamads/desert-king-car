@@ -93,6 +93,14 @@ for later in ("لاحقًا", "لاحقا", "إلغاء", "Not now", "Cancel"): 
         break
 shot("map")
 
+sh("input swipe 700 500 700 500 1200")  # a long press anywhere: the place card
+time.sleep(6)
+sh("input swipe 960 900 960 250 300")
+expect("سطح البحر")
+shot("place-elevation")
+sh("input keyevent BACK")
+time.sleep(1)
+
 tap("ملك الصحراء")
 expect("الرجوع على نفس المسار")
 shot("menu")

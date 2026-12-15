@@ -141,6 +141,9 @@ public class PlacePageView extends Fragment
   private MaterialTextView mTvAddress;
   // Details.
   private MaterialTextView mTvLatlon;
+  private MaterialTextView mTvElevation;
+  private double mElevationLat = Double.NaN;
+  private double mElevationLon;
   private View mWifi;
   private MaterialTextView mTvWiFi;
   private View mOperator;
@@ -334,6 +337,7 @@ public class PlacePageView extends Fragment
     openIn.setOnLongClickListener(this);
     openIn.setVisibility(VISIBLE);
     mTvLatlon = mFrame.findViewById(R.id.tv__place_latlon);
+    mTvElevation = mFrame.findViewById(R.id.tv__place_elevation);
     mWifi = mFrame.findViewById(R.id.ll__place_wifi);
     mTvWiFi = mFrame.findViewById(R.id.tv__place_wifi);
     mOutdoorSeating = mFrame.findViewById(R.id.ll__place_outdoor_seating);
@@ -449,6 +453,7 @@ public class PlacePageView extends Fragment
     else
       refreshDistanceToObject(loc);
     UiUtils.hideIf(mMapObject.isTrack(), mFrame.findViewById(R.id.ll__place_latlon),
+                   mFrame.findViewById(R.id.ll__place_elevation),
                    mFrame.findViewById(R.id.ll__place_open_in));
     if (mMapObject.isTrack())
     {
@@ -965,10 +970,36 @@ public class PlacePageView extends Fragment
     mTvDistance.setText(distanceAndAzimuth.getDistance().toString(requireContext()));
   }
 
+  /** Height above sea level of the place, the dropped pin or the user's own position. */
+  private void refreshElevation(double lat, double lon)
+  {
+    // While driving the card of «my position» is refreshed each second: ask again only after some way.
+    if (Math.abs(lat - mElevationLat) < 0.0002 && Math.abs(lon - mElevationLon) < 0.0002)
+      return;
+    if (Double.isNaN(mElevationLat) || !mMapObject.isMyPosition())
+      mTvElevation.setText(R.string.dk_elevation_wait);
+    mElevationLat = lat;
+    mElevationLon = lon;
+    sa.desertking.Elevation.at(requireContext(), lat, lon, metres -> {
+      if (!isAdded() || lat != mElevationLat || lon != mElevationLon)
+        return;
+      if (metres == null)
+      {
+        mTvElevation.setText(R.string.dk_elevation_offline);
+        mElevationLat = Double.NaN; // The internet may be back the next time.
+        return;
+      }
+      mTvElevation.setText(getString(metres < 0 ? R.string.dk_elevation_below : R.string.dk_elevation,
+                                     Framework.nativeFormatAltitude(Math.abs(metres))));
+    });
+  }
+
   private void refreshLatLon()
   {
     final double lat = mMapObject.getLat();
     final double lon = mMapObject.getLon();
+    if (!mMapObject.isTrack())
+      refreshElevation(lat, lon);
     final String name = mMapObject.getName();
     String latLon = Framework.nativeFormatLatLon(lat, lon, name, mCoordsFormat.getId());
     if (latLon == null) // Some coordinates couldn't be converted to UTM and MGRS

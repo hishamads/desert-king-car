@@ -6,7 +6,10 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.location.Location;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
 import android.widget.EditText;
@@ -26,10 +29,14 @@ import app.organicmaps.sdk.bookmarks.data.Bookmark;
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.bookmarks.data.FeatureId;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
+import app.organicmaps.sdk.location.LocationHelper;
+import app.organicmaps.sdk.location.LocationListener;
+import app.organicmaps.sdk.location.LocationState;
 import app.organicmaps.sdk.location.TrackRecorder;
 import app.organicmaps.sdk.maplayer.Mode;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
+import app.organicmaps.sdk.util.LocationUtils;
 import app.organicmaps.search.SearchActivity;
 import app.organicmaps.util.ThemeSwitcher;
 import app.organicmaps.util.bottomsheet.MenuBottomSheetItem;
@@ -68,6 +75,8 @@ public final class DesertKing implements WebPanel.Host
   private final MwmActivity mActivity;
   private final PathGuide mGuide;
   private final WebPanel mWeb;
+  @Nullable
+  private LocationListener mWaiting;
 
   /** Arabic from the first start, whatever the language of the car screen. Changeable in the settings. */
   public static void firstStart(@NonNull AppCompatActivity activity)
@@ -104,6 +113,60 @@ public final class DesertKing implements WebPanel.Host
     FloatService.setAppVisible(true);
   }
 
+  /** The map is drawn: in a car the position is wanted at once, not after a tap on its button. */
+  public void onMapReady()
+  {
+    startLocation();
+  }
+
+  private void startLocation()
+  {
+    if (LocationState.getMode() == LocationState.NOT_FOLLOW_NO_POSITION
+        && LocationUtils.checkLocationPermission(mActivity))
+      LocationState.nativeStartPendingPositionMode();
+  }
+
+  private interface WithPosition
+  {
+    void run(@NonNull MapObject me);
+  }
+
+  /** Runs at once when the position is known, otherwise as soon as GPS gives it. */
+  private void withPosition(@NonNull WithPosition act)
+  {
+    startLocation();
+    final LocationHelper helper = MwmApplication.from(mActivity).getLocationHelper();
+    if (mWaiting != null)
+      helper.removeListener(mWaiting);
+    mWaiting = null;
+    final MapObject me = helper.getMyPosition();
+    if (me != null)
+    {
+      act.run(me);
+      return;
+    }
+    toast("أنتظر إشارة GPS لتحديد موقعك…");
+    mWaiting = new LocationListener() {
+      @Override
+      public void onLocationUpdated(@NonNull Location location)
+      {
+        if (mWaiting != this)
+          return;
+        final MapObject now = helper.getMyPosition();
+        if (now == null)
+          return;
+        mWaiting = null;
+        // Not from inside the list of listeners that is being walked now.
+        new Handler(Looper.getMainLooper()).post(() -> {
+          helper.removeListener(this);
+          if (!mActivity.isFinishing() && !mActivity.isDestroyed())
+            act.run(now);
+        });
+      }
+    };
+    helper.addListener(mWaiting);
+  }
+
   public void onStop()
   {
     FloatService.setAppVisible(false);
@@ -112,6 +175,9 @@ public final class DesertKing implements WebPanel.Host
   /** @param finishing false when Android only rebuilds the screen: for a rotation, or day and night. */
   public void onDestroy(boolean finishing)
   {
+    if (mWaiting != null)
+      MwmApplication.from(mActivity).getLocationHelper().removeListener(mWaiting);
+    mWaiting = null;
     mGuide.destroy(finishing);
     mWeb.destroy(finishing);
   }
@@ -401,19 +467,14 @@ public final class DesertKing implements WebPanel.Host
   {
     mWeb.hide();
     mGuide.stop();
-    final MapObject me = MwmApplication.from(mActivity).getLocationHelper().getMyPosition();
-    if (me == null)
-      toast("أنتظر إشارة GPS لتحديد موقعك");
-    final RoutingController rc = RoutingController.get();
-    if (straight)
-      rc.prepare(me, object(dest), Router.Ruler);
-    else if (me != null && rc.getLastRouterType() == Router.Ruler)
-      rc.prepare(me, object(dest), Router.Vehicle);
-    else
-      rc.prepare(me, object(dest));
-    for (GoogleLinks.Point s : stops)
-      if (rc.isStopPointAllowed())
-        rc.addStop(object(s));
+    withPosition(me -> {
+      final RoutingController rc = RoutingController.get();
+      // This is the car's screen: by car, unless a straight line is asked for.
+      rc.prepare(me, object(dest), straight ? Router.Ruler : Router.Vehicle);
+      for (GoogleLinks.Point s : stops)
+        if (rc.isStopPointAllowed())
+          rc.addStop(object(s));
+    });
   }
 
   // ---------------------------------------------------------------- hiking
@@ -470,18 +531,18 @@ public final class DesertKing implements WebPanel.Host
     mWeb.hide();
     if (RoutingController.get().isNavigating() || RoutingController.get().isPlanning())
       RoutingController.get().cancel();
+    startLocation();
     if (!mGuide.start(name, pts, reverse))
       toast("المسار قصير جدًا");
   }
 
   private void savePoint()
   {
-    final MapObject me = MwmApplication.from(mActivity).getLocationHelper().getMyPosition();
-    if (me == null)
-    {
-      toast("أنتظر إشارة GPS لتحديد موقعك");
-      return;
-    }
+    withPosition(this::savePoint);
+  }
+
+  private void savePoint(@NonNull MapObject me)
+  {
     // Held from the moment of the tap: the car may keep moving while the name is typed.
     final double lat = me.getLat();
     final double lon = me.getLon();
