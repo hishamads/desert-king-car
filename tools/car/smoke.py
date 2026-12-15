@@ -50,12 +50,17 @@ def nodes():
     return []
 
 
+def bare(s):
+    return re.sub("[\u064B-\u0652]", "", s or "")
+
+
 def find(text, wait=12):
+    text = bare(text)
     end = time.time() + wait
     while time.time() < end:
         seen = nodes()
-        same = [n for n in seen if text in (n.get("text"), n.get("content-desc"))]
-        part = [n for n in seen if text in n.get("text", "") or text in n.get("content-desc", "")]
+        same = [n for n in seen if text in (bare(n.get("text")), bare(n.get("content-desc")))]
+        part = [n for n in seen if text in bare(n.get("text")) or text in bare(n.get("content-desc"))]
         for n in same + part:
             return [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
         time.sleep(1)
@@ -138,7 +143,7 @@ shot("map")
 
 sh("input tap 1530 1020")
 time.sleep(2)
-for item in ("سجّل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
+for item in ("سجل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
     expect(item, 4)
 shot("menu")
 sh("input keyevent BACK")
@@ -155,20 +160,46 @@ time.sleep(5)
 shot("contours-sawda-z11")
 
 # The second radio: what the iPhone app sends, through the same channel.
-import base64, json, math, urllib.request  # noqa: E402
+import base64, json, math, threading, urllib.error, urllib.parse, urllib.request  # noqa: E402
 
 KEY = base64.b64decode("NENNeFRHOU95b000UlZpMHpZN01JbzlMT01OVVRaMEtPdjVuXzNETmZpQjpRcXFBTFcuQXprcHE5").decode()[::-1]
 FREQ = f"9{int(time.time()) % 100000:05d}"
 URL = f"https://rest.ably.io/channels/dkr-{FREQ}/messages"
 
 
-def ably(body=None):
-    q = urllib.request.Request(URL if body else URL + "?limit=100", data=json.dumps(body).encode() if body else None)
+received = []
+
+
+def listen():
+    """The live stream of the channel, as the other devices get it."""
+    url = f"https://realtime.ably.io/sse?v=2&key={urllib.parse.quote(KEY)}&clientId=peer0001&channels=dkr-{FREQ}"
+    while True:
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r:
+                for line in r:
+                    if line.startswith(b"data:"):
+                        m = json.loads(line[5:])
+                        received.append(m)
+                        print("peer:", m.get("name"), str(m.get("data"))[:110])
+        except Exception as e:
+            print("peer stream:", e)
+            time.sleep(2)
+
+
+threading.Thread(target=listen, daemon=True).start()
+
+
+def ably(body):
+    q = urllib.request.Request(URL, data=json.dumps(body).encode())
     q.add_header("Authorization", "Basic " + base64.b64encode(KEY.encode()).decode())
     q.add_header("Content-Type", "application/json")
     q.add_header("X-Ably-Version", "2")
-    with urllib.request.urlopen(q, timeout=20) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(q, timeout=20) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        print("peer could not send:", e, e.read()[:300])
+        failed.append("peer send")
 
 
 def peer(**o):
@@ -178,9 +209,10 @@ def peer(**o):
 
 def heard(name, test, what):
     for _ in range(12):
-        for m in ably():
-            d = m["data"] if isinstance(m["data"], dict) else json.loads(m["data"] or "{}")
-            if m["name"] == name and test(d):
+        for m in list(received):
+            d = m.get("data")
+            d = d if isinstance(d, dict) else json.loads(d or "{}")
+            if m.get("name") == name and test(d):
                 print("OK   peer got", what)
                 return
         time.sleep(2)
@@ -199,6 +231,12 @@ menu("اللاسلكي")
 time.sleep(2)
 shot("radio-off")
 tap("تشغيل اللاسلكي")
+try:
+    urllib.request.urlopen(urllib.request.Request(URL + "?limit=5", headers={
+        "Authorization": "Basic " + base64.b64encode(KEY.encode()).decode(), "X-Ably-Version": "2"}), timeout=20)
+    print("history: allowed")
+except urllib.error.HTTPError as e:
+    print("history:", e, e.read()[:300])
 time.sleep(1)
 sh(f"input text {FREQ}")
 time.sleep(1)
@@ -287,7 +325,7 @@ time.sleep(6)
 
 # A walk of 600 m north, then the way back.
 fix(26.3942, 50.1528)
-menu("سجّل مسار")
+menu("سجل مسار")
 time.sleep(3)
 for i in range(20):
     fix(26.3942 + i * 0.00027, 50.1528)

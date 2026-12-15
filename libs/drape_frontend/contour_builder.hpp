@@ -86,7 +86,7 @@ inline Result Build(std::function<float(int x, int y)> const & height, Step cons
   auto const at = [&h](int i, int j) { return h[static_cast<size_t>(j * kN + i)]; };
   auto const slope = [&at](int i, int j)
   {
-    int constexpr kR = 12;
+    int constexpr kR = 16;
     int const i0 = std::max(0, i - kR), i1 = std::min(kCells, i + kR + 1);
     int const j0 = std::max(0, j - kR), j1 = std::min(kCells, j + kR + 1);
     float const dx = std::abs(at(i1, j) - at(i0, j)) / static_cast<float>(i1 - i0);
@@ -108,13 +108,19 @@ inline Result Build(std::function<float(int x, int y)> const & height, Step cons
       int level = std::max(1, static_cast<int>(std::floor(low / static_cast<float>(step.m_minor))) + 1) * step.m_minor;
       if (static_cast<float>(level) > high)
         continue;
-      // On steep slopes, where the lines would touch, only the main ones stay.
-      float constexpr kMaxLines = 100.0f;  // In the width of the square, which is about 650 dp.
-      bool const steep = slope(i, j) * kCells > kMaxLines * static_cast<float>(step.m_minor);
+      // On steep slopes, where the lines would touch, only each second, fourth or eighth one stays.
+      float constexpr kMaxLines = 60.0f;  // In the width of the square, which is about 650 dp.
+      float const rise = slope(i, j) * kCells / kMaxLines;
+      int every = step.m_minor;
+      for (int const next : {step.m_minor * 2, step.m_major, step.m_major * 2})
+      {
+        if (rise > static_cast<float>(every) && step.m_major % every == 0)
+          every = next;
+      }
       for (; static_cast<float>(level) <= high; level += step.m_minor)
       {
         bool const major = level % step.m_major == 0;
-        if (steep && !major)
+        if (level % every != 0)
           continue;
         auto const v = static_cast<float>(level);
         int mask = 0;
