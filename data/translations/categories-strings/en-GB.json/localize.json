@@ -1,0 +1,50 @@
+{
+    "shop-alcohol|@category_food|@shop": {
+        "defaultMessage": "Off licence|liquor"
+    },
+    "shop-jewelry|@category_shopping|@shop": {
+        "defaultMessage": "4Jewellery"
+    },
+    "shop-mall|@category_shopping|@shop": {
+        "defaultMessage": "entertainment centre|shopping arcade|retail|Shopping Centre"
+    },
+    "shop-car|@shop": {
+        "defaultMessage": "3Car Dealership|Car showroom"
+    },
+    "amenity-pharmacy|@category_pharmacy": {
+        "defaultMessage": "4Chemist|pharmacist|Pharmacy"
+    },
+    "amenity-waste_basket": {
+        "defaultMessage": "4Waste Bin|4litter bin|trash bin"
+    },
+    "amenity-arts_centre|@category_tourism": {
+        "defaultMessage": "Arts Centre"
+    },
+    "amenity-exhibition_centre": {
+        "defaultMessage": "Exhibition Centre"
+    },
+    "amenity-conference_centre": {
+        "defaultMessage": "Conference Centre"
+    },
+    "shop-convenience|@category_food|@shop": {
+        "defaultMessage": "corner shop"
+    },
+    "amenity-clinic|@category_hospital": {
+        "defaultMessage": "2GP"
+    },
+    "amenity-doctors|@category_hospital": {
+        "defaultMessage": "2GP"
+    },
+    "amenity-hospital|@category_hospital": {
+        "defaultMessage": "3A&E"
+    },
+    "amenity-dentist": {
+        "defaultMessage": "4Dental Surgery"
+    },
+    "amenity-waste_disposal": {
+        "defaultMessage": "5Rubbish bin|2Bin"
+    },
+    "power-generator-wind": {
+        "defaultMessage": "Wind Turbine"
+    }
+}
