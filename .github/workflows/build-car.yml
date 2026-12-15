@@ -1,0 +1,52 @@
+# «ملك الصحراء» — car app (CoMaps base). Builds the APK and publishes it as the latest release,
+# where the app's «تحديث» looks for it. Manual, or on every push to main.
+name: Build car APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+permissions:
+  contents: write
+concurrency:
+  group: build-car
+  cancel-in-progress: true
+env:
+  JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk/2[0-5]* /opt/ghc /usr/local/share/boost || true
+      - name: Build tools
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y ninja-build python3-venv python3-pip zlib1g-dev optipng
+          pip install "protobuf<3.21" --break-system-packages
+      - uses: actions/checkout@v6
+        with: { fetch-depth: 1 }
+      - name: Submodules
+        run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
+      - name: Configure
+        run: ./configure.sh
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with: { key: build-car, max-size: 2G }
+      - name: Compile
+        working-directory: android
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+        run: ./gradlew -Parm32 -Parm64 assembleWebRelease
+      - name: Collect
+        run: |
+          f=$(ls android/app/build/outputs/apk/web/release/*.apk | head -1)
+          cp "$f" DesertKingCar.apk; ls -la DesertKingCar.apk
+      - uses: actions/upload-artifact@v6
+        with: { name: DesertKingCar, path: DesertKingCar.apk }
+      - name: Publish as latest release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          tag="b${{ github.run_number }}"
+          gh release create "$tag" DesertKingCar.apk --title "ملك الصحراء — بناء $tag" --notes "${{ github.event.head_commit.message || 'manual build' }}" --latest

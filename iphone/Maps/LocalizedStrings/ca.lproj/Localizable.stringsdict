@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bookmarks_places</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>Cap marcador</string>
+			<key>one</key>
+			<string>%lld marcador</string>
+			<key>many</key>
+			<string>%lld marcadors</string>
+			<key>other</key>
+			<string>%lld marcadors</string>
+		</dict>
+	</dict>
+	<key>bookmarks_detect_message</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>S'han trobat %lld fitxers. Podeu veure'ls després de la conversió.</string>
+			<key>one</key>
+			<string>S'ha trobat %lld fitxer. Podeu veure'l després de la conversió.</string>
+			<key>many</key>
+			<string>S'han trobat %lld fitxers. Podeu veure'ls després de la conversió.</string>
+			<key>other</key>
+			<string>S'han trobat %lld fitxers. Podeu veure'ls després de la conversió.</string>
+		</dict>
+	</dict>
+	<key>tracks</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>%lld recorreguts</string>
+			<key>one</key>
+			<string>%lld recorregut</string>
+			<key>many</key>
+			<string>%lld recorreguts</string>
+			<key>other</key>
+			<string>%lld recorreguts</string>
+		</dict>
+	</dict>
+	<key>population</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>Cap resident</string>
+			<key>one</key>
+			<string>%lld resident</string>
+			<key>many</key>
+			<string>%lld residents</string>
+			<key>other</key>
+			<string>%lld residents</string>
+		</dict>
+	</dict>
+	<key>rooms</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>Cap habitació</string>
+			<key>one</key>
+			<string>%lld habitació</string>
+			<key>many</key>
+			<string>%lld habitacions</string>
+			<key>other</key>
+			<string>%lld habitacions</string>
+		</dict>
+	</dict>
+	<key>capacity_disabled</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>cap plaça reservada per a persones amb discapacitat</string>
+			<key>one</key>
+			<string>%lld plaça reservada per a persones amb discapacitat</string>
+			<key>many</key>
+			<string>%lld places reservades per a persones amb discapacitat</string>
+			<key>other</key>
+			<string>%lld places reservades per a persones amb discapacitat</string>
+		</dict>
+	</dict>
+	<key>capacity_charging</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>cap plaça amb carregador</string>
+			<key>one</key>
+			<string>%lld plaça amb carregador</string>
+			<key>many</key>
+			<string>%lld places amb carregador</string>
+			<key>other</key>
+			<string>%lld places amb carregador</string>
+		</dict>
+	</dict>
+	<key>capacity</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@nevertranslate@</string>
+		<key>nevertranslate</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>lld</string>
+			<key>zero</key>
+			<string>cap plaça</string>
+			<key>one</key>
+			<string>%lld plaça</string>
+			<key>many</key>
+			<string>%lld places</string>
+			<key>other</key>
+			<string>%lld places</string>
+		</dict>
+	</dict>
+</dict>
+</plist>
