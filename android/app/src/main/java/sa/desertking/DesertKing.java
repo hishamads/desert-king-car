@@ -33,7 +33,6 @@ import app.organicmaps.sdk.Map;
 import app.organicmaps.sdk.OrganicMaps;
 import app.organicmaps.sdk.Router;
 import app.organicmaps.sdk.api.RequestType;
-import app.organicmaps.sdk.bookmarks.data.Bookmark;
 import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.bookmarks.data.FeatureId;
 import app.organicmaps.sdk.bookmarks.data.MapObject;
@@ -652,16 +651,8 @@ public final class DesertKing implements WebPanel.Host
                         .setPositiveButton("حفظ",
                                            (x, w) -> {
                                              final String t = in.getText().toString().trim();
-                                             final Bookmark b = BookmarkManager.INSTANCE.addNewBookmark(lat, lon);
-                                             if (b == null)
-                                             {
-                                               toast("لم تُحفظ النقطة");
-                                               return;
-                                             }
-                                             BookmarkManager.INSTANCE.setBookmarkParams(
-                                                 b.getBookmarkId(),
-                                                 CATEGORIES[i][0] + " " + (t.isEmpty() ? CATEGORIES[i][1] : t),
-                                                 BookmarkManager.INSTANCE.getLastEditedColor(), "");
+                                             BookmarkManager.nativeAddNamedBookmark(
+                                                 lat, lon, CATEGORIES[i][0] + " " + (t.isEmpty() ? CATEGORIES[i][1] : t));
                                              toast("حُفظت النقطة في «الأماكن»");
                                            })
                         .setNegativeButton("إلغاء", null)

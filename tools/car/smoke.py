@@ -82,7 +82,7 @@ def expect(text, wait=12):
 
 
 def fix(lat, lon):
-    adb("emu", "geo", "fix", str(lon), str(lat))
+    adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
 
 adb("install", "-g", "-r", "--abi", "arm64-v8a", APK, check=True)
@@ -155,10 +155,16 @@ expect("بعيد عن المسار")
 shot("off-track")
 
 tap("ملك الصحراء")
+tap("إيقاف تسجيل المسار")
+shot("save-track")
+tap("حفظ")
+tap("ملك الصحراء")
 tap("حفظ نقطة هنا")
 tap("بئر")
+sh("input keyevent 111")  # hide the keyboard
 tap("حفظ")
 shot("point")
+tap("إيقاف", 3, required=False)
 
 # Night theme: the screen is rebuilt, and the card must still be there.
 tap("ملك الصحراء")
@@ -166,30 +172,34 @@ tap("وضع الهايكنج")
 time.sleep(3)
 shot("hiking")
 
-# Satellite pictures with the contour lines above them.
 tap("أنماط الخريطة")
 shot("layers")
 tap("القمر الصناعي")
-sh("input keyevent BACK")
-time.sleep(20)
+tap("إغلاق", 3, required=False)
+time.sleep(25)
 shot("satellite-contours")
-tap("تصغير", 2, required=False) or sh("input tap 60 875")
-sh("input tap 60 875; sleep 1; input tap 60 875")
-time.sleep(15)
+tap("تصغير", 3, required=False)
+for _ in range(3):
+    sh("input tap 60 875")
+    time.sleep(1)
+time.sleep(20)
 shot("satellite-far")
+for _ in range(3):
+    sh("input tap 60 800")
+    time.sleep(1)
 
 tap("ملك الصحراء")
 tap("اللاسلكي")
 time.sleep(25)
 shot("web-pane")
-tap("إغلاق")
+tap("إغلاق", required=False)
 
 sh(f"am start -n {PKG}/app.organicmaps.settings.SettingsActivity")
 time.sleep(3)
 shot("settings-from-shell")
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(4)
-tap("القائمة", 3, required=False)
+tap("القائمة", 3, required=False) or sh("input tap 1530 1020")
 if tap("الإعدادات", 4, required=False):
     time.sleep(2)
     shot("settings")

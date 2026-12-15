@@ -65,6 +65,7 @@ final class PathGuide implements LocationListener
     mNormal = ThemeUtils.getColor(activity, R.attr.iconTint);
     mArrow = new ImageView(activity);
     mArrow.setImageResource(R.drawable.ic_dk_arrow);
+    mArrow.setColorFilter(mNormal);
     mCard.addView(mArrow, new LinearLayout.LayoutParams(dp(48), dp(48)));
     mText = new TextView(activity);
     mText.setTextAppearance(activity, R.style.MwmTextAppearance_Body1);
@@ -74,6 +75,7 @@ final class PathGuide implements LocationListener
     mCard.addView(mText, lp);
     final ImageView stop = new ImageView(activity);
     stop.setImageResource(R.drawable.ic_close);
+    stop.setColorFilter(mNormal);
     stop.setScaleType(ImageView.ScaleType.CENTER);
     stop.setContentDescription("إيقاف");
     stop.setOnClickListener(v -> stop());

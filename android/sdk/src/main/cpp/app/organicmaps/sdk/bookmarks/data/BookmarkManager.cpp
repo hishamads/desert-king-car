@@ -322,6 +322,18 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_n
   frm()->GetBookmarkManager().GetEditSession().DeleteTrack(static_cast<kml::TrackId>(trkId));
 }
 
+// Saves a point without its card being open, unlike the method below.
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeAddNamedBookmark(
+    JNIEnv * env, jclass, jdouble lat, jdouble lon, jstring name)
+{
+  kml::BookmarkData bmData;
+  kml::SetDefaultStr(bmData.m_name, jni::ToNativeString(env, name));
+  bmData.m_customName = bmData.m_name;
+  bmData.m_color.m_predefinedColor = frm()->LastEditedBMColor();
+  bmData.m_point = mercator::FromLatLon(lat, lon);
+  frm()->GetBookmarkManager().GetEditSession().CreateBookmark(std::move(bmData), frm()->LastEditedBMCategory());
+}
+
 JNIEXPORT jobject JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeAddBookmarkToLastEditedCategory(
     JNIEnv * env, jobject, double lat, double lon)
 {

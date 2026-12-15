@@ -835,6 +835,9 @@ public enum BookmarkManager {
   @Nullable
   private native Bookmark nativeAddBookmarkToLastEditedCategory(double lat, double lon);
 
+  /** Saves a point in the last used list without its card being open. */
+  public static native void nativeAddNamedBookmark(double lat, double lon, @NonNull String name);
+
   @PredefinedColors.Color
   private native int nativeGetLastEditedColor();
 
