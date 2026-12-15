@@ -25,9 +25,9 @@ inline Step StepForZoom(int zoomLevel)
   if (zoomLevel <= 7)
     return {500, 1000};
   if (zoomLevel == 8)
-    return {200, 1000};
+    return {250, 1000};
   if (zoomLevel == 9)
-    return {100, 500};
+    return {100, 400};
   if (zoomLevel == 10)
     return {50, 200};
   return {25, 100};
