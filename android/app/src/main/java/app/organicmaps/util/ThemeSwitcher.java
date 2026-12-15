@@ -3,6 +3,7 @@ package app.organicmaps.util;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.location.Location;
 import android.os.Build;
 import androidx.annotation.NonNull;
@@ -14,13 +15,12 @@ import app.organicmaps.sdk.MapAppearance;
 import app.organicmaps.sdk.routing.RoutingController;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.concurrency.UiThread;
-import java.util.Calendar;
 
 public enum ThemeSwitcher
 {
   INSTANCE;
 
-  private static final long CHECK_INTERVAL_MS = 30 * 60 * 1000;
+  private static final long CHECK_INTERVAL_MS = 5 * 60 * 1000;
 
   private final Runnable mAutoThemeChecker = new Runnable() {
     @Override
@@ -133,8 +133,8 @@ public enum ThemeSwitcher
   }
 
   /**
-   * Determine light/dark theme based on time and location,
-   * or fall back to time-based (06:00-18:00) when there's no location fix
+   * Determine light/dark theme based on the sunrise and sunset of the place: the last known one when the
+   * app has just started, and Riyadh before the first location fix.
    *
    * @return theme_light/dark string
    */
@@ -142,18 +142,15 @@ public enum ThemeSwitcher
   private String calcAutoTheme()
   {
     final Location last = MwmApplication.from(mContext).getLocationHelper().getSavedLocation();
-    boolean day;
-
+    final SharedPreferences prefs = mContext.getSharedPreferences("sun", Context.MODE_PRIVATE);
     if (last != null)
-    {
-      long currentTime = System.currentTimeMillis() / 1000;
-      day = Framework.nativeIsDayTime(currentTime, last.getLatitude(), last.getLongitude());
-    }
-    else
-    {
-      int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-      day = (currentHour < 18 && currentHour > 6);
-    }
+      prefs.edit()
+          .putFloat("lat", (float) last.getLatitude())
+          .putFloat("lon", (float) last.getLongitude())
+          .apply();
+    final double lat = last != null ? last.getLatitude() : prefs.getFloat("lat", 24.71f);
+    final double lon = last != null ? last.getLongitude() : prefs.getFloat("lon", 46.68f);
+    final boolean day = Framework.nativeIsDayTime(System.currentTimeMillis() / 1000, lat, lon);
 
     return (day ? Config.UiTheme.DEFAULT : Config.UiTheme.NIGHT);
   }

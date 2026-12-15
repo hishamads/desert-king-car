@@ -535,8 +535,10 @@ fix(26.3993, 50.1528)
 view(26.3993, 50.1528, 15)
 sh("settings put global auto_time 0")
 day = time.strftime("%m%d", time.gmtime())
-for name, clock in (("noon", "0900"), ("night", "1900")):  # UTC: 12:00 and 22:00 in Saudi Arabia
+for name, clock in (("noon", "0900"), ("night", "1600"), ("night-start", "1601")):  # UTC: 12:00 and 19:00 in Saudi Arabia
     sh("input keyevent HOME")
+    if name == "night-start":  # opened again before the first fix
+        sh(f"am force-stop {PKG}")
     print(name, sh(f"su 0 date -u {day}{clock}").strip())
     time.sleep(2)
     sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
