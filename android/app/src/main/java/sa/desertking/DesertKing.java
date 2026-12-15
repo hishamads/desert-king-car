@@ -1,6 +1,7 @@
 package sa.desertking;
 
 import android.app.Activity;
+import android.app.Application;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -8,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.location.Location;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -28,6 +30,7 @@ import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
 import app.organicmaps.sdk.Map;
+import app.organicmaps.sdk.OrganicMaps;
 import app.organicmaps.sdk.Router;
 import app.organicmaps.sdk.api.RequestType;
 import app.organicmaps.sdk.bookmarks.data.Bookmark;
@@ -40,6 +43,8 @@ import app.organicmaps.sdk.location.LocationState;
 import app.organicmaps.sdk.location.TrackRecorder;
 import app.organicmaps.sdk.maplayer.Mode;
 import app.organicmaps.sdk.routing.RoutingController;
+import app.organicmaps.sdk.settings.MapLanguageCode;
+import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.sdk.util.Config;
 import app.organicmaps.sdk.util.LocationUtils;
 import app.organicmaps.search.SearchActivity;
@@ -91,10 +96,63 @@ public final class DesertKing implements WebPanel.Host
   public static void firstStart(@NonNull AppCompatActivity activity)
   {
     final SharedPreferences p = FloatService.prefs(activity);
-    if (p.getBoolean("arabic", false))
+    final boolean first = !p.getBoolean("arabic", false);
+    final LocaleListCompat chosen =
+        first ? LocaleListCompat.forLanguageTags("ar") : AppCompatDelegate.getApplicationLocales();
+    // The map engine takes its own few words («my position», «map point») once, at the start.
+    if (!chosen.isEmpty())
+      OrganicMaps.sAppLocale = chosen.get(0);
+    if (!sWatching)
+    {
+      sWatching = true;
+      activity.getApplication().registerActivityLifecycleCallbacks(new AppVisibility());
+    }
+    if (!first)
       return;
     p.edit().putBoolean("arabic", true).apply();
-    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("ar"));
+    AppCompatDelegate.setApplicationLocales(chosen);
+  }
+
+  private static boolean sWatching;
+
+  /** The floating button shows only while no screen of this app does: neither the map nor the settings. */
+  private static final class AppVisibility implements Application.ActivityLifecycleCallbacks
+  {
+    private int mStarted;
+
+    @Override
+    public void onActivityStarted(@NonNull Activity a)
+    {
+      if (++mStarted == 1)
+        FloatService.setAppVisible(true);
+    }
+
+    @Override
+    public void onActivityStopped(@NonNull Activity a)
+    {
+      if (--mStarted == 0)
+        FloatService.setAppVisible(false);
+    }
+
+    @Override
+    public void onActivityCreated(@NonNull Activity a, @Nullable Bundle state)
+    {}
+
+    @Override
+    public void onActivityResumed(@NonNull Activity a)
+    {}
+
+    @Override
+    public void onActivityPaused(@NonNull Activity a)
+    {}
+
+    @Override
+    public void onActivitySaveInstanceState(@NonNull Activity a, @NonNull Bundle state)
+    {}
+
+    @Override
+    public void onActivityDestroyed(@NonNull Activity a)
+    {}
   }
 
   public DesertKing(@NonNull MwmActivity activity)
@@ -122,6 +180,12 @@ public final class DesertKing implements WebPanel.Host
     {
       p.edit().putBoolean("streets", true).apply();
       Config.TTS.setAnnounceStreets(true);
+      MapLanguageCode.setMapLanguageCode("ar");
+      // The voice engine starts on its own time and first picks the language of the car's system.
+      root.postDelayed(() -> {
+        Config.TTS.setLanguage("ar");
+        TtsPlayer.INSTANCE.refreshLanguages();
+      }, 6000);
     }
   }
 
@@ -132,7 +196,6 @@ public final class DesertKing implements WebPanel.Host
     if (isWebAuto(mActivity))
       mWeb.warm();
     FloatService.ensure(mActivity);
-    FloatService.setAppVisible(true);
   }
 
   /** The map is drawn: in a car the position is wanted at once, not after a tap on its button. */
@@ -197,11 +260,6 @@ public final class DesertKing implements WebPanel.Host
     helper.addListener(mWaiting);
   }
 
-  public void onStop()
-  {
-    FloatService.setAppVisible(false);
-  }
-
   /** @param finishing false when Android only rebuilds the screen: for a rotation, or day and night. */
   public void onDestroy(boolean finishing)
   {
@@ -250,7 +308,7 @@ public final class DesertKing implements WebPanel.Host
     final boolean hiking = isHikingMap(mActivity);
     final ArrayList<MenuBottomSheetItem> l = new ArrayList<>();
     l.add(new MenuBottomSheetItem(R.string.dk_where, R.drawable.ic_navigation, this::askWhere));
-    l.add(new MenuBottomSheetItem(R.string.dk_web, R.drawable.ic_groups, this::openWeb));
+    l.add(new MenuBottomSheetItem(R.string.dk_web, R.drawable.ic_dk_radio, this::openWeb));
     l.add(new MenuBottomSheetItem(recording ? R.string.dk_record_stop : R.string.dk_record,
                                   recording ? R.drawable.ic_track_recording_on : R.drawable.ic_track_recording_off,
                                   mActivity::toggleTrackRecording));
@@ -260,8 +318,8 @@ public final class DesertKing implements WebPanel.Host
       l.add(new MenuBottomSheetItem(R.string.dk_back, R.drawable.ic_dk_back, this::goBack));
     l.add(new MenuBottomSheetItem(R.string.dk_point, R.drawable.ic_bookmark_add, this::savePoint));
     l.add(new MenuBottomSheetItem(hiking ? R.string.dk_hiking_stop : R.string.dk_hiking,
-                                  R.drawable.ic_layers_outdoors, () -> setHiking(!hiking)));
-    l.add(new MenuBottomSheetItem(R.string.dk_update, R.drawable.ic_update, () -> update(mActivity)));
+                                  R.drawable.ic_dk_hiking, () -> setHiking(!hiking)));
+    l.add(new MenuBottomSheetItem(R.string.dk_update, R.drawable.ic_dk_update, () -> update(mActivity)));
     return l;
   }
 
@@ -474,7 +532,8 @@ public final class DesertKing implements WebPanel.Host
 
   private static String label(GoogleLinks.Point p)
   {
-    return p.name.isEmpty() ? String.format(Locale.US, "%.5f, %.5f", p.lat, p.lon) : p.name;
+    // The isolate keeps «lat, lon» in this order inside Arabic text.
+    return p.name.isEmpty() ? String.format(Locale.US, "\u2066%.5f, %.5f\u2069", p.lat, p.lon) : p.name;
   }
 
   private static MapObject object(GoogleLinks.Point p)

@@ -211,15 +211,26 @@ public final class OrganicMaps implements DefaultLifecycleObserver
     StorageUtils.requireDirectory(tempPath);
   }
 
+  /** The language chosen in the app, where it differs from the one of the system. Set before the start. */
+  public static java.util.Locale sAppLocale;
+
   private void initNativeStrings()
   {
-    nativeAddLocalization("core_entrance", mContext.getString(R.string.core_entrance));
-    nativeAddLocalization("core_exit", mContext.getString(R.string.core_exit));
-    nativeAddLocalization("core_my_places", mContext.getString(R.string.core_my_places));
-    nativeAddLocalization("core_my_position", mContext.getString(R.string.core_my_position));
-    nativeAddLocalization("core_placepage_unknown_place", mContext.getString(R.string.core_placepage_unknown_place));
-    nativeAddLocalization("postal_code", mContext.getString(R.string.postal_code));
-    nativeAddLocalization("wifi", mContext.getString(R.string.category_wifi));
+    Context c = mContext;
+    if (sAppLocale != null)
+    {
+      final android.content.res.Configuration config =
+          new android.content.res.Configuration(mContext.getResources().getConfiguration());
+      config.setLocale(sAppLocale);
+      c = mContext.createConfigurationContext(config);
+    }
+    nativeAddLocalization("core_entrance", c.getString(R.string.core_entrance));
+    nativeAddLocalization("core_exit", c.getString(R.string.core_exit));
+    nativeAddLocalization("core_my_places", c.getString(R.string.core_my_places));
+    nativeAddLocalization("core_my_position", c.getString(R.string.core_my_position));
+    nativeAddLocalization("core_placepage_unknown_place", c.getString(R.string.core_placepage_unknown_place));
+    nativeAddLocalization("postal_code", c.getString(R.string.postal_code));
+    nativeAddLocalization("wifi", c.getString(R.string.category_wifi));
   }
 
   /**

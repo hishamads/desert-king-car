@@ -562,7 +562,7 @@ public class PlacePageView extends Fragment
 
     if (mToolbar != null)
       mToolbar.setTitle(mMapObject.getTitle());
-    UiUtils.setTextAndHideIfEmpty(mTvSubtitle, mMapObject.getSubtitle());
+    UiUtils.setTextAndHideIfEmpty(mTvSubtitle, keepOrder(mMapObject.getSubtitle()));
     UiUtils.setTextAndHideIfEmpty(mTvAddress, mMapObject.getAddress());
 
     refreshCategoryPreview();
@@ -993,6 +993,12 @@ public class PlacePageView extends Fragment
     });
   }
 
+  /** «26.39, 50.15» inside Arabic text would be shown as «50.15, 26.39»: the isolate keeps the order. */
+  private static String keepOrder(String s)
+  {
+    return s != null && s.matches("[-\\d.]+, ?[-\\d.]+") ? "\u2066" + s + "\u2069" : s;
+  }
+
   private void refreshLatLon()
   {
     final double lat = mMapObject.getLat();
@@ -1007,7 +1013,7 @@ public class PlacePageView extends Fragment
     if (mCoordsFormat.showLabel())
       mTvLatlon.setText(mCoordsFormat.getLabel() + ": " + latLon);
     else
-      mTvLatlon.setText(latLon);
+      mTvLatlon.setText(keepOrder(latLon));
   }
 
   Runnable updateOpenState = this::refreshOpenState;

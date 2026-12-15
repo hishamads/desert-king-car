@@ -1,0 +1,47 @@
+# Only the emulator test, with the APK of the last build: for work on the test itself.
+name: Try car APK
+on:
+  push:
+    branches: ['try/**']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with: { sparse-checkout: tools/car }
+      - name: The APK of the last build
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: |
+          for id in $(gh run list -w build-car.yml -L 10 --json databaseId -q '.[].databaseId'); do
+            gh run download "$id" -n DesertKingCar && break
+          done
+          ls -la DesertKingCar.apk
+      - run: pip install uiautomator2 --break-system-packages
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080
+          script: adb shell wm density 240 && python3 tools/car/smoke.py DesertKingCar.apk shots
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: shots, path: shots }
+      - name: Keep the pictures of the last try in the «shots» branch
+        if: always() && hashFiles('shots/*.png') != ''
+        run: |
+          cd shots && git init -q -b shots && git add -A
+          git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Try of build ${{ github.run_number }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+

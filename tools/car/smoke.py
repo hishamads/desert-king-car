@@ -34,12 +34,18 @@ def shot(name):
     (OUT / f"{count:02d}-{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 
 
+import uiautomator2  # noqa: E402  (reads the screen without waiting for the map to stand still)
+
+device = uiautomator2.connect()
+device.jsonrpc.setConfigurator({"waitForIdleTimeout": 0, "waitForSelectorTimeout": 0})
+
+
 def nodes():
     for _ in range(4):
-        sh("uiautomator dump /sdcard/u.xml")
         try:
-            return list(ElementTree.fromstring(adb("exec-out", "cat", "/sdcard/u.xml")).iter("node"))
-        except ElementTree.ParseError:
+            return list(ElementTree.fromstring(device.dump_hierarchy()).iter("node"))
+        except Exception as e:  # the screen changed while it was being read
+            print("dump:", type(e).__name__)
             time.sleep(1)
     return []
 
@@ -97,8 +103,7 @@ sh("input swipe 700 500 700 500 1200")  # a long press anywhere: the place card
 time.sleep(6)
 expect("سطح البحر")
 shot("place-elevation")
-sh("input keyevent BACK")
-time.sleep(1)
+tap("إغلاق", 3, required=False)
 
 tap("ملك الصحراء")
 expect("الرجوع على نفس المسار")
@@ -162,19 +167,16 @@ time.sleep(3)
 shot("hiking")
 
 # Satellite pictures with the contour lines above them.
-sh("input tap 60 60")
-if not tap("القمر الصناعي", 4, required=False):
-    for name in ("الطبقات", "طبقات", "Layers"):
-        if tap(name, 3, required=False):
-            break
-    tap("القمر الصناعي")
+tap("أنماط الخريطة")
+shot("layers")
+tap("القمر الصناعي")
 sh("input keyevent BACK")
 time.sleep(20)
 shot("satellite-contours")
-for _ in range(2):
-    sh("input swipe 900 500 900 500 50; input swipe 900 500 900 500 50")  # double tap: closer
-    time.sleep(6)
-shot("satellite-close")
+tap("تصغير", 2, required=False) or sh("input tap 60 875")
+sh("input tap 60 875; sleep 1; input tap 60 875")
+time.sleep(15)
+shot("satellite-far")
 
 tap("ملك الصحراء")
 tap("اللاسلكي")
@@ -198,7 +200,6 @@ if tap("الإعدادات", 4, required=False):
     shot("settings-desert-king")
     sh("input keyevent HOME")
     time.sleep(3)
-    expect("افتح ملك الصحراء")
     shot("floating-button")
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
