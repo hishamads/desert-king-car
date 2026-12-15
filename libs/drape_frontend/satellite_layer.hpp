@@ -42,6 +42,8 @@ struct SatelliteImage
   m2::RectF m_rect{0.0f, 0.0f, 1.0f, 1.0f};
   // False for a piece of a coarser picture, shown until the right one can be had.
   bool m_exact = true;
+  // True for the bare satellite picture, shown while the pictures to blend over it still load.
+  bool m_partial = false;
   std::vector<uint8_t> m_rgba;
 };
 
@@ -51,11 +53,21 @@ public:
   // |onImage| is called from threads of the loader.
   using OnImageFn = std::function<void(std::shared_ptr<SatelliteImage>)>;
 
+  // Pictures blended over the satellite ones.
+  enum Overlay
+  {
+    Vegetation = 1,  // «كشف الربيع»: green plants, Sentinel-2
+    Moisture = 2,    // «كشف المياه»: Sentinel-2
+    Rain = 4,        // radar, and the rain expected in the next six hours
+    Relief = 8,      // shaded mountains and valleys
+  };
+
   explicit SatelliteLayer(OnImageFn && onImage);
   ~SatelliteLayer();
 
   bool IsEnabled() const { return m_enabled; }
   void SetEnabled(bool enabled);
+  void SetOverlays(int overlays);
 
   void OnUpdateViewport(CoverageResult const & coverage, uint8_t zoomLevel);
   void OnImage(ref_ptr<dp::GraphicsContext> context, SatelliteImage & image);
@@ -78,6 +90,7 @@ private:
   void DropOldTiles();
 
   bool m_enabled = false;
+  int m_overlays = 0;
   CoverageResult m_coverage;
   uint8_t m_zoomLevel = 0;
   uint64_t m_lastRequest = 0;

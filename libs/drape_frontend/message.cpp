@@ -108,6 +108,7 @@ std::string DebugPrint(Message::Type msgType)
   case Message::Type::VisualScaleChanged: return "VisualScaleChanged";
   case Message::Type::SetSatellite: return "SetSatellite";
   case Message::Type::SatelliteImage: return "SatelliteImage";
+  case Message::Type::ContourTile: return "ContourTile";
   }
   ASSERT(false, ("Unknown message type."));
   return "Unknown type";

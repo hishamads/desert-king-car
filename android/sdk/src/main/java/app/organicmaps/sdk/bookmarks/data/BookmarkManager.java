@@ -971,6 +971,9 @@ public enum BookmarkManager {
 
   public static native ElevationInfo nativeGetTrackElevationInfo(long trackId);
 
+  @NonNull
+  public static native double[] nativeGetTrackPoints(long trackId);
+
   public static native TrackStatistics nativeGetTrackStatistics(long trackId);
   public interface BookmarksLoadingListener
   {

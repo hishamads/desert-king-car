@@ -221,7 +221,7 @@ public:
 
   void SetKineticScrollEnabled(bool enabled);
 
-  void SetSatelliteEnabled(bool enabled);
+  void SetSatelliteEnabled(bool enabled, int overlays);
   void SetMapLangIndex(int8_t mapLangIndex);
 
   void OnEnterForeground();

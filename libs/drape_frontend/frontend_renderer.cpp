@@ -213,6 +213,11 @@ FrontendRenderer::FrontendRenderer(Params && params)
     commutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SatelliteImageMessage>(std::move(image)),
                             MessagePriority::Normal);
   });
+  m_contourLayer = make_unique_dp<ContourLayer>([commutator = m_commutator](std::shared_ptr<ContourTile> tile)
+  {
+    commutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<ContourTileMessage>(std::move(tile)),
+                            MessagePriority::Normal);
+  });
 
 #ifdef DEBUG
   m_isTeardowned = false;
@@ -740,6 +745,7 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::SetSatellite:
   {
     ref_ptr<SetSatelliteMessage> msg = message;
+    m_satelliteLayer->SetOverlays(msg->GetOverlays());
     m_satelliteLayer->SetEnabled(msg->IsEnabled());
     m_forceUpdateScene = true;
     m_frameData.m_forceFullRedrawNextFrame = true;
@@ -750,6 +756,14 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
     ref_ptr<SatelliteImageMessage> msg = message;
     CHECK(m_context != nullptr, ());
     m_satelliteLayer->OnImage(m_context, msg->GetImage());
+    m_frameData.m_forceFullRedrawNextFrame = true;
+    break;
+  }
+  case Message::Type::ContourTile:
+  {
+    ref_ptr<ContourTileMessage> msg = message;
+    CHECK(m_context != nullptr, ());
+    m_contourLayer->OnTile(m_context, msg->GetTile());
     m_frameData.m_forceFullRedrawNextFrame = true;
     break;
   }
@@ -901,9 +915,17 @@ void FrontendRenderer::AcceptMessage(ref_ptr<Message> message)
   case Message::Type::RegenerateTraffic:
   case Message::Type::SetSimplifiedTrafficColors:
   case Message::Type::UpdateMetalines:
-  case Message::Type::EnableIsolines:
   {
     m_forceUpdateScene = true;
+    break;
+  }
+
+  case Message::Type::EnableIsolines:
+  {
+    ref_ptr<EnableIsolinesMessage> msg = message;
+    m_contourLayer->SetEnabled(msg->IsEnabled());
+    m_forceUpdateScene = true;
+    m_frameData.m_forceFullRedrawNextFrame = true;
     break;
   }
 
@@ -1476,6 +1498,10 @@ void FrontendRenderer::RenderScene(ScreenBase const & modelView, bool activeFram
     m_satelliteLayer->Render(m_context, make_ref(m_gpuProgramManager), modelView, m_frameValues);
 
     Render2dLayer(modelView);
+    m_contourLayer->Render(m_context, make_ref(m_gpuProgramManager), modelView, m_frameValues,
+                           m_satelliteLayer->IsEnabled() ? ContourLayer::Colors::Satellite
+                           : MapStyleIsDark(GetStyleReader().GetCurrentStyle()) ? ContourLayer::Colors::Night
+                                                                                : ContourLayer::Colors::Day);
     RenderUserMarksLayer(modelView, DepthLayer::UserLineLayer);
 
     RenderOverlayUnderBuildingLayer(modelView);
@@ -2402,6 +2428,9 @@ TTilesCollection FrontendRenderer::ResolveTileKeys(ScreenBase const & screen)
 
   m_trafficRenderer->OnUpdateViewport(result, GetCurrentZoom(), tilesToDelete);
 
+  if (m_contourLayer->IsEnabled())
+    m_contourLayer->OnUpdateViewport(result, GetCurrentZoom());
+
   if (m_satelliteLayer->IsEnabled())
   {
     // Screens of high density show finer pictures. The far part of a tilted view would need very many.
@@ -2446,6 +2475,7 @@ void FrontendRenderer::OnContextDestroy()
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
   m_satelliteLayer->ClearContextDependentResources();
+  m_contourLayer->ClearContextDependentResources();
 
   m_myPositionController->ResetRenderShape();
   m_routeRenderer->ClearContextDependentResources();
@@ -2610,6 +2640,7 @@ void FrontendRenderer::ReleaseResources()
   m_buildingsFramebuffer.reset();
   m_screenQuadRenderer.reset();
   m_satelliteLayer.reset();
+  m_contourLayer.reset();
   m_trafficRenderer.reset();
   m_transitSchemeRenderer.reset();
   m_postprocessRenderer.reset();

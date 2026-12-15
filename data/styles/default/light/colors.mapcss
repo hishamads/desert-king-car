@@ -263,14 +263,14 @@
 
 /* 7.ISOLINES COLORS */
 
-@isoline1000: #496149;
-@isoline500: #496149;
-@isoline100: #496149;
-@isoline50: #567556;
-@isoline10: #567556;
+@isoline1000: #8E24AA;
+@isoline500: #8E24AA;
+@isoline100: #8E24AA;
+@isoline50: #8E24AA;
+@isoline10: #8E24AA;
 
-@label_isoline1000: #496149;
-@label_isoline500: #496149;
-@label_isoline100: #496149;
-@label_isoline50: #567556;
-@label_isoline10: #567556;
+@label_isoline1000: #6A1B9A;
+@label_isoline500: #6A1B9A;
+@label_isoline100: #6A1B9A;
+@label_isoline50: #6A1B9A;
+@label_isoline10: #6A1B9A;

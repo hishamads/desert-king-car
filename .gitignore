@@ -227,3 +227,5 @@ tools/unix/maps/settings.sh
 
 # Other tools
 .harper-dictionary.txt
+android/app/src/web/assets/dk_elevation.bin
+dk_elevation_cache/

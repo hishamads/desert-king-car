@@ -207,55 +207,14 @@ area|z13-[piste:type=downhill][piste:difficulty=expert][area],
 
 /* 9. ISOLINES */
 
-line|z10-[isoline=step_1000],
-{color: @isoline1000;}
-line|z10-[isoline=step_500],
-{color: @isoline500;}
-
-line|z11-[isoline=step_100],
-{color: @isoline100;}
-
+/* «ملك الصحراء»: up to z12 the lines come from df::ContourLayer. */
+line|z13-[isoline=step_1000],
+line|z13-[isoline=step_500],
+{color: @isoline1000; width: 1.9; opacity: 0.95;}
+line|z13-[isoline=step_100],
+{color: @isoline100; width: 1.5; opacity: 0.9;}
 line|z13-[isoline=step_50],
+{color: @isoline50; width: 1.0; opacity: 0.8;}
 line|z15-[isoline=zero],
-{color: @isoline50;}
-
 line|z15-[isoline=step_10],
-{color: @isoline10;}
-
-line|z10[isoline=step_1000],
-line|z10[isoline=step_500],
-{width: 1.0; opacity: 0.3;}
-line|z11-12[isoline=step_1000],
-line|z11-12[isoline=step_500],
-{width: 1.6; opacity: 0.3;}
-line|z11-12[isoline=step_100],
-{width: 1.1; opacity: 0.3;}
-
-line|z13-14[isoline=step_1000],
-line|z13-14[isoline=step_500],
-{width: 1.6; opacity: 0.4;}
-line|z13-14[isoline=step_100],
-{width: 1.6; opacity: 0.25;}
-line|z13-14[isoline=step_50],
-{width: 1.1; opacity: 0.3;}
-
-line|z15-16[isoline=step_1000],
-line|z15-16[isoline=step_500],
-{width: 1.6; opacity: 0.5;}
-line|z15-16[isoline=step_100],
-{width: 1.6; opacity: 0.35;}
-line|z15-16[isoline=step_50],
-{width: 1.6; opacity: 0.25;}
-line|z15-16[isoline=zero],
-line|z15-16[isoline=step_10],
-{width: 1.1; opacity: 0.35;}
-
-line|z17-[isoline=step_1000],
-line|z17-[isoline=step_500],
-{width: 1.6; opacity: 0.6;}
-line|z17-[isoline=step_100],
-line|z17-[isoline=step_50],
-{width: 1.6; opacity: 0.5;}
-line|z17-[isoline=zero],
-line|z17-[isoline=step_10],
-{width: 1.6; opacity: 0.35;}
+{color: @isoline10; width: 0.8; opacity: 0.7;}

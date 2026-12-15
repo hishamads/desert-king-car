@@ -851,6 +851,9 @@ public:
   void Load3dMode(bool & allow3d, bool & allow3dBuildings);
   bool HasSatelliteLayer() const;
   void SetSatelliteLayer(bool enabled);
+  // Pictures blended over the satellite ones: bits of df::SatelliteLayer::Overlay.
+  int GetSatelliteOverlays() const;
+  void SetSatelliteOverlays(int overlays);
 
 private:
   void ApplyMapLanguageCode(std::string const & langCode);

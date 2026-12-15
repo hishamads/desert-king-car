@@ -166,6 +166,10 @@ set(SRC
   screen_animations.hpp
   screen_operations.cpp
   screen_operations.hpp
+  contour_builder.hpp
+  contour_glyphs.inc
+  contour_layer.cpp
+  contour_layer.hpp
   satellite_layer.cpp
   satellite_layer.hpp
   screen_quad_renderer.cpp

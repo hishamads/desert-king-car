@@ -327,6 +327,10 @@ public class Framework
 
   public static native boolean nativeIsSatelliteLayerEnabled();
 
+  public static native int nativeGetSatelliteOverlays();
+
+  public static native void nativeSetSatelliteOverlays(int overlays);
+
   public static native void nativeSwitchToUsingVehicleStyle(boolean enabled);
 
   public static native boolean nativeIsUsingVehicleStyle();

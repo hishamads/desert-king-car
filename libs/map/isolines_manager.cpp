@@ -6,7 +6,7 @@
 #include "base/assert.hpp"
 #include "base/logging.hpp"
 
-int constexpr kMinIsolinesZoom = 11;
+int constexpr kMinIsolinesZoom = 6;  // «ملك الصحراء»: df::ContourLayer::kMinZoom
 
 IsolinesManager::IsolinesManager(DataSource & dataSource, GetMwmsByRectFn const & getMwmsByRectFn)
   : m_dataSource(dataSource)

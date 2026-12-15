@@ -881,14 +881,33 @@ private:
 class SetSatelliteMessage : public Message
 {
 public:
-  explicit SetSatelliteMessage(bool enabled) : m_enabled(enabled) {}
+  SetSatelliteMessage(bool enabled, int overlays) : m_enabled(enabled), m_overlays(overlays) {}
 
   Type GetType() const override { return Type::SetSatellite; }
 
   bool IsEnabled() const { return m_enabled; }
+  // Bits of SatelliteLayer::Overlay.
+  int GetOverlays() const { return m_overlays; }
 
 private:
   bool const m_enabled;
+  int const m_overlays;
+};
+
+struct ContourTile;
+
+class ContourTileMessage : public Message
+{
+public:
+  explicit ContourTileMessage(std::shared_ptr<ContourTile> tile) : m_tile(std::move(tile)) {}
+
+  Type GetType() const override { return Type::ContourTile; }
+  bool IsGraphicsContextDependent() const override { return true; }
+
+  ContourTile & GetTile() const { return *m_tile; }
+
+private:
+  std::shared_ptr<ContourTile> const m_tile;
 };
 
 struct SatelliteImage;

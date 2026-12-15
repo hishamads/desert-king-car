@@ -117,6 +117,10 @@ DrapeEngine::DrapeEngine(Params && params)
   m_backend = make_unique_dp<BackendRenderer>(std::move(brParams));
   m_frontend = make_unique_dp<FrontendRenderer>(std::move(frParams));
 
+  // The contour lines of the render thread; see ContourLayer.
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread,
+                                  make_unique_dp<EnableIsolinesMessage>(params.m_isolinesEnabled), MessagePriority::Normal);
+
   m_widgetsInfo = std::move(params.m_info);
 
   RecacheGui(false);
@@ -714,11 +718,11 @@ void DrapeEngine::Allow3dMode(bool allowPerspectiveInNavigation, bool allow3dBui
                                   MessagePriority::Normal);
 }
 
-void DrapeEngine::SetSatelliteEnabled(bool enabled)
+void DrapeEngine::SetSatelliteEnabled(bool enabled, int overlays)
 {
-  m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread, make_unique_dp<SetSatelliteMessage>(enabled),
+  m_threadCommutator->PostMessage(ThreadsCommutator::ResourceUploadThread, make_unique_dp<SetSatelliteMessage>(enabled, overlays),
                                   MessagePriority::Normal);
-  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SetSatelliteMessage>(enabled),
+  m_threadCommutator->PostMessage(ThreadsCommutator::RenderThread, make_unique_dp<SetSatelliteMessage>(enabled, overlays),
                                   MessagePriority::Normal);
 }
 

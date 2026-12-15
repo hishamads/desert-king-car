@@ -109,6 +109,7 @@ public:
     VisualScaleChanged,
     SetSatellite,
     SatelliteImage,
+    ContourTile,
   };
 
   virtual ~Message() = default;

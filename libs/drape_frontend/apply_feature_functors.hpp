@@ -46,9 +46,12 @@ public:
 
   // Contour lines over satellite pictures: their own soft colour is lost on dark ground.
   void SetBright(bool bright) { m_bright = bright; }
+  // The number of a contour line is in metres: say so.
+  void SetContour(bool contour) { m_contour = contour; }
 
 protected:
   bool m_bright = false;
+  bool m_contour = false;
 
   void FillCommonParams(CommonOverlayViewParams & p) const;
   double PriorityToDepth(int priority, drule::TypeT ruleType, double areaDepth) const;

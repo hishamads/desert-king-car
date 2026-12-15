@@ -796,18 +796,12 @@ area|z17-[public_transport=platform],
 line[isoline]
 {text-position: line;}
 
-line|z11-[isoline=step_1000],
-{text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline1000;}
-
-line|z12-[isoline=step_500],
-{text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline500;}
-
-line|z14-[isoline=step_100],
-{text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline100;}
-
-line|z16-[isoline=step_50],
-line|z17-[isoline=zero],
-{text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline50;}
-
-line|z17-[isoline=step_10],
-{text:name;font-size: 9;fill-opacity: 0.7;text-color: @label_isoline10;}
+line|z13-[isoline=step_1000],
+line|z13-[isoline=step_500],
+line|z13-[isoline=step_100],
+{text:name;font-size: 11;fill-opacity: 1;text-color: @label_isoline100;text-halo-radius: 1;text-halo-color: @label_halo_light;text-halo-opacity: 0.9;}
+line|z14-[isoline=step_50],
+{text:name;font-size: 10.5;fill-opacity: 1;text-color: @label_isoline50;text-halo-radius: 1;text-halo-color: @label_halo_light;text-halo-opacity: 0.9;}
+line|z16-[isoline=zero],
+line|z16-[isoline=step_10],
+{text:name;font-size: 10;fill-opacity: 1;text-color: @label_isoline10;text-halo-radius: 1;text-halo-color: @label_halo_light;text-halo-opacity: 0.9;}

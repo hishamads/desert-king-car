@@ -34,6 +34,14 @@ jobs:
         run: git submodule update --depth 1 --init --recursive --jobs=$(($(nproc) * 20))
       - name: Configure
         run: ./configure.sh
+      - uses: actions/cache@v4
+        with:
+          path: dk_elevation_cache
+          key: elevation-${{ hashFiles('tools/car/elevation.py') }}
+      - name: Heights for the contour lines
+        run: |
+          pip install pillow numpy --break-system-packages
+          python3 tools/car/elevation.py android/app/src/web/assets/dk_elevation.bin dk_elevation_cache
       - uses: hendrikmuhs/ccache-action@v1.2
         with: { key: build-car, max-size: 2G }
       - name: Compile

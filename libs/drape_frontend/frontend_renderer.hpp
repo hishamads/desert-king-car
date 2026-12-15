@@ -1,5 +1,6 @@
 #pragma once
 
+#include "drape_frontend/contour_layer.hpp"
 #include "drape_frontend/animation/animation.hpp"
 #include "drape_frontend/base_renderer.hpp"
 #include "drape_frontend/frame_values.hpp"
@@ -349,6 +350,7 @@ private:
   drape_ptr<dp::Framebuffer> m_buildingsFramebuffer;
   drape_ptr<ScreenQuadRenderer> m_screenQuadRenderer;
   drape_ptr<SatelliteLayer> m_satelliteLayer;
+  drape_ptr<ContourLayer> m_contourLayer;
   drape_ptr<GpsTrackRenderer> m_gpsTrackRenderer;
   drape_ptr<DrapeApiRenderer> m_drapeApiRenderer;
 

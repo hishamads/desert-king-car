@@ -1240,7 +1240,7 @@ void ApplyLineFeatureAdditional::ProcessAdditionalLineRules(PathTextRuleProto co
     params.m_depthLayer = DepthLayer::OverlayLayer;
     params.m_depthTestEnabled = false;
     params.m_depth = m_captionDepth;
-    params.m_mainText = m_captions.GetMainText();
+    params.m_mainText = m_contour ? m_captions.GetMainText() + " م" : m_captions.GetMainText();
     params.m_mainTextLanguageIndex = m_captions.m_mainTextLanguageIndex;
     params.m_auxText = m_captions.GetAuxText();
     params.m_auxTextLanguageIndex = m_captions.m_auxTextLanguageIndex;

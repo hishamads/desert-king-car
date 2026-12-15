@@ -125,6 +125,7 @@ std::string_view constexpr kMapStyleKey = "MapStyleKeyV1";
 std::string_view constexpr kAllow3dKey = "Allow3d";
 std::string_view constexpr kAllow3dBuildingsKey = "Buildings3d";
 std::string_view constexpr kSatelliteKey = "DesertKingSatellite";
+std::string_view constexpr kSatelliteOverlaysKey = "DesertKingOverlays";
 std::string_view constexpr kAllowAutoZoom = "AutoZoom";
 std::string_view constexpr kMapModeKey = "MapMode";
 std::string_view constexpr kMapModeDrivingTrafficKey = "DrivingModeHasTraffic";
@@ -1625,7 +1626,7 @@ void Framework::CreateDrapeEngine(ref_ptr<dp::GraphicsContextFactory> contextFac
   OnSize(params.m_surfaceWidth, params.m_surfaceHeight);
 
   Allow3dMode(allow3d, allow3dBuildings);
-  m_drapeEngine->SetSatelliteEnabled(HasSatelliteLayer());
+  m_drapeEngine->SetSatelliteEnabled(HasSatelliteLayer(), GetSatelliteOverlays());
 
   RefreshMapLanguage();
 
@@ -2597,7 +2598,20 @@ void Framework::SetSatelliteLayer(bool enabled)
 {
   settings::Set(kSatelliteKey, enabled);
   if (m_drapeEngine != nullptr)
-    m_drapeEngine->SetSatelliteEnabled(enabled);
+    m_drapeEngine->SetSatelliteEnabled(enabled, GetSatelliteOverlays());
+}
+
+int Framework::GetSatelliteOverlays() const
+{
+  int overlays = 0;
+  return settings::Get(kSatelliteOverlaysKey, overlays) ? overlays : 0;
+}
+
+void Framework::SetSatelliteOverlays(int overlays)
+{
+  settings::Set(kSatelliteOverlaysKey, overlays);
+  if (m_drapeEngine != nullptr)
+    m_drapeEngine->SetSatelliteEnabled(HasSatelliteLayer(), overlays);
 }
 
 void Framework::Save3dMode(bool allow3d, bool allow3dBuildings)

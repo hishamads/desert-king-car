@@ -907,6 +907,30 @@ Java_app_organicmaps_sdk_widget_placepage_PlacePageButtonFactory_nativeHasRecent
   return frm()->GetBookmarkManager().HasRecentlyDeletedBookmark();
 }
 
+// lat, lon, lat, lon… of all the lines of the track, in their order.
+JNIEXPORT jdoubleArray JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTrackPoints(
+    JNIEnv * env, jclass, jlong trackId)
+{
+  std::vector<jdouble> points;
+  if (auto const * track = frm()->GetBookmarkManager().GetTrack(static_cast<kml::TrackId>(trackId)))
+  {
+    for (auto const & line : track->GetData().m_geometry.m_lines)
+    {
+      for (auto const & p : line)
+      {
+        auto const ll = mercator::ToLatLon(p.GetPoint());
+        points.push_back(ll.m_lat);
+        points.push_back(ll.m_lon);
+      }
+    }
+  }
+  auto const size = static_cast<jsize>(points.size());
+  jdoubleArray result = env->NewDoubleArray(size);
+  if (result != nullptr)
+    env->SetDoubleArrayRegion(result, 0, size, points.data());
+  return result;
+}
+
 JNIEXPORT jobject JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTrackElevationInfo(
     JNIEnv * env, jclass clazz, jlong track_id)
 {
