@@ -117,6 +117,13 @@ public final class DesertKing
     mSpeed = new SpeedPanel(activity, root, mGuide);
 
     final SharedPreferences p = FloatService.prefs(activity);
+    if (!p.getBoolean("auto_theme", false))
+    {
+      // Light by day and dark by night, by the sunrise and sunset of the place. Once: the settings may change it.
+      p.edit().putBoolean("auto_theme", true).apply();
+      if (Config.UiTheme.isDefault(Config.UiTheme.getUiThemeSettings()))
+        Config.UiTheme.setUiThemeSettings(Config.UiTheme.AUTO);
+    }
     if (!p.getBoolean("streets", false))
     {
       p.edit().putBoolean("streets", true).apply();

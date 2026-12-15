@@ -90,4 +90,11 @@
     <item>5</item>
     <item>10</item>
   </string-array>
+  <string name="dk_theme" translatable="false">الوضع الليلي والنهاري</string>
+  <string-array name="dk_themes" translatable="false">
+    <item>نهاري دائمًا</item>
+    <item>ليلي دائمًا</item>
+    <item>تلقائي مع الشروق والغروب</item>
+    <item>تلقائي أثناء التوجيه فقط</item>
+  </string-array>
 </resources>
