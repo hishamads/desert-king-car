@@ -171,6 +171,7 @@ tap("إيقاف", 3, required=False)
 # Night theme: the screen is rebuilt, and the card must still be there.
 tap("ملك الصحراء")
 tap("وضع الهايكنج")
+tap("لا", 4, required=False)  # no new recording
 time.sleep(3)
 shot("hiking")
 

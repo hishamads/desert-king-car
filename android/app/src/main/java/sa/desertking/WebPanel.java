@@ -31,6 +31,9 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import app.organicmaps.MwmActivity;
 import app.organicmaps.R;
 import app.organicmaps.util.ThemeUtils;
@@ -104,6 +107,7 @@ final class WebPanel
     {
       mPane.setVisibility(sShown ? View.VISIBLE : View.GONE);
       layout();
+      mPane.post(this::layout);
       mWeb.evaluateJavascript("window.dkTheme&&dkTheme()", null);
     }
   }
@@ -177,6 +181,13 @@ final class WebPanel
   {
     if (mPane == null)
       return;
+    // Below the clock and icons of the system, above its buttons.
+    final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(mRoot);
+    if (insets != null)
+    {
+      final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+      mPane.setPadding(0, bars.top, 0, bars.bottom);
+    }
     final boolean wide =
         mActivity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE && !sFull;
     final int w = wide ? Math.round(mActivity.getResources().getDisplayMetrics().widthPixels * 0.46f)
@@ -227,7 +238,6 @@ final class WebPanel
     pane.setBackgroundColor(toolbar);
     pane.setElevation(dp(8));
     pane.setClickable(true); // Touches on the pane must not reach the map.
-    pane.setFitsSystemWindows(true);
 
     final LinearLayout bar = new LinearLayout(mActivity);
     bar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
