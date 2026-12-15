@@ -86,7 +86,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { name: DesertKingCar }
       - name: Publish as latest release
-        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ github.event.head_commit.message || 'manual build' }}
         run: |
           tag="b${{ github.run_number }}"
-          gh release create "$tag" DesertKingCar.apk --title "ملك الصحراء — بناء $tag" --notes "${{ github.event.head_commit.message || 'manual build' }}" --latest
+          gh release create "$tag" DesertKingCar.apk --title "ملك الصحراء — بناء $tag" --notes "$NOTES" --latest
