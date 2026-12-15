@@ -10,7 +10,7 @@ permissions:
   contents: write
 concurrency:
   group: build-car
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
 jobs:
@@ -23,7 +23,10 @@ jobs:
       - name: Build tools
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y ninja-build python3-venv python3-pip zlib1g-dev optipng
+          sudo apt-get install -y build-essential cmake ninja-build jq curl optipng zlib1g-dev \
+            qt6-base-dev qt6-svg-dev qt6-positioning-dev libicu-dev libfreetype-dev libharfbuzz-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev \
+            python3-pip python3-venv python-is-python3
           pip install "protobuf<3.21" --break-system-packages
       - uses: actions/checkout@v6
         with: { fetch-depth: 1 }
