@@ -505,6 +505,10 @@ public class MapButtonsController extends Fragment
     mSearchWheel.onResume();
     updateMenuBadge();
     updateLayerButton();
+    // The settings may have put these on the map, or changed them.
+    showButton(TrackRecorder.nativeIsTrackRecordingEnabled(), MapButtons.trackRecordingStatus);
+    if (mDirectionButton != null)
+      sa.desertking.DirectionButton.update(mDirectionButton);
     final WindowInsetUtils.PaddingInsetsListener insetsListener =
         new WindowInsetUtils.PaddingInsetsListener.Builder()
             .setInsetsTypeMask(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout())

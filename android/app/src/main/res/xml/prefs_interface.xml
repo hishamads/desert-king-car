@@ -46,7 +46,7 @@
     android:title="@string/dk_record_on_map"
     android:summary="@string/dk_record_on_map_summary"
     android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_track_recording_off"
+    app:icon="@drawable/ic_dk_record"
     app:singleLineTitle="false" />
 
 </androidx.preference.PreferenceScreen>
