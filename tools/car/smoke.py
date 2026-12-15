@@ -111,9 +111,11 @@ def menu(item):
 def view(lat, lon, zoom):
     sh(f"am start -a android.intent.action.VIEW -d 'geo:{lat},{lon}?z={zoom}' -p {PKG}")
     time.sleep(7)
-    for _ in range(2):
-        if not tap("إغلاق", 2, required=False):
+    for _ in range(3):  # the card of the place
+        if not find("المسار إلى", 1):
             break
+        sh("input keyevent BACK")
+        time.sleep(2)
 
 
 def fix(lat, lon):
@@ -136,7 +138,7 @@ shot("map")
 
 sh("input tap 1530 1020")
 time.sleep(2)
-for item in ("تسجيل", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
+for item in ("سجّل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
     expect(item, 4)
 shot("menu")
 sh("input keyevent BACK")
@@ -285,7 +287,7 @@ time.sleep(6)
 
 # A walk of 600 m north, then the way back.
 fix(26.3942, 50.1528)
-menu("تسجيل")
+menu("سجّل مسار")
 time.sleep(3)
 for i in range(20):
     fix(26.3942 + i * 0.00027, 50.1528)

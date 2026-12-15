@@ -48,6 +48,7 @@ int constexpr kLineX = 16;
 
 int constexpr kDemSize = 256;
 int constexpr kMinDemZoom = 5;
+int constexpr kMaxDemZoom = 9;  // The finest in the app.
 auto constexpr kContourRetryAfter = std::chrono::seconds(20);
 auto constexpr kMaxWaitForZoom = std::chrono::milliseconds(1500);
 
@@ -273,18 +274,19 @@ private:
     if (wy < 0 || wy >= n)
       return true;
 
-    // Four map tiles to a side of a tile with heights, so a cell is a pixel; more pixels on the first levels.
-    int const demZoom = std::max(kMinDemZoom, z - 2);
+    // A cell is a pixel where the app has the heights so fine, else a half of one; more pixels on the first levels.
+    int const demZoom = std::clamp(z - 1, kMinDemZoom, kMaxDemZoom);
     // Pixels in a map tile.
     int const span = demZoom >= z ? kDemSize << (demZoom - z) : kDemSize >> (z - demZoom);
-    int const stride = std::max(1, span / contours::kCells);
+    float const stride = static_cast<float>(span) / contours::kCells;
+    int const border = static_cast<int>(std::ceil(3 * stride)) + 1;
     int const x0 = wx * span;
     int const y0 = wy * span;
 
     // The tiles with heights under this one, and their neighbours.
     auto const floorDiv = [](int a) { return a >= 0 ? a / kDemSize : -((kDemSize - 1 - a) / kDemSize); };
-    int const tx0 = floorDiv(x0 - 2 * stride), tx1 = floorDiv(x0 + span + 2 * stride);
-    int const ty0 = floorDiv(y0 - 2 * stride), ty1 = floorDiv(y0 + span + 2 * stride);
+    int const tx0 = floorDiv(x0 - border), tx1 = floorDiv(x0 + span + border);
+    int const ty0 = floorDiv(y0 - border), ty1 = floorDiv(y0 + span + border);
     int const cols = tx1 - tx0 + 1;
     std::vector<std::shared_ptr<Dem const>> dems;
     for (int ty = ty0; ty <= ty1; ++ty)
@@ -305,21 +307,33 @@ private:
       auto const & dem = dems[static_cast<size_t>((ty - ty0) * cols + tx - tx0)];
       return dem ? (*dem)[static_cast<size_t>((y - ty * kDemSize) * kDemSize + x - tx * kDemSize)] : -1;
     };
-    auto const height = [&](int x, int y) -> float
+    auto const pixel = [&](int x, int y) -> float
     {
       int const v = find(x0 + x, y0 + y);
       // At the border of what is known the last pixels are repeated.
-      return static_cast<float>(
-          v >= 0 ? v : find(x0 + std::clamp(x, 0, span - 1), y0 + std::clamp(y, 0, span - 1)));
+      return static_cast<float>(v >= 0 ? v : find(x0 + std::clamp(x, 0, span - 1), y0 + std::clamp(y, 0, span - 1)));
+    };
+    auto const height = [&](int cellX, int cellY) -> float
+    {
+      float const x = (static_cast<float>(cellX) + 0.5f) * stride - 0.5f;
+      float const y = (static_cast<float>(cellY) + 0.5f) * stride - 0.5f;
+      int const ix = static_cast<int>(std::floor(x));
+      int const iy = static_cast<int>(std::floor(y));
+      float const fx = x - static_cast<float>(ix);
+      float const fy = y - static_cast<float>(iy);
+      float const top = fx == 0.0f ? pixel(ix, iy) : pixel(ix, iy) * (1 - fx) + pixel(ix + 1, iy) * fx;
+      if (fy == 0.0f)
+        return top;
+      return top * (1 - fy) + (pixel(ix, iy + 1) * (1 - fx) + pixel(ix + 1, iy + 1) * fx) * fy;
     };
 
-    auto const built = contours::Build(height, stride, contours::StepForZoom(key.m_zoomLevel),
+    auto const built = contours::Build(height, contours::StepForZoom(key.m_zoomLevel),
                                        static_cast<uint32_t>(wx * 7919 + wy * 104729));
 
     auto const size = static_cast<float>(key.GetGlobalRect(false /* clipByDataMaxZoom */).SizeX());
-    // Widths are parts of the tile, whose side is about 256 dp.
-    float constexpr kMinor = 1.5f / 256.0f;
-    float constexpr kMajor = 2.6f / 256.0f;
+    // Widths are parts of the tile, whose side is about 650 dp.
+    float constexpr kMinor = 1.3f / 650.0f;
+    float constexpr kMajor = 2.2f / 650.0f;
     tile.m_lines.reserve(built.m_segments.size() * 42);
     for (auto const & s : built.m_segments)
     {

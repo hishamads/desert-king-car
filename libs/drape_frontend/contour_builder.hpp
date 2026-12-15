@@ -11,7 +11,7 @@
 // No engine headers here, so that it runs in a desktop test.
 namespace df::contours
 {
-int constexpr kCells = 64;
+int constexpr kCells = 128;
 
 struct Step
 {
@@ -53,22 +53,22 @@ struct Result
   std::vector<Label> m_labels;
 };
 
-// |height| gives a pixel of the grid; pixel (0, 0) has its corner in the corner of the square and
-// |stride| pixels make a cell. Pixels from -2 * stride to (kCells + 2) * stride are asked for.
-inline Result Build(std::function<float(int x, int y)> const & height, int stride, Step const & step, uint32_t seed)
+// |height| gives the height in the middle of a cell; cells from -3 to kCells + 2 are asked for.
+inline Result Build(std::function<float(int x, int y)> const & height, Step const & step, uint32_t seed)
 {
   int constexpr kN = kCells + 1;
   // Smoothed heights in the corners of the cells: the data has a noise of some metres, which in flat
   // desert would make small islands.
-  std::array<float, 4> constexpr kWeights = {0.125f, 0.375f, 0.375f, 0.125f};
-  std::vector<float> rows(static_cast<size_t>(kN * (kN + 3)));
-  for (int j = 0; j < kN + 3; ++j)
+  int constexpr kTaps = 6;
+  std::array<float, kTaps> constexpr kWeights = {1 / 32.0f, 5 / 32.0f, 10 / 32.0f, 10 / 32.0f, 5 / 32.0f, 1 / 32.0f};
+  std::vector<float> rows(static_cast<size_t>(kN * (kN + kTaps - 1)));
+  for (int j = 0; j < kN + kTaps - 1; ++j)
   {
     for (int i = 0; i < kN; ++i)
     {
       float sum = 0.0f;
-      for (int k = 0; k < 4; ++k)
-        sum += kWeights[static_cast<size_t>(k)] * height((i - 2 + k) * stride, (j - 2) * stride);
+      for (int k = 0; k < kTaps; ++k)
+        sum += kWeights[static_cast<size_t>(k)] * height(i - 3 + k, j - 3);
       rows[static_cast<size_t>(j * kN + i)] = sum;
     }
   }
@@ -78,7 +78,7 @@ inline Result Build(std::function<float(int x, int y)> const & height, int strid
     for (int i = 0; i < kN; ++i)
     {
       float sum = 0.0f;
-      for (int k = 0; k < 4; ++k)
+      for (int k = 0; k < kTaps; ++k)
         sum += kWeights[static_cast<size_t>(k)] * rows[static_cast<size_t>((j + k) * kN + i)];
       h[static_cast<size_t>(j * kN + i)] = sum;
     }
@@ -86,7 +86,7 @@ inline Result Build(std::function<float(int x, int y)> const & height, int strid
   auto const at = [&h](int i, int j) { return h[static_cast<size_t>(j * kN + i)]; };
   auto const slope = [&at](int i, int j)
   {
-    int constexpr kR = 3;
+    int constexpr kR = 12;
     int const i0 = std::max(0, i - kR), i1 = std::min(kCells, i + kR + 1);
     int const j0 = std::max(0, j - kR), j1 = std::min(kCells, j + kR + 1);
     float const dx = std::abs(at(i1, j) - at(i0, j)) / static_cast<float>(i1 - i0);
@@ -109,7 +109,8 @@ inline Result Build(std::function<float(int x, int y)> const & height, int strid
       if (static_cast<float>(level) > high)
         continue;
       // On steep slopes, where the lines would touch, only the main ones stay.
-      bool const steep = slope(i, j) > 0.45f * static_cast<float>(step.m_minor);
+      float constexpr kMaxLines = 100.0f;  // In the width of the square, which is about 650 dp.
+      bool const steep = slope(i, j) * kCells > kMaxLines * static_cast<float>(step.m_minor);
       for (; static_cast<float>(level) <= high; level += step.m_minor)
       {
         bool const major = level % step.m_major == 0;
@@ -170,9 +171,10 @@ inline Result Build(std::function<float(int x, int y)> const & height, int strid
   }
 
   // Numbers: the main lines first, not near each other nor near the edge of the square.
-  float constexpr kEdge = 0.14f;
-  float constexpr kApart = 0.42f;
-  size_t constexpr kMaxLabels = 3;
+  float constexpr kEdge = 0.05f;
+  float constexpr kApart = 0.22f;
+  float constexpr kSameApart = 0.45f;
+  size_t constexpr kMaxLabels = 7;
   float const px = 0.3f + 0.4f * static_cast<float>(seed % 97) / 96.0f;
   float const py = 0.3f + 0.4f * static_cast<float>(seed / 97 % 89) / 88.0f;
   for (bool const major : {true, false})
@@ -188,7 +190,10 @@ inline Result Build(std::function<float(int x, int y)> const & height, int strid
         if (s.m_major != major || x < kEdge || x > 1 - kEdge || y < kEdge || y > 1 - kEdge)
           continue;
         bool const near = std::any_of(result.m_labels.begin(), result.m_labels.end(), [&](Label const & l)
-        { return l.m_height == s.m_height || std::hypot(l.m_x - x, (l.m_y - y) * 1.6f) < kApart; });
+        {
+          float const d = std::hypot(l.m_x - x, (l.m_y - y) * 1.6f);
+          return d < (l.m_height == s.m_height ? kSameApart : kApart);
+        });
         float const d = std::hypot(x - px, y - py);
         if (!near && d < best)
         {
