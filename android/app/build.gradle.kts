@@ -110,6 +110,9 @@ android {
         targetSdk = providers.gradleProperty("propTargetSdkVersion").get().toInt()
         base.archivesName = "${appName.replace(" ", "")}-${defaultConfig.versionCode!!}"
         ndk.debugSymbolLevel = "full"
+        // Not x86: the map engine is not built for it here, yet libraries of others bring x86 folders, and
+        // an x86 emulator would then choose those and fail to start.
+        ndk.abiFilters += listOf("armeabi-v7a", "arm64-v8a")
         // The GitHub build number: «تحديث التطبيق» compares it with the latest release.
         resValue("string", "dk_build", System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         buildConfigField("String", "REVIEW_URL", "\"\"")
@@ -165,7 +168,7 @@ android {
     splits.abi {
         isEnable = project.hasProperty("splitApk").also { println("Create separate apks: $it") }
         reset()
-        include("armeabi-v7a", "arm64-v8a") // Not x86: the map engine is not built for it, and half an app would be chosen there.
+        include("x86", "armeabi-v7a", "arm64-v8a", "x86_64")
         isUniversalApk = true
     }
 
