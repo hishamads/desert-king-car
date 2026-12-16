@@ -17,4 +17,7 @@ jobs:
         run: git submodule update --depth 1 --init --recursive 3party/jndcrash
       - name: Compile Java and link resources
         working-directory: android
-        run: ./gradlew -Parm64 :app:compileWebReleaseJavaWithJavac :app:processWebReleaseResources
+        run: |
+          # The server of the plugins is away at times. Wait for it, then build.
+          for i in 1 2 3 4 5 6; do ./gradlew help -q >/dev/null 2>&1 && break; echo "plugins not there yet"; sleep 40; done
+          ./gradlew -Parm64 :app:compileWebReleaseJavaWithJavac :app:processWebReleaseResources

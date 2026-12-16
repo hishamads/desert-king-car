@@ -54,7 +54,10 @@ jobs:
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
-        run: ./gradlew ${{ matrix.flags }} assembleWebRelease
+        run: |
+          # The server of the plugins is away at times. Wait for it, then build.
+          for i in 1 2 3 4 5 6; do ./gradlew help -q >/dev/null 2>&1 && break; echo "plugins not there yet"; sleep 40; done
+          ./gradlew ${{ matrix.flags }} assembleWebRelease
       - name: Collect
         run: |
           f=$(ls android/app/build/outputs/apk/web/release/*.apk | head -1)
