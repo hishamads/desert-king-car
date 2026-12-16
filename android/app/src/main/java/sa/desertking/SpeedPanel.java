@@ -8,6 +8,7 @@ import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -104,7 +105,7 @@ public final class SpeedPanel implements LocationListener, Runnable
     speed.setOrientation(LinearLayout.VERTICAL);
     speed.setGravity(Gravity.CENTER);
     mSpeed = new TextView(a);
-    mSpeed.setTextSize(30);
+    mSpeed.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 30);
     mSpeed.setTypeface(Typeface.DEFAULT_BOLD);
     mSpeed.setIncludeFontPadding(false);
     mSpeed.setGravity(Gravity.CENTER);
@@ -112,7 +113,7 @@ public final class SpeedPanel implements LocationListener, Runnable
     speed.addView(mSpeed);
     final TextView unit = new TextView(a);
     unit.setText("كم/س");
-    unit.setTextSize(12);
+    unit.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
     unit.setGravity(Gravity.CENTER);
     speed.addView(unit);
     mPanel.addView(speed);
@@ -206,6 +207,7 @@ public final class SpeedPanel implements LocationListener, Runnable
     button.getLocationInWindow(b);
     mRoot.getLocationInWindow(r);
     final int x = b[0] - r[0];
+    final int y = b[1] - r[1];
     final boolean wide = mRoot.getWidth() > dp(700);
     final int w = mPanel.getMeasuredWidth();
     final int h = mPanel.getMeasuredHeight();
@@ -220,6 +222,8 @@ public final class SpeedPanel implements LocationListener, Runnable
         bottom = Math.min(bottom, b[1] - r[1] - dp(8));
     }
     mPanel.setTranslationX(x < mRoot.getWidth() / 2 ? x + button.getWidth() + dp(12) : x - w - dp(12));
-    mPanel.setTranslationY(bottom - h);
+    // In a corner at the top the panel begins where the button does.
+    final boolean top = button.getRootView().findViewById(R.id.dk_left_top) != null;
+    mPanel.setTranslationY(top ? y : bottom - h);
   }
 }

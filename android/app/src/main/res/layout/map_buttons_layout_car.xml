@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The buttons of the map on the wide screen of the car. Sides.java moves each group to its corner. -->
+<RelativeLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:clipChildren="false"
+  android:clipToPadding="false">
+  <LinearLayout
+    android:id="@+id/dk_left_top"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_alignParentLeft="true"
+    android:layout_alignParentTop="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layoutDirection="ltr"
+    android:orientation="vertical"
+    android:padding="@dimen/nav_frame_padding" />
+  <LinearLayout
+    android:id="@+id/dk_left_bottom"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_alignParentLeft="true"
+    android:layout_alignParentBottom="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layoutDirection="ltr"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/nav_frame_padding" />
+  <LinearLayout
+    android:id="@+id/dk_right_top"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_alignParentRight="true"
+    android:layout_alignParentTop="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layoutDirection="ltr"
+    android:orientation="vertical"
+    android:padding="@dimen/nav_frame_padding" />
+  <LinearLayout
+    android:id="@+id/dk_right_bottom"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_alignParentRight="true"
+    android:layout_alignParentBottom="true"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:layoutDirection="ltr"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/nav_frame_padding" />
+  <FrameLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+    <LinearLayout
+      android:id="@+id/dk_group_layers"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false"
+      android:layoutDirection="ltr"
+      android:orientation="vertical">
+      <include
+        layout="@layout/map_buttons_layers"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+      <include
+        layout="@layout/map_buttons_dk"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    </LinearLayout>
+    <FrameLayout
+      android:id="@+id/dk_group_record"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false">
+      <include
+        layout="@layout/map_status_track_recording"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    </FrameLayout>
+    <FrameLayout
+      android:id="@+id/dk_group_position"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false">
+      <include
+        layout="@layout/map_buttons_myposition"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+    </FrameLayout>
+    <FrameLayout
+      android:id="@+id/dk_group_zoom"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false">
+      <include
+        layout="@layout/map_buttons_zoom"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="28dp" />
+    </FrameLayout>
+    <LinearLayout
+      android:id="@+id/map_buttons_bottom"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:clipChildren="false"
+      android:clipToPadding="false"
+      android:layoutDirection="locale"
+      android:orientation="horizontal"
+      android:paddingVertical="@dimen/nav_frame_padding">
+      <include
+        android:id="@+id/btn_search"
+        layout="@layout/map_buttons_search_square"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+      <include
+        android:id="@+id/btn_bookmarks"
+        layout="@layout/map_buttons_bookmarks_square"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_base" />
+      <include
+        android:id="@+id/left_button"
+        layout="@layout/map_buttons_help"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_base" />
+      <include
+        android:id="@+id/menu_button"
+        layout="@layout/map_buttons_menu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_base" />
+    </LinearLayout>
+  </FrameLayout>
+</RelativeLayout>

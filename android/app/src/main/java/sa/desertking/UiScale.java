@@ -9,33 +9,42 @@ import app.organicmaps.SplashActivity;
 import app.organicmaps.sdk.location.TrackRecorder;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** «حجم الخط والأيقونات»: every screen of the app is laid out as on a display of higher density. */
+/**
+ * «حجم الأيقونات والأزرار» and «حجم خط الإعدادات والقوائم»: the first lays every screen out as on a display of higher
+ * density, the second is the size of the letters, whatever the first is.
+ */
 public final class UiScale
 {
+  public static final String ICONS = "ui_scale";
+  public static final String TEXT = "text_scale";
+
   private UiScale() {}
 
-  public static int percent(@NonNull Context c)
+  public static int percent(@NonNull Context c, @NonNull String what)
   {
-    return FloatService.prefs(c).getInt("ui_scale", 100);
+    // Before the two were apart, «ui_scale» was for both.
+    final int icons = FloatService.prefs(c).getInt(ICONS, 100);
+    return ICONS.equals(what) ? icons : FloatService.prefs(c).getInt(TEXT, icons);
   }
 
   /** For attachBaseContext() of each screen. */
   @NonNull
   public static Context wrap(@NonNull Context base)
   {
-    final int percent = percent(base);
-    if (percent == 100)
+    final int icons = percent(base, ICONS);
+    final int text = percent(base, TEXT);
+    if (icons == 100 && text == 100)
       return base;
     final Configuration now = base.getResources().getConfiguration();
     // Only what is set here is changed; all the rest goes on following the device.
     final Configuration c = new Configuration();
-    c.fontScale = now.fontScale;
-    c.densityDpi = now.densityDpi * percent / 100;
+    c.densityDpi = now.densityDpi * icons / 100;
+    c.fontScale = now.fontScale * text / icons; // The density makes the letters larger as well.
     return base.createConfigurationContext(c);
   }
 
   /** The map engine takes the density once, so the app starts again. */
-  public static void set(@NonNull Activity a, int percent)
+  public static void set(@NonNull Activity a, @NonNull String what, int percent)
   {
     if (TrackRecorder.nativeIsTrackRecordingEnabled())
     {
@@ -45,7 +54,9 @@ public final class UiScale
           .show();
       return;
     }
-    FloatService.prefs(a).edit().putInt("ui_scale", percent).commit();
+    final int text = ICONS.equals(what) ? percent(a, TEXT) : percent;
+    final int icons = ICONS.equals(what) ? percent : percent(a, ICONS);
+    FloatService.prefs(a).edit().putInt(ICONS, icons).putInt(TEXT, text).commit();
     a.startActivity(new Intent(a, SplashActivity.class)
                         .setAction(Intent.ACTION_MAIN)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));

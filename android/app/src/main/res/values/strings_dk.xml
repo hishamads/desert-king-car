@@ -62,7 +62,34 @@
   <string name="dk_home" translatable="false">المنزل</string>
   <string name="dk_work" translatable="false">العمل</string>
   <string name="dk_home_work" translatable="false">المنزل / العمل</string>
-  <string name="dk_scale" translatable="false">حجم الخط والأيقونات</string>
+  <string name="dk_text_scale" translatable="false">حجم خط الإعدادات والقوائم</string>
+  <string name="dk_icons_scale" translatable="false">حجم الأيقونات والأزرار</string>
+  <string name="dk_sides" translatable="false">أماكن الأزرار على الخريطة</string>
+  <string name="dk_sides_summary" translatable="false">يسار قرب السائق، أو يمين</string>
+  <string name="dk_side_speed" translatable="false">السرعة وزر الذهاب إلى موقعي</string>
+  <string name="dk_side_menu" translatable="false">القائمة والمفضلة والبحث، وما يُفتح منها</string>
+  <string name="dk_side_layers" translatable="false">الطبقات والاتجاه والميكروفون</string>
+  <string name="dk_side_record" translatable="false">أيقونة تسجيل المسار</string>
+  <string name="dk_side_zoom" translatable="false">التكبير والتصغير</string>
+  <string-array name="dk_sides" translatable="false">
+    <item>يسار</item>
+    <item>يمين</item>
+  </string-array>
+  <string-array name="dk_side_values" translatable="false">
+    <item>left</item>
+    <item>right</item>
+  </string-array>
+  <string name="dk_at_start" translatable="false">عند تشغيل السيارة</string>
+  <string-array name="dk_at_start" translatable="false">
+    <item>لا تفعل شيئًا</item>
+    <item>افتح التطبيق تلقائيًا</item>
+    <item>أظهر الأيقونة العائمة فقط</item>
+  </string-array>
+  <string-array name="dk_at_start_values" translatable="false">
+    <item>none</item>
+    <item>open</item>
+    <item>float</item>
+  </string-array>
   <string name="dk_speed" translatable="false">السرعة على الخريطة</string>
   <string name="dk_speed_summary" translatable="false">سرعتك، وبجانبها سرعة الطريق حيث تعرفها الخريطة</string>
   <string name="dk_speed_warning" translatable="false">تنبيه تجاوز سرعة الطريق</string>
@@ -73,12 +100,16 @@
     <item>أكبر (115%)</item>
     <item>كبير (130%)</item>
     <item>كبير جدًا (150%)</item>
+    <item>ضخم (175%)</item>
+    <item>الأكبر (200%)</item>
   </string-array>
   <string-array name="dk_scale_values" translatable="false">
     <item>100</item>
     <item>115</item>
     <item>130</item>
     <item>150</item>
+    <item>175</item>
+    <item>200</item>
   </string-array>
   <string-array name="dk_margins" translatable="false">
     <item>بدون هامش</item>

@@ -7,10 +7,12 @@ import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import app.organicmaps.R;
@@ -44,6 +46,7 @@ public final class RecordPanel implements Runnable
     mRoot = root;
     mText = new TextView(a);
     mText.setTextAppearance(a, R.style.MwmTextAppearance_Body1);
+    mText.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16); // As large as the buttons, not as the menus.
     mText.setGravity(Gravity.CENTER);
     mText.setPadding(dp(14), dp(8), dp(14), dp(8));
     final GradientDrawable bg = new GradientDrawable();
@@ -97,8 +100,15 @@ public final class RecordPanel implements Runnable
     mRoot.getLocationInWindow(r);
     final int left = b[0] - r[0];
     final int top = b[1] - r[1];
-    final boolean wide = mRoot.getWidth() > dp(800);
-    mText.setTranslationX(wide ? left - w - dp(8) : left + button.getWidth() - w);
+    final boolean atLeft = left < mRoot.getWidth() / 2;
+    // Not beside it where the buttons lie in a row.
+    final View stack = button.getParent() == null ? null : (View) button.getParent().getParent();
+    final boolean row = stack instanceof LinearLayout && ((LinearLayout) stack).getOrientation() == LinearLayout.HORIZONTAL;
+    final boolean wide = mRoot.getWidth() > dp(800) && !row;
+    if (atLeft)
+      mText.setTranslationX(wide ? left + button.getWidth() + dp(8) : left);
+    else
+      mText.setTranslationX(wide ? left - w - dp(8) : left + button.getWidth() - w);
     mText.setTranslationY(wide ? top + (button.getHeight() - h) / 2f : top + button.getHeight() + dp(8));
   }
 

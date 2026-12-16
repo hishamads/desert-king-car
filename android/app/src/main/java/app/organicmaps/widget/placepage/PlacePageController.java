@@ -187,6 +187,8 @@ public class PlacePageController
     mPlacePageContainer = view.findViewById(R.id.placepage_container);
     mPlacePageBehavior = BottomSheetBehavior.from(mPlacePage);
     mPlacePageStatusBarBackground = view.findViewById(R.id.place_page_status_bar_background);
+    sa.desertking.Sides.placeSheet(mPlacePage);
+    sa.desertking.Sides.placeSheet(mPlacePageStatusBarBackground);
 
     mShouldCollapse = true;
 
@@ -454,6 +456,18 @@ public class PlacePageController
     mCustomPeekHeightAnimator.start();
   }
 
+  /** The row of buttons of the card is as wide as the card, and on its side. */
+  private void placeButtons()
+  {
+    final View buttons = requireView().findViewById(R.id.pp_buttons_fragment);
+    sa.desertking.Sides.placeSheet(mPlacePage);
+    sa.desertking.Sides.placeSheet(mPlacePageStatusBarBackground);
+    if (!sa.desertking.Sides.isWide(requireContext()) || mPlacePage.getWidth() == 0)
+      return;
+    buttons.getLayoutParams().width = mPlacePage.getWidth();
+    sa.desertking.Sides.placeSheet(buttons);
+  }
+
   private int calculatePeekHeight()
   {
     if (mMapObject != null && mMapObject.getOpeningMode() == MapObject.OPENING_MODE_PREVIEW_PLUS)
@@ -468,6 +482,7 @@ public class PlacePageController
     mFrameHeight = frameHeight;
     mViewModel.setPlacePageWidth(mPlacePage.getWidth());
     mPlacePageStatusBarBackground.getLayoutParams().width = mPlacePage.getWidth();
+    placeButtons();
     // Make sure to update the peek height on the UI thread to prevent weird animation jumps
     mPlacePage.post(() -> {
       setPeekHeight();

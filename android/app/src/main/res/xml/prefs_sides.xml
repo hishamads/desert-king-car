@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto">
+  <ListPreference
+    android:entries="@array/dk_sides"
+    android:entryValues="@array/dk_side_values"
+    android:key="side_speed"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_side_speed"
+    app:icon="@drawable/ic_dk_heading"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_sides"
+    android:entryValues="@array/dk_side_values"
+    android:key="side_menu"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_side_menu"
+    app:icon="@drawable/ic_menu_open"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_sides"
+    android:entryValues="@array/dk_side_values"
+    android:key="side_layers"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_side_layers"
+    app:icon="@drawable/ic_layers"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_sides"
+    android:entryValues="@array/dk_side_values"
+    android:key="side_record"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_side_record"
+    app:icon="@drawable/ic_dk_record"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_sides"
+    android:entryValues="@array/dk_side_values"
+    android:key="side_zoom"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_side_zoom"
+    app:icon="@drawable/ic_plus"
+    app:singleLineTitle="false" />
+</androidx.preference.PreferenceScreen>

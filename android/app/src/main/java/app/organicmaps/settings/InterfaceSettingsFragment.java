@@ -43,13 +43,16 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
     initMapStylePrefsCallbacks();
     initZoomPrefsCallbacks();
     initLeftButtonPrefs();
-    final ListPreference scale = getPreference("dk_scale");
-    scale.setValue(String.valueOf(sa.desertking.UiScale.percent(requireContext())));
-    scale.setOnPreferenceChangeListener((p, v) -> {
-      if (!v.equals(scale.getValue()))
-        sa.desertking.UiScale.set(requireActivity(), Integer.parseInt((String) v));
-      return false;
+    initScale("dk_icons_scale", sa.desertking.UiScale.ICONS);
+    final ListPreference start = getPreference("dk_at_start");
+    start.setValue(sa.desertking.AutoStart.mode(requireContext()));
+    start.setOnPreferenceChangeListener((p, v) -> {
+      sa.desertking.AutoStart.setMode(requireActivity(), (String) v);
+      ((TwoStatePreference) getPreference("dk_float"))
+          .setChecked(sa.desertking.DesertKing.isFloat(requireContext()));
+      return true;
     });
+    initScale("dk_text_scale", sa.desertking.UiScale.TEXT);
     final TwoStatePreference record = getPreference("dk_record_on_map");
     record.setChecked(sa.desertking.RecordPanel.isOnMap(requireContext()));
     record.setOnPreferenceChangeListener((p, on) -> {
@@ -58,6 +61,17 @@ public class InterfaceSettingsFragment extends BaseXmlSettingsFragment implement
     });
     getPreference("dk_float")
         .setOnPreferenceChangeListener((p, on) -> sa.desertking.DesertKing.setFloat(requireActivity(), (Boolean) on));
+  }
+
+  private void initScale(@NonNull String key, @NonNull String what)
+  {
+    final ListPreference scale = getPreference(key);
+    scale.setValue(String.valueOf(sa.desertking.UiScale.percent(requireContext(), what)));
+    scale.setOnPreferenceChangeListener((p, v) -> {
+      if (!v.equals(scale.getValue()))
+        sa.desertking.UiScale.set(requireActivity(), what, Integer.parseInt((String) v));
+      return false;
+    });
   }
 
   @Override

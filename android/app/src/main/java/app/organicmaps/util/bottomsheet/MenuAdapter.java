@@ -38,6 +38,9 @@ public class MenuAdapter extends RecyclerView.Adapter<MenuAdapter.ViewHolder>
   public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType)
   {
     View view = LayoutInflater.from(viewGroup.getContext()).inflate(R.layout.bottom_sheet_menu_item, viewGroup, false);
+    // The rows grow with «حجم خط الإعدادات والقوائم», which leaves the icons as they are.
+    final android.util.DisplayMetrics m = view.getResources().getDisplayMetrics();
+    view.getLayoutParams().height = Math.round(Math.max(48 * m.density, 38 * m.scaledDensity));
     return new ViewHolder(view);
   }
 

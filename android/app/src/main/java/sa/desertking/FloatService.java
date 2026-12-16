@@ -4,13 +4,18 @@ import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -32,7 +37,26 @@ public final class FloatService extends Service
   private static final String CHANNEL = "DK_FLOAT";
   private static final int NOTIFICATION_ID = 54330;
   private static FloatService sSelf;
-  private static boolean sAppVisible = true;
+  /** Until a screen of the app says otherwise: Android starts this service again by itself, and the car with it. */
+  private static boolean sAppVisible = false;
+  private static final String EXTRA_OPEN = "open";
+  private static final long AFTER_START_MS = 7000;
+  private static final long CAR_WAS_OFF_MS = 60_000;
+
+  private final Handler mUi = new Handler(Looper.getMainLooper());
+  private long mScreenOffAt;
+  /** Many screens of cars only sleep between two drives, and then nothing «starts». */
+  private final BroadcastReceiver mScreen = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context c, Intent i)
+    {
+      if (Intent.ACTION_SCREEN_OFF.equals(i.getAction()))
+        mScreenOffAt = SystemClock.elapsedRealtime();
+      else if (mScreenOffAt != 0 && SystemClock.elapsedRealtime() - mScreenOffAt > CAR_WAS_OFF_MS
+               && AutoStart.isOpen(c))
+        openSoon();
+    }
+  };
 
   private WindowManager mWindows;
   private WindowManager.LayoutParams mParams;
@@ -56,20 +80,39 @@ public final class FloatService extends Service
   static void setEnabled(@NonNull Context c, boolean on)
   {
     prefs(c).edit().putBoolean("float", on).apply();
-    if (on)
-      ensure(c);
-    else
+    refresh(c);
+  }
+
+  /** The service lives for the button, and to open the app when the car starts. */
+  private static boolean needed(@NonNull Context c)
+  {
+    return enabled(c) && allowed(c) || AutoStart.isOpen(c);
+  }
+
+  static void refresh(@NonNull Context c)
+  {
+    if (!needed(c))
       c.stopService(new Intent(c, FloatService.class));
+    else if (sSelf != null)
+      sSelf.showButton();
+    else
+      ensure(c);
   }
 
   /** Started while the map is on screen, since Android refuses it from the background. */
   static void ensure(@NonNull Context c)
   {
-    if (sSelf != null || !enabled(c) || !allowed(c))
-      return;
+    if (sSelf != null)
+      sSelf.showButton();
+    else if (needed(c))
+      start(c, false);
+  }
+
+  static void start(@NonNull Context c, boolean open)
+  {
     try
     {
-      ContextCompat.startForegroundService(c, new Intent(c, FloatService.class));
+      ContextCompat.startForegroundService(c, new Intent(c, FloatService.class).putExtra(EXTRA_OPEN, open));
     }
     catch (RuntimeException ignored)
     {
@@ -103,7 +146,7 @@ public final class FloatService extends Service
     final Notification n = new NotificationCompat.Builder(this, CHANNEL)
                                .setSmallIcon(R.drawable.ic_logo_small)
                                .setContentTitle("ملك الصحراء")
-                               .setContentText("الزر العائم يعمل")
+                               .setContentText("اضغط لفتح الخريطة")
                                .setPriority(NotificationCompat.PRIORITY_MIN)
                                .setContentIntent(PendingIntent.getActivity(this, 7, openIntent(this), immutable))
                                .build();
@@ -113,7 +156,10 @@ public final class FloatService extends Service
           this, NOTIFICATION_ID, n,
           Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ? ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
                                                                        : 0);
-      show();
+      showButton();
+      final IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+      f.addAction(Intent.ACTION_SCREEN_ON);
+      registerReceiver(mScreen, f);
     }
     catch (RuntimeException e)
     {
@@ -124,7 +170,39 @@ public final class FloatService extends Service
   @Override
   public int onStartCommand(Intent intent, int flags, int startId)
   {
+    if (intent != null && intent.getBooleanExtra(EXTRA_OPEN, false))
+      openSoon();
     return START_STICKY;
+  }
+
+  /** After the home screen of the car, or that would cover the map. */
+  private void openSoon()
+  {
+    mUi.removeCallbacksAndMessages(null);
+    mUi.postDelayed(() -> {
+      if (sAppVisible)
+        return;
+      try
+      {
+        startActivity(openIntent(this));
+      }
+      catch (RuntimeException ignored)
+      {
+        // The button is there.
+      }
+    }, AFTER_START_MS);
+  }
+
+  private void showButton()
+  {
+    final boolean wanted = enabled(this) && allowed(this);
+    if (wanted && mButton == null)
+      show();
+    else if (!wanted && mButton != null)
+    {
+      mWindows.removeView(mButton);
+      mButton = null;
+    }
   }
 
   private static Intent openIntent(Context c)
@@ -192,6 +270,15 @@ public final class FloatService extends Service
   @Override
   public void onDestroy()
   {
+    mUi.removeCallbacksAndMessages(null);
+    try
+    {
+      unregisterReceiver(mScreen);
+    }
+    catch (IllegalArgumentException ignored)
+    {
+      // It did not come so far.
+    }
     if (mButton != null)
       mWindows.removeView(mButton);
     mButton = null;

@@ -112,7 +112,8 @@ android {
         ndk.debugSymbolLevel = "full"
         // Not x86: the map engine is not built for it here, yet libraries of others bring x86 folders, and
         // an x86 emulator would then choose those and fail to start.
-        ndk.abiFilters += listOf("armeabi-v7a", "arm64-v8a")
+        // «-Px86_64» builds one for the emulator of Android 9, which runs no arm apps.
+        ndk.abiFilters += if (project.hasProperty("x86_64")) listOf("x86_64") else listOf("armeabi-v7a", "arm64-v8a")
         // The GitHub build number: «تحديث التطبيق» compares it with the latest release.
         resValue("string", "dk_build", System.getenv("GITHUB_RUN_NUMBER") ?: "0")
         buildConfigField("String", "REVIEW_URL", "\"\"")

@@ -82,6 +82,7 @@ public class MenuBottomSheetFragment extends BottomSheetDialogFragment
     // We fix this by forcing the expanded state and disabling the collapsed one
     behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
     behavior.setSkipCollapsed(true);
+    sa.desertking.Sides.placeSheet((View) requireView().getParent());
   }
 
   @Override
@@ -89,6 +90,7 @@ public class MenuBottomSheetFragment extends BottomSheetDialogFragment
   {
     super.onViewCreated(view, savedInstanceState);
     attachToNearestContext();
+    sa.desertking.Sides.keepAboveBar(view);
     MaterialTextView titleView = view.findViewById(R.id.bottomSheetTitle);
     RecyclerView recyclerView = view.findViewById(R.id.bottomSheetMenuContainer);
     if (getArguments() != null)

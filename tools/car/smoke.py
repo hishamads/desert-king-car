@@ -3,6 +3,7 @@
 
 Usage: smoke.py DesertKingCar.apk OUT_DIR. Exits with 1 if the app crashed or a step did not appear.
 """
+import os
 import re
 import subprocess
 import sys
@@ -80,6 +81,33 @@ def tap(text, wait=12, required=True):
     return True
 
 
+def tap_id(name, required=True):
+    for n in nodes():
+        if n.get("resource-id", "").endswith(":id/" + name):
+            b = [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
+            sh(f"input tap {(b[0] + b[2]) // 2} {(b[1] + b[3]) // 2}")
+            time.sleep(1.5)
+            return True
+    print("NOT FOUND: id", name)
+    if required:
+        failed.append(name)
+        shot("missing")
+    return False
+
+
+def tap_below(text):
+    """A row of a long page."""
+    for _ in range(5):
+        if tap(text, 1, required=False):
+            return True
+        sh("input swipe 960 600 960 250 400")
+        time.sleep(1)
+    print("NOT ON THE PAGE:", text)
+    failed.append(text)
+    shot("missing")
+    return False
+
+
 def expect(text, wait=12):
     ok = find(text, wait) is not None
     print("OK  " if ok else "FAIL", text)
@@ -101,12 +129,12 @@ def layers(name):
 
 def menu(item):
     """Chooses a row of the main menu."""
-    sh("input tap 1530 1020")
+    tap_id("menu_button")
     time.sleep(1.5)
     for _ in range(3):
         if tap(item, 3, required=False):
             return
-        sh("input swipe 960 950 960 500 300")
+        sh("input swipe 480 650 480 350 300")
         time.sleep(1)
     print("NOT IN THE MENU:", item)
     failed.append(item)
@@ -178,7 +206,7 @@ def fix(lat, lon):
     adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
 
 
-adb("install", "-g", "-r", "--abi", "arm64-v8a", APK, check=True)
+adb("install", "-g", "-r", "--abi", os.environ.get("ABI", "arm64-v8a"), APK, check=True)
 sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0")
 sh("settings put secure location_mode 3")
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow; appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
@@ -196,7 +224,7 @@ tap("الخريطة تدور مع اتجاه السيارة")  # what follows lo
 time.sleep(1)
 expect("الشمال للأعلى")
 
-sh("input tap 1530 1020")
+tap_id("menu_button")
 time.sleep(2)
 for item in ("المنزل", "العمل", "سجل مسار", "الرجوع على نفس المسار", "حفظ نقطة هنا", "اللاسلكي", "الطقس", "استغاثة"):
     expect(item, 4)
@@ -352,7 +380,7 @@ tap("أغلق")
 shot("map-with-microphone")
 
 # A Google link pasted into the search.
-tap("بحث", 4, required=False) or sh("input tap 1746 1020")
+tap("بحث", 4, required=False) or tap_id("btn_search")
 time.sleep(3)
 shot("search")
 sh("input text 'https://maps.google.com/?q=26.4000,50.1500'")
@@ -383,8 +411,10 @@ menu("الإعدادات")
 tap("الواجهة")
 sh("input swipe 960 900 960 300 300")
 time.sleep(1)
+sh("input swipe 960 300 960 900 300")
+time.sleep(1)
 expect("تلقائي مع الشروق والغروب", 4)
-tap("تسجيل المسار على الخريطة")
+tap_below("تسجيل المسار على الخريطة")
 shot("setting-record-on-map")
 expect("رجوع", 3)
 for _ in range(2):
@@ -430,7 +460,7 @@ time.sleep(4)
 
 # The map turns with the car, then north is at the top again.
 layers("القمر الصناعي")  # something to see turning
-sh("input tap 60 1020")  # my position
+tap_id("my_position")
 time.sleep(2)
 tap("الشمال للأعلى")
 for i in range(14):
@@ -492,7 +522,7 @@ time.sleep(3)
 if not find("أضف مواقع الكشتات", 4):  # the screen is not open to other apps
     sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
     time.sleep(3)
-    sh("input tap 1638 1020")
+    tap_id("btn_bookmarks")
     time.sleep(3)
 tap("أضف مواقع الكشتات")
 time.sleep(4)
@@ -542,9 +572,7 @@ shot("settings-radio")
 sh("input keyevent BACK")
 time.sleep(1)
 tap("الواجهة")
-sh("input swipe 960 900 960 300 300")
-time.sleep(1)
-tap("الزر العائم")
+tap_below("الزر العائم")
 time.sleep(2)
 shot("settings-interface")
 sh("input keyevent HOME")
@@ -579,12 +607,11 @@ tap("رجوع")
 time.sleep(1)
 tap("الواجهة")
 time.sleep(1)
-tap("حجم الخط والأيقونات")
+tap_below("حجم الأيقونات والأزرار")
 time.sleep(1)
 tap("كبير (130%)")
 time.sleep(14)
 shot("large-map")
-sh("input tap 60 60")
 tap("أنماط الخريطة", 4, required=False)
 shot("large-layers")
 sh("input keyevent BACK")

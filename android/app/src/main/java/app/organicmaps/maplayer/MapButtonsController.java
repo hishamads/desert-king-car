@@ -115,8 +115,17 @@ public class MapButtonsController extends Fragment
       mFrame = inflater.inflate(R.layout.map_buttons_layout_navigation, container, false);
     else if (layoutMode == LayoutMode.planning)
       mFrame = inflater.inflate(R.layout.map_buttons_layout_planning, container, false);
+    else if (sa.desertking.Sides.isWide(activity))
+      mFrame = inflater.inflate(R.layout.map_buttons_layout_car, container, false);
     else
       mFrame = inflater.inflate(R.layout.map_buttons_layout_regular, container, false);
+    sa.desertking.Sides.place(mFrame);
+    mFrame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> sa.desertking.Sides.fit(v));
+    if (layoutMode == LayoutMode.navigation)
+      sa.desertking.Sides.placeRecordInNavigation(mFrame.findViewById(R.id.track_recording_status));
+    // Android makes this fragment again by itself, as when the day turns to night, and then without its button.
+    if (mLeftButton == null)
+      mLeftButton = app.organicmaps.leftbutton.LeftButtonsHolder.getInstance(activity).getActiveButton();
 
     mInnerLeftButtonsFrame = mFrame.findViewById(R.id.map_buttons_inner_left);
     mInnerRightButtonsFrame = mFrame.findViewById(R.id.map_buttons_inner_right);
@@ -503,6 +512,7 @@ public class MapButtonsController extends Fragment
   {
     super.onResume();
     mSearchWheel.onResume();
+    sa.desertking.Sides.place(mFrame);
     updateMenuBadge();
     updateLayerButton();
     // The settings may have put these on the map, or changed them.
