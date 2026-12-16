@@ -552,7 +552,10 @@ public class MwmActivity extends BaseMwmFragmentActivity
     mDisplayManager.addListener(DisplayType.Device, this);
 
     final Intent intent = getIntent();
-    final boolean isLaunchByDeepLink = intent != null && !intent.hasCategory(Intent.CATEGORY_LAUNCHER);
+    // A link shows its own place, so the map does not go to the car. The floating button, the start with the car and the
+    // one after a change of the sizes come without a link, and without the category of the launcher as well.
+    final boolean isLaunchByDeepLink = intent != null && !intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+                                    && intent.getAction() != null && !Intent.ACTION_MAIN.equals(intent.getAction());
     initViews(isLaunchByDeepLink);
     updateViewsInsets();
     mDesertKing = new sa.desertking.DesertKing(this);

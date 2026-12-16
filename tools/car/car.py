@@ -237,7 +237,9 @@ if "places" in PART:
         print("OK  " if got == opened else "FAIL", "at the start:", value, got)
         if got != opened:
             failed.append("start " + value)
-        if not opened:
+        if opened:
+            near("with the car")
+        else:
             expect("افتح ملك الصحراء", 4)
         shot("started")
 
