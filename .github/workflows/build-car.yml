@@ -49,6 +49,12 @@ jobs:
           python3 tools/car/elevation.py android/app/src/web/assets/dk_elevation.bin dk_elevation_cache
       - uses: hendrikmuhs/ccache-action@v1.2
         with: { key: "build-car${{ matrix.name == 'DesertKingCar' && '' || '-x86' }}", max-size: 2G }
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('android/gradle/libs.versions.toml', 'android/gradle/wrapper/*.properties') }}
       - name: Compile
         working-directory: android
         env:
