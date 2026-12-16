@@ -134,71 +134,16 @@ def near(name):
 sh("settings put system screen_off_timeout 1800000")
 PART = os.environ.get("PART", "lists places")
 
-if "lists" in PART:  # two parts: the emulator of Android 9 dies after some ten minutes
-    lists("100")
+def alive(step):
+    r = sh("echo yes").strip()
+    print("OK  " if r == "yes" else "FAIL", "the emulator after", step, time.strftime("%H:%M:%S"), flush=True)
+    if r != "yes":
+        print("failed: the emulator ends at", step)
+        sys.exit(1)
 
-    # The button beside the search for the settings: the row of the menu stays, and the button survives a new start.
-    choose("إعداد الزر الأيسر", "الإعدادات")
-    to_map()
-    menu("الإعدادات")
-    to_map()
 
-    choose("حجم خط الإعدادات والقوائم", "كبير جدا (150%)")
-    time.sleep(16)
-    lists("text150")
-    choose("حجم خط الإعدادات والقوائم", "الأكبر (200%)")
-    time.sleep(16)
-    lists("text200")
-    shot("text200-map")
-    choose("حجم الأيقونات والأزرار", "الأكبر (200%)")
-    time.sleep(16)
+if PART == "rest":
     to_map()
-    near("after the size")
-    shot("both200-map")
-    lists("both200")
-
-if "places" in PART:
-    to_map()
-    corner("menu_button", "left", "bottom")
-    corner("left_button", "left", "bottom")
-    corner("my_position", "right", "top")
-    corner("layers_button", "left", "top")
-    corner("nav_zoom_in", "left", "bottom")
-    shot("places")
-
-    # Switched on, the sign of the recording is there, and nothing is recorded.
-    menu("الإعدادات")
-    tap("الواجهة")
-    tap_below("تسجيل المسار على الخريطة")
-    to_map()
-    corner("track_recording_status", "left", "top")
-    expect("سجل مسار", 3)
-    shot("record-sign")
-    choose("حجم الأيقونات والأزرار", "الأكبر (200%)")
-    time.sleep(16)
-    to_map()
-    near("after the size")
-    tap("سجل مسار")
-    for i in range(10):
-        fix(26.3942 + i * 0.00027, 50.1528)
-        time.sleep(1.2)
-    shot("both200-recording")
-    sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
-    time.sleep(8)
-    shot("both200-card")
-    tap("المنزل / العمل")
-    b = find("العمل", 3)
-    print("the question of the place", b)
-    if not b or b[2] > 1920:
-        failed.append("question outside the screen")
-    shot("both200-question")
-    sh("input keyevent BACK")
-    time.sleep(1)
-    to_map()
-    tap("إيقاف تسجيل المسار")
-    tap("احفظ")
-    time.sleep(2)
-    sh("input keyevent BACK")
     # The other side, chosen in the settings.
     to_map()
     choose("أماكن الأزرار على الخريطة", "القائمة والمفضلة والبحث، وما يفتح منها")
@@ -240,6 +185,38 @@ if "places" in PART:
         if not opened:
             expect("افتح ملك الصحراء", 4)
         shot("started")
+
+
+else:
+    if "big" in PART:
+        choose("حجم الأيقونات والأزرار", "الأكبر (200%)")
+        time.sleep(16)
+        to_map()
+    alive("size")
+    if "rec" in PART:
+        menu("سجل مسار")
+        for i in range(10):
+            fix(26.3942 + i * 0.00027, 50.1528)
+            time.sleep(1.2)
+        alive("recording")
+    sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
+    time.sleep(8)
+    alive("card")
+    tap("المنزل / العمل")
+    time.sleep(2)
+    alive("question")
+    sh("input keyevent BACK")
+    time.sleep(2)
+    alive("question closed")
+    sh("input keyevent BACK")
+    time.sleep(3)
+    alive("card closed")
+    to_map()
+    alive("map")
+    menu("الإعدادات")
+    alive("settings")
+    time.sleep(20)
+    alive("end")
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)
