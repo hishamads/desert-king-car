@@ -98,6 +98,7 @@ public final class SpeedPanel implements LocationListener, Runnable
     final GradientDrawable bg = new GradientDrawable();
     bg.setColor(ThemeUtils.getColor(a, R.attr.cardBackground));
     bg.setCornerRadius(dp(16));
+    bg.setStroke(dp(1.5f), Sides.lineColor());
     mPanel.setBackground(bg);
     mPanel.setElevation(dp(4));
 

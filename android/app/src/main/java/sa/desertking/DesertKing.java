@@ -75,6 +75,7 @@ public final class DesertKing
   private final PathGuide mGuide;
   private final RecordPanel mRecord;
   private final SpeedPanel mSpeed;
+  private final QuietMap mQuiet;
   @Nullable
   private LocationListener mWaiting;
 
@@ -115,6 +116,7 @@ public final class DesertKing
     mGuide = new PathGuide(activity, root);
     mRecord = new RecordPanel(activity, root);
     mSpeed = new SpeedPanel(activity, root, mGuide);
+    mQuiet = new QuietMap(activity);
 
     final SharedPreferences p = FloatService.prefs(activity);
     if (!p.getBoolean("auto_theme", false))
@@ -144,12 +146,18 @@ public final class DesertKing
     Radio.get(mActivity).start();
     mRecord.start();
     mSpeed.start();
+    mQuiet.start();
     if (sText != null || sPlace != null)
       new Handler(Looper.getMainLooper()).postDelayed(() -> {
         if (sCurrent == this)
           doAsked();
       }, 400);
     FloatService.ensure(mActivity);
+  }
+
+  public boolean onTouch(@NonNull android.view.MotionEvent e)
+  {
+    return mQuiet.onTouch(e);
   }
 
   /** The map is drawn: in a car the position is wanted at once, not after a tap on its button. */
@@ -235,6 +243,7 @@ public final class DesertKing
     mWaiting = null;
     mRecord.stop();
     mSpeed.stop();
+    mQuiet.stop();
     mGuide.destroy(finishing);
   }
 

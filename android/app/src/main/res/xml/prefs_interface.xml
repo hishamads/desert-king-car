@@ -32,54 +32,5 @@
     android:title="@string/enable_long_tap_fullscreen"
     android:widgetLayout="@layout/preference_switch"
     app:singleLineTitle="false" />
-  <ListPreference
-    android:entries="@array/dk_scales"
-    android:entryValues="@array/dk_scale_values"
-    android:key="dk_text_scale"
-    android:persistent="false"
-    android:summary="%s"
-    android:title="@string/dk_text_scale"
-    app:icon="@drawable/ic_dk_text_size"
-    app:singleLineTitle="false" />
-  <ListPreference
-    android:entries="@array/dk_scales"
-    android:entryValues="@array/dk_scale_values"
-    android:key="dk_icons_scale"
-    android:persistent="false"
-    android:summary="%s"
-    android:title="@string/dk_icons_scale"
-    app:icon="@drawable/ic_dk_icons_size"
-    app:singleLineTitle="false" />
-  <Preference
-    android:title="@string/dk_sides"
-    android:summary="@string/dk_sides_summary"
-    app:fragment="app.organicmaps.settings.SidesSettingsFragment"
-    app:icon="@drawable/ic_dk_sides"
-    app:singleLineTitle="false" />
-  <ListPreference
-    android:entries="@array/dk_at_start"
-    android:entryValues="@array/dk_at_start_values"
-    android:key="dk_at_start"
-    android:persistent="false"
-    android:summary="%s"
-    android:title="@string/dk_at_start"
-    app:icon="@drawable/ic_dk_at_start"
-    app:singleLineTitle="false" />
-  <SwitchPreferenceCompat
-    android:key="dk_float"
-    android:persistent="false"
-    android:title="@string/dk_float"
-    android:summary="@string/dk_float_summary"
-    android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_dk_float"
-    app:singleLineTitle="false" />
-  <SwitchPreferenceCompat
-    android:key="dk_record_on_map"
-    android:persistent="false"
-    android:title="@string/dk_record_on_map"
-    android:summary="@string/dk_record_on_map_summary"
-    android:widgetLayout="@layout/preference_switch"
-    app:icon="@drawable/ic_dk_record"
-    app:singleLineTitle="false" />
 
 </androidx.preference.PreferenceScreen>

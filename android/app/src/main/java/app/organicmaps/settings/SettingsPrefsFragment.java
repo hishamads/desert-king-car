@@ -45,6 +45,12 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
     {
       startActivity(new Intent(requireActivity(), ProfileActivity.class));
     }
+    else if ("dk_add_place".equals(key))
+    {
+      requireActivity().setResult(android.app.Activity.RESULT_OK,
+                                  new Intent().putExtra(app.organicmaps.MwmActivity.EXTRA_ADD_PLACE, true));
+      requireActivity().finish();
+    }
     else if ("dk_update".equals(key))
     {
       sa.desertking.DesertKing.update(requireActivity());

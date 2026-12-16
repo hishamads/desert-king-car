@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto">
+  <ListPreference
+    android:entries="@array/dk_scales"
+    android:entryValues="@array/dk_scale_values"
+    android:key="dk_text_scale"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_text_scale"
+    app:icon="@drawable/ic_dk_text_size"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_scales"
+    android:entryValues="@array/dk_scale_values"
+    android:key="dk_icons_scale"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_icons_scale"
+    app:icon="@drawable/ic_dk_icons_size"
+    app:singleLineTitle="false" />
+  <Preference
+    android:title="@string/dk_sides"
+    android:summary="@string/dk_sides_summary"
+    app:fragment="app.organicmaps.settings.SidesSettingsFragment"
+    app:icon="@drawable/ic_dk_sides"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_quiet"
+    android:persistent="false"
+    android:title="@string/dk_quiet"
+    android:summary="@string/dk_quiet_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_quiet"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_directions"
+    android:entryValues="@array/dk_direction_values"
+    android:key="dk_direction"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_direction"
+    app:icon="@drawable/ic_dk_heading"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_speed"
+    android:persistent="false"
+    android:title="@string/dk_speed"
+    android:summary="@string/dk_speed_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_speed"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_speed_warning"
+    android:persistent="false"
+    android:title="@string/dk_speed_warning"
+    android:summary="@string/dk_speed_warning_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_margins"
+    android:entryValues="@array/dk_margin_values"
+    android:key="dk_speed_margin"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_speed_margin"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_record_on_map"
+    android:persistent="false"
+    android:title="@string/dk_record_on_map"
+    android:summary="@string/dk_record_on_map_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_record"
+    app:singleLineTitle="false" />
+  <ListPreference
+    android:entries="@array/dk_at_start"
+    android:entryValues="@array/dk_at_start_values"
+    android:key="dk_at_start"
+    android:persistent="false"
+    android:summary="%s"
+    android:title="@string/dk_at_start"
+    app:icon="@drawable/ic_dk_at_start"
+    app:singleLineTitle="false" />
+  <SwitchPreferenceCompat
+    android:key="dk_float"
+    android:persistent="false"
+    android:title="@string/dk_float"
+    android:summary="@string/dk_float_summary"
+    android:widgetLayout="@layout/preference_switch"
+    app:icon="@drawable/ic_dk_float"
+    app:singleLineTitle="false" />
+</androidx.preference.PreferenceScreen>

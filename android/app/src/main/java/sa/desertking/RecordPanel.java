@@ -52,6 +52,7 @@ public final class RecordPanel implements Runnable
     final GradientDrawable bg = new GradientDrawable();
     bg.setColor(ThemeUtils.getColor(a, R.attr.cardBackground));
     bg.setCornerRadius(dp(16));
+    bg.setStroke(dp(1.5f), Sides.lineColor());
     mText.setBackground(bg);
     mText.setElevation(dp(4));
     mText.setVisibility(View.GONE);

@@ -119,6 +119,7 @@ public class MapButtonsController extends Fragment
       mFrame = inflater.inflate(R.layout.map_buttons_layout_car, container, false);
     else
       mFrame = inflater.inflate(R.layout.map_buttons_layout_regular, container, false);
+    sa.desertking.Sides.outline(mFrame);
     sa.desertking.Sides.place(mFrame);
     mFrame.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> sa.desertking.Sides.fit(v));
     if (layoutMode == LayoutMode.navigation)

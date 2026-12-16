@@ -2,8 +2,10 @@ package sa.desertking;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Rect;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,6 +16,9 @@ import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
 import app.organicmaps.R;
+import app.organicmaps.util.ThemeUtils;
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.android.material.shape.MaterialShapeDrawable;
 
 /**
  * «أماكن الأزرار على الخريطة»: each group of buttons of the wide screen stands at the left, near the driver, or at
@@ -71,6 +76,27 @@ public final class Sides
         if (w != null)
           move(frame, w[0], w[1]);
     fit(frame);
+  }
+
+  /** A line around each button: on the satellite picture or in the sun a button without one is lost. */
+  public static void outline(@NonNull View v)
+  {
+    if (v instanceof FloatingActionButton && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M)
+    {
+      final MaterialShapeDrawable line =
+          new MaterialShapeDrawable(((FloatingActionButton) v).getShapeAppearanceModel());
+      line.setFillColor(ColorStateList.valueOf(0));
+      line.setStroke(1.5f * v.getResources().getDisplayMetrics().density, lineColor());
+      v.setForeground(line);
+    }
+    else if (v instanceof ViewGroup)
+      for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++)
+        outline(((ViewGroup) v).getChildAt(i));
+  }
+
+  static int lineColor()
+  {
+    return ThemeUtils.isNightTheme() ? 0x66FFFFFF : 0x4D000000;
   }
 
   private static void move(@NonNull View frame, int group, int stack)

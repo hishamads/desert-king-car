@@ -35,31 +35,6 @@ public class NavigationSettingsFragment extends BaseXmlSettingsFragment
     initAutoZoomPrefsCallbacks();
     initAndroidAutoSupportPrefsCallback();
     initAutoRerouteCallback();
-
-    final androidx.preference.TwoStatePreference speed = getPreference("dk_speed");
-    speed.setChecked(sa.desertking.SpeedPanel.isShown(requireContext()));
-    speed.setOnPreferenceChangeListener((p, on) -> {
-      sa.desertking.SpeedPanel.setShown(requireContext(), (Boolean) on);
-      return true;
-    });
-    final androidx.preference.TwoStatePreference warning = getPreference("dk_speed_warning");
-    warning.setChecked(sa.desertking.SpeedPanel.isWarning(requireContext()));
-    warning.setOnPreferenceChangeListener((p, on) -> {
-      sa.desertking.SpeedPanel.setWarning(requireContext(), (Boolean) on);
-      return true;
-    });
-    final androidx.preference.ListPreference margin = getPreference("dk_speed_margin");
-    margin.setValue(String.valueOf(sa.desertking.SpeedPanel.margin(requireContext())));
-    margin.setOnPreferenceChangeListener((p, v) -> {
-      sa.desertking.SpeedPanel.setMargin(requireContext(), Integer.parseInt((String) v));
-      return true;
-    });
-    final androidx.preference.ListPreference direction = getPreference("dk_direction");
-    direction.setValue(String.valueOf(app.organicmaps.sdk.Framework.nativeGetMapDirection()));
-    direction.setOnPreferenceChangeListener((p, v) -> {
-      app.organicmaps.sdk.Framework.nativeSetMapDirection(Integer.parseInt((String) v));
-      return true;
-    });
   }
 
   @Override

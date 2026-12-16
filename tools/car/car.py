@@ -71,7 +71,7 @@ def lists(tag):
         sh("input swipe 320 560 320 260 300")
         time.sleep(0.8)
     shot(tag + "-menu-end")
-    whole("عن و المساعدة" if find("عن و المساعدة", 1) else "شارك موقعي", tag + " menu")
+    whole("استغاثة", tag + " menu")
     sh("input keyevent BACK")
     time.sleep(1)
     tap("أنماط الخريطة")
@@ -90,16 +90,16 @@ def lists(tag):
     whole("تحديث التطبيق", tag + " settings")
     to_map()
     menu("الإعدادات")
-    tap_below("الواجهة")
+    tap_below("القيادة")
     for _ in range(6):
         sh("input swipe 960 600 960 200 300")
         time.sleep(0.6)
     shot(tag + "-interface-end")
-    whole("تسجيل المسار على الخريطة", tag + " interface")
+    whole("الزر العائم", tag + " interface")
     to_map()
 
 
-def choose(row, value, page="الواجهة"):
+def choose(row, value, page="القيادة"):
     to_map()
     menu("الإعدادات")
     tap_below(page)
@@ -135,17 +135,17 @@ sh("settings put system screen_off_timeout 1800000")
 PART = os.environ.get("PART", "lists places")
 
 if "lists" in PART:  # two parts: the emulator of Android 9 dies after some ten minutes
-    lists("100")
+    lists("first")
 
     # The button beside the search for the settings: the row of the menu stays, and the button survives a new start.
-    choose("إعداد الزر الأيسر", "الإعدادات")
+    choose("إعداد الزر الأيسر", "عن و المساعدة", "الواجهة")
     to_map()
     menu("الإعدادات")
     to_map()
 
-    choose("حجم خط الإعدادات والقوائم", "كبير جدا (150%)")
+    choose("حجم خط الإعدادات والقوائم", "كبير (130%)")
     time.sleep(16)
-    lists("text150")
+    lists("text130")
     choose("حجم خط الإعدادات والقوائم", "الأكبر (200%)")
     time.sleep(16)
     lists("text200")
@@ -159,6 +159,31 @@ if "lists" in PART:  # two parts: the emulator of Android 9 dies after some ten 
 
 if "places" in PART:
     to_map()
+    # While the car goes the buttons leave the map, and one touch brings them back without doing anything else.
+    def quiet_off():
+        menu("الإعدادات")
+        tap("القيادة")
+        tap_below("إخفاء الأزرار أثناء السير")
+        to_map()
+
+    quiet_off()  # on again: smoke.py's beginning switched it off
+    sh("input tap 1000 500")
+    time.sleep(1)
+    shot("quiet-before")
+    time.sleep(14)
+    shot("quiet")
+    hidden = screen()
+    sh("input tap 1000 500")
+    time.sleep(1)
+    shot("quiet-touched")
+    import io
+    from PIL import Image, ImageChops, ImageStat
+    before, after = (Image.open(io.BytesIO(x)).convert("L").crop((10, 780, 320, 870)) for x in (hidden, screen()))
+    change = ImageStat.Stat(ImageChops.difference(before, after)).mean[0]
+    print("OK  " if change > 3 else "FAIL", "the buttons come back with a touch", round(change, 1))
+    if change <= 3:
+        failed.append("quiet map")
+    quiet_off()
     corner("menu_button", "left", "bottom")
     corner("left_button", "left", "bottom")
     corner("my_position", "right", "top")
@@ -168,7 +193,7 @@ if "places" in PART:
 
     # Switched on, the sign of the recording is there, and nothing is recorded.
     menu("الإعدادات")
-    tap("الواجهة")
+    tap("القيادة")
     tap_below("تسجيل المسار على الخريطة")
     to_map()
     corner("track_recording_status", "left", "top")

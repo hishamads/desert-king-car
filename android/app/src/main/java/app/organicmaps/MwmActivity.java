@@ -167,7 +167,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
           rebuildLastRoute();
       });
 
-  private static final String MAIN_MENU_ID = "MAIN_MENU_BOTTOM_SHEET";
+  public static final String EXTRA_ADD_PLACE = "dk_add_place";
+  public static final String MAIN_MENU_ID = "MAIN_MENU_BOTTOM_SHEET";
   private static final String LAYERS_MENU_ID = "LAYERS_MENU_BOTTOM_SHEET";
 
   private static final String POWER_SAVE_DISCLAIMER_SHOWN = "POWER_SAVE_DISCLAIMER_SHOWN";
@@ -581,6 +582,11 @@ public class MwmActivity extends BaseMwmFragmentActivity
     if (activityResult.getResultCode() == Activity.RESULT_OK)
     {
       Intent data = activityResult.getData();
+      if (data != null && data.hasExtra(EXTRA_ADD_PLACE))
+      {
+        onAddPlaceOptionSelected();
+        return;
+      }
       if (data != null && data.hasExtra(MwmActivity.this.getString(R.string.pref_left_button)))
       {
         MapButtonsController mMapButtonsController =
@@ -600,6 +606,12 @@ public class MwmActivity extends BaseMwmFragmentActivity
   }
 
   /** The button for track recording is in the corner of the compass. */
+  @Override
+  public boolean dispatchTouchEvent(android.view.MotionEvent e)
+  {
+    return mDesertKing != null && mDesertKing.onTouch(e) || super.dispatchTouchEvent(e);
+  }
+
   private boolean isRecordButtonShown()
   {
     return TrackRecorder.nativeIsTrackRecordingEnabled() || sa.desertking.RecordPanel.isOnMap(this);
@@ -2627,23 +2639,14 @@ public class MwmActivity extends BaseMwmFragmentActivity
       // Always, also when the button beside the search is for them: without both nobody finds the settings again.
       items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
 
-      if (!BUTTON_ADD_PLACE_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
-                                          this::onAddPlaceOptionSelected));
-
       items.add(new MenuBottomSheetItem(R.string.download_maps, R.drawable.ic_download, getDownloadMapsCounter(),
                                         this::onDownloadMapsOptionSelected));
-
-      mDonatesUrl = Utils.getDonateUrl(getApplicationContext());
-      if (!mDonatesUrl.isEmpty())
-        items.add(new MenuBottomSheetItem(R.string.donate, R.drawable.ic_donate, this::onDonateOptionSelected));
 
       items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
                                         this::onShareLocationOptionSelected));
 
-      if (!BUTTON_HELP_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.about_help, R.drawable.ic_logo_monochrome, this::showHelp));
-
+      // Adding to OpenStreetMap and the page about the app, with its donations, are in the settings.
+      sa.desertking.MenuTiles.sosLast(items);
       return items;
     }
     return null;

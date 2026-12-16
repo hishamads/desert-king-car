@@ -3,6 +3,13 @@
   xmlns:app="http://schemas.android.com/apk/res-auto"
   xmlns:tools="http://schemas.android.com/tools">
 
+  <PreferenceScreen
+    android:key="pref_screen_drive"
+    android:title="@string/dk_drive"
+    app:fragment="app.organicmaps.settings.DriveSettingsFragment"
+    app:icon="@drawable/ic_dk_drive"
+    android:summary="@string/dk_drive_summary" />
+
   <Preference
     android:key="@string/pref_osm_profile"
     android:title="@string/profile"
@@ -70,6 +77,12 @@
     android:key="dk_update"
     android:title="@string/dk_update"
     app:icon="@drawable/ic_dk_update"
+    app:singleLineTitle="false" />
+
+  <Preference
+    android:key="dk_add_place"
+    android:title="@string/placepage_add_place_button"
+    app:icon="@drawable/ic_plus"
     app:singleLineTitle="false" />
 
   <Preference

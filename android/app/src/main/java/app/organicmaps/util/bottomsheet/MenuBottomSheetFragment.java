@@ -107,7 +107,10 @@ public class MenuBottomSheetFragment extends BottomSheetDialogFragment
     else
       titleView.setVisibility(View.GONE);
 
-    if (mMenuBottomSheetItems != null)
+    if (mMenuBottomSheetItems != null && getArguments() != null
+        && app.organicmaps.MwmActivity.MAIN_MENU_ID.equals(getArguments().getString("id")))
+      sa.desertking.MenuTiles.show(recyclerView, mMenuBottomSheetItems, this::dismiss);
+    else if (mMenuBottomSheetItems != null)
     {
       MenuAdapter menuAdapter = new MenuAdapter(mMenuBottomSheetItems, this::dismiss);
       recyclerView.setAdapter(menuAdapter);

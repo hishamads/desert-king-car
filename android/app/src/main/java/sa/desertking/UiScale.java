@@ -23,8 +23,15 @@ public final class UiScale
   public static int percent(@NonNull Context c, @NonNull String what)
   {
     // Before the two were apart, «ui_scale» was for both.
-    final int icons = FloatService.prefs(c).getInt(ICONS, 100);
+    final int icons = FloatService.prefs(c).getInt(ICONS, initial());
     return ICONS.equals(what) ? icons : FloatService.prefs(c).getInt(TEXT, icons);
+  }
+
+  /** The screens of cars count themselves as very large and not dense, and all is tiny on them from a driver's seat. */
+  private static int initial()
+  {
+    final android.util.DisplayMetrics m = android.content.res.Resources.getSystem().getDisplayMetrics();
+    return m.widthPixels > m.heightPixels && m.widthPixels / m.density >= 1200 ? 150 : 100;
   }
 
   /** For attachBaseContext() of each screen. */
