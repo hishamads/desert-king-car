@@ -145,7 +145,7 @@ public final class FloatService extends Service
     final int immutable = Build.VERSION.SDK_INT < Build.VERSION_CODES.M ? 0 : PendingIntent.FLAG_IMMUTABLE;
     final Notification n = new NotificationCompat.Builder(this, CHANNEL)
                                .setSmallIcon(R.drawable.ic_logo_small)
-                               .setContentTitle("ملك الصحراء")
+                               .setContentTitle("ملك الصحراء المطور")
                                .setContentText("اضغط لفتح الخريطة")
                                .setPriority(NotificationCompat.PRIORITY_MIN)
                                .setContentIntent(PendingIntent.getActivity(this, 7, openIntent(this), immutable))
@@ -220,7 +220,7 @@ public final class FloatService extends Service
     final int size = Math.round(60 * density);
     final ImageView v = new ImageView(this);
     v.setImageResource(R.mipmap.ic_launcher);
-    v.setContentDescription("افتح ملك الصحراء");
+    v.setContentDescription("افتح ملك الصحراء المطور");
     v.setAlpha(0.9f);
 
     final int type = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY

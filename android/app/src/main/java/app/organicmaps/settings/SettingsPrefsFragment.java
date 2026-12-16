@@ -74,6 +74,6 @@ public class SettingsPrefsFragment extends BaseXmlSettingsFragment
   private void updateAboutSummary()
   {
     final Preference pref = getPreference(getString(R.string.pref_about));
-    pref.setSummary(getString(R.string.pref_about_summary, BuildConfig.VERSION_NAME));
+    pref.setSummary("المساعدة والإبلاغ عن الأعطال. مبني على CoMaps " + BuildConfig.VERSION_NAME);
   }
 }

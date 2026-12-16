@@ -249,7 +249,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            resValue("string", "app_name", "ملك الصحراء")
+            resValue("string", "app_name", "ملك الصحراء المطور")
         }
 
         create("beta") {

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign of «ملك الصحراء المطور»: the arrow of the way, a crown, and dunes. Also on the first page of the app. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="108dp"
+  android:height="108dp"
+  android:viewportWidth="108"
+  android:viewportHeight="108">
+  <group android:translateX="0" android:translateY="0">
+    <path
+      android:fillColor="#E9D8A6"
+      android:fillType="evenOdd"
+      android:pathData="M54,21 A33,33 0 1,0 54,87 A33,33 0 1,0 54,21 Z M54,25.5 A28.5,28.5 0 1,1 54,82.5 A28.5,28.5 0 1,1 54,25.5 Z" />
+    <path
+      android:fillColor="#D9A441"
+      android:fillType="evenOdd"
+      android:pathData="M27.6,64.8 C35,58.5 43,58 52,63 C61,68 71,67.5 80.4,64.8 A28.5,28.5 0 0,1 27.6,64.8 Z" />
+    <path
+      android:fillColor="#F2C879"
+      android:fillType="evenOdd"
+      android:pathData="M32.1,72.2 C42,66.5 50,67.5 58,71.5 C65,75 71,74.6 75.9,72.2 A28.5,28.5 0 0,1 32.1,72.2 Z" />
+    <path
+      android:fillColor="#FEFDF6"
+      android:fillType="evenOdd"
+      android:pathData="M54,42 L67,68 L54,62 L41,68 Z" />
+    <path
+      android:fillColor="#FFC83D"
+      android:fillType="evenOdd"
+      android:pathData="M44.8,31.8 L49.2,35 L54,28.6 L58.8,35 L63.2,31.8 L61.3,40 L46.7,40 Z" />
+  </group>
+</vector>

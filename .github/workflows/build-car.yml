@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: build-car
+  group: build-car-${{ github.ref }}
   cancel-in-progress: false
 env:
   JAVA_HOME: /usr/lib/jvm/temurin-21-jdk-amd64
