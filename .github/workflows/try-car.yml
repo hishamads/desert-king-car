@@ -10,16 +10,19 @@ jobs:
   try:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { part: [lists, places] }
     steps:
       - uses: actions/checkout@v6
         with: { sparse-checkout: tools/car }
       - name: The APK of the last build
         env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
         run: |
-          for id in $(gh run list -w build-car.yml -L 10 --json databaseId -q '.[].databaseId'); do
-            gh run download "$id" -n DesertKingCar && break
+          for id in 49743139434; do
+            gh run download "$id" -n DesertKingEmulator && break
           done
-          ls -la DesertKingCar.apk
+          mv DesertKingEmulator.apk DesertKingCar.apk
       - run: pip install uiautomator2 grpcio pillow --break-system-packages
       - name: Enable KVM
         run: |
@@ -27,21 +30,21 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: 28
           target: google_apis
           arch: x86_64
           cores: 4
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080 -grpc 8554
-          script: adb shell wm density 160 && python3 tools/car/smoke.py DesertKingCar.apk shots
+          script: PART=${{ matrix.part }} ABI=x86_64 python3 tools/car/car.py DesertKingCar.apk shots
       - uses: actions/upload-artifact@v6
         if: always()
-        with: { name: shots, path: shots }
+        with: { name: 'shots-${{ matrix.part }}', path: shots }
       - name: Keep the pictures of the last try in the «shots» branch
         if: always() && hashFiles('shots/*.png') != ''
         run: |
-          cd shots && git init -q -b shots && git add -A
+          cd shots && git init -q -b shots-${{ matrix.part }} && git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Try of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-${{ matrix.part }}
 
