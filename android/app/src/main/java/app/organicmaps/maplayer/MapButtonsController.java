@@ -462,6 +462,10 @@ public class MapButtonsController extends Fragment
 
   private float getBottomButtonsHeight()
   {
+    // The ruler stands above the buttons at the left. With the menu at the right it goes down, below the zoom buttons.
+    if (mBottomButtonsFrame != null && mFrame != null && mFrame.findViewById(R.id.dk_left_top) != null
+        && !sa.desertking.Sides.isLeft(mFrame.getContext(), sa.desertking.Sides.MENU))
+      return 0;
     if (mBottomButtonsFrame != null && mFrame != null && UiUtils.isVisible(mFrame))
       return mBottomButtonsFrame.getMeasuredHeight();
     else
@@ -514,6 +518,7 @@ public class MapButtonsController extends Fragment
     super.onResume();
     mSearchWheel.onResume();
     sa.desertking.Sides.place(mFrame);
+    mMapButtonsViewModel.setBottomButtonsHeight(getBottomButtonsHeight());
     updateMenuBadge();
     updateLayerButton();
     // The settings may have put these on the map, or changed them.

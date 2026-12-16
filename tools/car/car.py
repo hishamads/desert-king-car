@@ -186,8 +186,6 @@ if "places" in PART:
         to_map()
 
     quiet_off()  # on again: smoke.py's beginning switched it off
-    sh("input tap 1000 500")
-    time.sleep(1)
     shot("quiet-before")
     time.sleep(14)
     shot("quiet")

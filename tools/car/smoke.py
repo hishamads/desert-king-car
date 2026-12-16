@@ -202,8 +202,8 @@ def screen():
     return adb("exec-out", "screencap", "-p")
 
 
-def fix(lat, lon):
-    adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", "45")  # with a speed (knots), or no track is recorded
+def fix(lat, lon, knots=45):
+    adb("emu", "geo", "fix", str(lon), str(lat), "10", "8", str(knots))  # with a speed (knots), or no track is recorded
 
 
 adb("install", "-g", "-r", "--abi", os.environ.get("ABI", "arm64-v8a"), APK, check=True)
@@ -211,7 +211,7 @@ sh("settings put global window_animation_scale 0; settings put global transition
 sh("settings put secure location_mode 3")
 sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow; appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
 adb("logcat", "-c")
-fix(26.3942, 50.1528)
+fix(26.3942, 50.1528, 0)  # it stands: while it goes the map hides its buttons
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(25)
 shot("first-start")
@@ -232,13 +232,14 @@ shot("menu")
 sh("input keyevent BACK")
 time.sleep(1)
 
-# The map hides its buttons while the car goes, and here it always goes. car.py tries that by itself.
+# The map hides its buttons while the car goes, and from here on it always goes. car.py tries that by itself.
 menu("الإعدادات")
 tap("القيادة")
 tap_below("إخفاء الأزرار أثناء السير")
 for _ in range(2):
     sh("input keyevent BACK")
     time.sleep(1.5)
+fix(26.3942, 50.1528)
 
 # Contour lines where the user missed them, with the map of the region not even downloaded.
 layers("تضاريس")
