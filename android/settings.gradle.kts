@@ -6,7 +6,7 @@ pluginManagement {
         google()
         mavenCentral()
         gradlePluginPortal()
-        maven { url = uri("https://maven-central.storage-download.googleapis.com/maven2/") } // Maven Central again, when it is away
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") // Maven Central again, when it is away
     }
 }
 dependencyResolutionManagement {
@@ -14,7 +14,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = URI("https://maven-central.storage-download.googleapis.com/maven2/") } // Maven Central again, when it is away
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") // Maven Central again, when it is away
         maven { url = URI("https://www.jitpack.io") } // MPAndroidChart
     }
 }
