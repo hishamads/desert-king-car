@@ -171,6 +171,27 @@ public final class Sides
     sheet.setLayoutParams(lp);
   }
 
+  /**
+   * A page with a long list, as the settings. Before Android 11 the views beside and below the toolbar are often not told
+   * of the bar at the bottom, and then the last rows cannot be brought up from under it.
+   */
+  public static void keepListAboveBar(@NonNull View list)
+  {
+    list.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+      final Rect visible = new Rect();
+      v.getWindowVisibleDisplayFrame(visible);
+      final int[] at = new int[2];
+      v.getLocationOnScreen(at);
+      final int hidden = at[1] + v.getHeight() - visible.bottom;
+      if (hidden <= v.getPaddingBottom() || hidden > v.getHeight() / 2)
+        return;
+      if (v instanceof ViewGroup)
+        ((ViewGroup) v).setClipToPadding(false);
+      v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), hidden);
+      v.post(v::requestLayout);
+    });
+  }
+
   /** The end of a long list must not stay under the bar of the car: the content ends where the visible screen does. */
   public static void keepAboveBar(@NonNull View content)
   {

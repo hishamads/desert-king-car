@@ -50,6 +50,7 @@ public final class WindowInsetUtils
     {
       mScrollableView = scrollableView;
       mFloatingActionButton = floatingActionButton;
+      sa.desertking.Sides.keepListAboveBar(scrollableView);
 
       if (floatingActionButton != null)
       {

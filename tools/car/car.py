@@ -81,6 +81,14 @@ def lists(tag):
     shot(tag + "-settings-end")
     whole("تحديث التطبيق", tag + " settings")
     to_map()
+    menu("الإعدادات")
+    tap_below("الواجهة")
+    for _ in range(6):
+        sh("input swipe 960 600 960 200 300")
+        time.sleep(0.6)
+    shot(tag + "-interface-end")
+    whole("تسجيل المسار على الخريطة", tag + " interface")
+    to_map()
 
 
 def choose(row, value, page="الواجهة"):
