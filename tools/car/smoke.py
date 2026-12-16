@@ -462,6 +462,9 @@ time.sleep(4)
 layers("القمر الصناعي")  # something to see turning
 tap_id("my_position")
 time.sleep(2)
+for _ in range(2):  # from afar, or the way of the car between two pictures is too long to compare them
+    tap_id("nav_zoom_out")
+time.sleep(2)
 tap("الشمال للأعلى")
 for i in range(14):
     drive(26.3993, 50.1528 + i * 0.0004, 90)
