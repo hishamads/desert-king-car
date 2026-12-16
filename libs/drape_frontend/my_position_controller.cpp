@@ -41,7 +41,7 @@ double constexpr kReturnToHeadingSpeedMps = 2.8;  // 10 km/h
 int constexpr kWorldZoomLevel = 9;
 int constexpr kNearZoomLevel = 12;
 int constexpr kStartZoomLevel = 15;
-int constexpr kStartZoomAttempts = 6;
+double constexpr kStartZoomTimeSec = 30.0;
 double constexpr kMaxUpdateLocationInvervalSec = 30.0;
 double constexpr kMaxBlockAutoZoomTimeSec = 10.0;
 
@@ -314,6 +314,7 @@ bool MyPositionController::IsModeHasPosition() const
 
 void MyPositionController::DragStarted()
 {
+  m_touchedByUser = true;
   m_needBlockAnimation = true;
 }
 
@@ -329,6 +330,7 @@ void MyPositionController::DragEnded(m2::PointD const & distance)
 
 void MyPositionController::ScaleStarted()
 {
+  m_touchedByUser = true;
   m_needBlockAnimation = true;
   ResetBlockAutoZoomTimer();
 }
@@ -692,21 +694,16 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
   }
 
   // A start that shows half of the world, as after an end without a saved view: down to the streets around the car.
-  // Asked for until it is there, because each new position may break the movement off.
+  // Not only with the first position, which may come before the map has its size, and again until it is there, because
+  // each new position may break the movement off.
   int const zoomNow = static_cast<int>(df::GetZoomLevel(screen.GetScale()));
-  if (!m_isPositionAssigned && zoomNow < kWorldZoomLevel && !m_hints.m_isLaunchByDeepLink)
+  if (!m_touchedByUser && !m_isInRouting && !m_hints.m_isLaunchByDeepLink &&
+      m_startTimer.ElapsedSeconds() < kStartZoomTimeSec && zoomNow < (m_startZoom ? kNearZoomLevel : kWorldZoomLevel))
   {
-    m_startZoomAttempts = kStartZoomAttempts;
-    if (!IsModeChangeViewport() && !m_isInRouting)
+    m_startZoom = true;
+    if (!IsModeChangeViewport())
       ChangeMode(location::Follow, true);
-  }
-  if (m_startZoomAttempts > 0)
-  {
-    --m_startZoomAttempts;
-    if (zoomNow >= kNearZoomLevel || m_isInRouting || !IsModeChangeViewport())
-      m_startZoomAttempts = 0;
-    else
-      UpdateViewport(kStartZoomLevel);
+    UpdateViewport(kStartZoomLevel);
   }
 
   m_isPositionAssigned = true;
