@@ -565,6 +565,19 @@
           android:value="A radio channel between cars that has to stay connected behind other apps"/>
     </service>
 
+    <!-- قمر قنبر (واجهة شاشة السيارة) يفتح الخريطة داخل بطاقته الكبيرة أو بكامل الشاشة -->
+    <activity
+        android:name="sa.desertking.QamarEntry"
+        android:exported="true"
+        android:excludeFromRecents="true"
+        android:noHistory="true"
+        android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="sa.desertking.car.OPEN_IN_QAMAR"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
+
     <service
         android:name="sa.desertking.FloatService"
         android:foregroundServiceType="specialUse"

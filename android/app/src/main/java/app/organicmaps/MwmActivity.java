@@ -515,6 +515,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
     setContentView(R.layout.activity_map);
     makeNavigationBarTransparentInLightMode();
+    sa.desertking.QamarCard.readIntent(this, getIntent());
+    sa.desertking.QamarCard.register(this);
 
     mPlacePageViewModel = new ViewModelProvider(this).get(PlacePageViewModel.class);
     mMapButtonsViewModel = new ViewModelProvider(this).get(MapButtonsViewModel.class);
@@ -1218,6 +1220,8 @@ public class MwmActivity extends BaseMwmFragmentActivity
   {
     setIntent(intent);
     super.onNewIntent(intent);
+    if (sa.desertking.QamarCard.readIntent(this, intent))
+      sa.desertking.QamarCard.apply(this);
     if (mMapController.isRenderingActive())
       processIntent();
     if (intent.getAction() != null && intent.getAction().equals(TrackRecordingService.STOP_TRACK_RECORDING))
@@ -1249,6 +1253,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     refreshLightStatusBar();
 
     MwmApplication.from(this).getSensorHelper().addListener(this);
+    sa.desertking.QamarCard.apply(this);
   }
 
   @Override
@@ -1317,6 +1322,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   protected void onSafeDestroy()
   {
     super.onSafeDestroy();
+    sa.desertking.QamarCard.unregister(this);
     if (mDesertKing != null)
       mDesertKing.onDestroy(isFinishing());
     mDesertKing = null;
