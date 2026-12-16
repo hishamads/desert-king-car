@@ -132,4 +132,8 @@
     <item>تلقائي مع الشروق والغروب</item>
     <item>تلقائي أثناء التوجيه فقط</item>
   </string-array>
+  <string name="dk_head_view" translatable="false">الشاشة والأزرار</string>
+  <string name="dk_head_direction" translatable="false">الخريطة والمسار</string>
+  <string name="dk_head_speed" translatable="false">السرعة</string>
+  <string name="dk_head_start" translatable="false">التشغيل</string>
 </resources>

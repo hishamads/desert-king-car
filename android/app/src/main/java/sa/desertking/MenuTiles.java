@@ -148,6 +148,7 @@ public final class MenuTiles extends RecyclerView.Adapter<MenuTiles.Holder>
     final int normal = ThemeUtils.getColor(c, android.R.attr.textColorPrimary);
     h.text.setTextColor(sos ? 0xFFFFFFFF : normal);
     h.text.setText(recording ? R.string.stop_track_recording : item.titleRes);
+    h.itemView.setContentDescription(h.text.getText());
     h.icon.setImageResource(recording ? R.drawable.ic_track_recording_on : item.iconRes);
     h.icon.setImageTintList(recording ? null : ColorStateList.valueOf(sos ? 0xFFFFFFFF : normal));
 
