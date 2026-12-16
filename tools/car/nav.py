@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Turn-by-turn navigation with a track being recorded: the part smoke.py leaves out. Usage as smoke.py."""
+import subprocess
 from pathlib import Path
 
+# As new: smoke.py may have run before, and leaves the app with settings of its own.
+subprocess.run(["adb", "uninstall", "sa.desertking.car"], capture_output=True)
 source = (Path(__file__).parent / "smoke.py").read_text(encoding="utf-8")
 exec(compile(source[:source.index("# Contour lines where the user")], "smoke.py", "exec"))
 
