@@ -25,6 +25,7 @@ import java.util.List;
 public final class MenuTiles extends RecyclerView.Adapter<MenuTiles.Holder>
 {
   private static final int RED = 0xFFC62828;
+  private static final int GREEN = 0xFF37653F;
 
   private final List<MenuBottomSheetItem> mItems;
   private final Runnable mClose;
@@ -63,6 +64,21 @@ public final class MenuTiles extends RecyclerView.Adapter<MenuTiles.Holder>
     final int pad = dp(c, 8);
     list.setPadding(pad, 0, pad, pad);
     list.setClipToPadding(false);
+  }
+
+  /** «المسار إلى» on the card of a place: what most places are opened for stands out from the other buttons. */
+  public static void makeMain(@NonNull android.view.View button, @NonNull ImageView icon, @NonNull TextView text)
+  {
+    final Context c = button.getContext();
+    final GradientDrawable bg = new GradientDrawable();
+    bg.setColor(GREEN);
+    bg.setCornerRadius(dp(c, 14));
+    button.setBackground(new RippleDrawable(ColorStateList.valueOf(0x44FFFFFF), bg, null));
+    final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) button.getLayoutParams();
+    lp.topMargin = lp.bottomMargin = dp(c, 3);
+    lp.height -= 2 * dp(c, 3);
+    icon.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
+    text.setTextColor(0xFFFFFFFF);
   }
 
   private static int dp(@NonNull Context c, float v)

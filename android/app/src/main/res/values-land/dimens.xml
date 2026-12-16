@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+  <!-- The car: what is read from the driver's seat is never smaller than this. -->
+  <dimen name="text_size_body_3">16sp</dimen>
+  <dimen name="text_size_body_4">14sp</dimen>
+  <dimen name="text_size_body_5">13sp</dimen>
+  <dimen name="place_page_button_text">13sp</dimen>
+  <dimen name="place_page_buttons_height">68dp</dimen>
+  <dimen name="place_page_top_button">48dp</dimen>
+  <dimen name="place_page_width">360dp</dimen>
+
   <dimen name="tabs_height">48dp</dimen>
 
   <dimen name="map_buttons_bottom_margin">100dp</dimen>

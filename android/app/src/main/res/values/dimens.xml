@@ -46,6 +46,7 @@
 
   <dimen name="place_page_width">320dp</dimen>
   <dimen name="place_page_buttons_height">56dp</dimen>
+  <dimen name="place_page_button_text">10sp</dimen>
   <dimen name="place_page_top_button">40dp</dimen>
   <dimen name="place_page_icon_size">32dp</dimen>
   <dimen name="place_page_icon_mark_size">20dp</dimen>

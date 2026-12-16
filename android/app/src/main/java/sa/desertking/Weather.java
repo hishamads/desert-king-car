@@ -72,16 +72,9 @@ public final class Weather
       final Long at = LOADED.get(key);
       if (d == null || at == null || System.currentTimeMillis() - at > FRESH)
       {
-        try
+        d = fetch(lat, lon);
+        if (d != null)
         {
-          final ByteArrayOutputStream out = new ByteArrayOutputStream();
-          try (InputStream in = Updater.open(String.format(Locale.US, URL, lat, lon)).getInputStream())
-          {
-            final byte[] b = new byte[16384];
-            for (int n; (n = in.read(b)) > 0;)
-              out.write(b, 0, n);
-          }
-          d = new JSONObject(out.toString("UTF-8"));
           if (CACHE.size() > 60)
           {
             CACHE.clear();
@@ -90,14 +83,33 @@ public final class Weather
           CACHE.put(key, d);
           LOADED.put(key, System.currentTimeMillis());
         }
-        catch (IOException | JSONException | RuntimeException e)
-        {
-          d = null;
-        }
       }
       final JSONObject found = d;
       UI.post(() -> done.on(found));
     });
+  }
+
+  /** The internet in the car comes from a phone, and a request may be lost on the way: asked three times. */
+  private static JSONObject fetch(double lat, double lon)
+  {
+    for (int i = 0; i < 3; i++)
+    {
+      if (i > 0)
+        android.os.SystemClock.sleep(2000);
+      final ByteArrayOutputStream out = new ByteArrayOutputStream();
+      try (InputStream in = Updater.open(String.format(Locale.US, URL, lat, lon)).getInputStream())
+      {
+        final byte[] b = new byte[16384];
+        for (int n; (n = in.read(b)) > 0;)
+          out.write(b, 0, n);
+        return new JSONObject(out.toString("UTF-8"));
+      }
+      catch (IOException | JSONException | RuntimeException e)
+      {
+        android.util.Log.w("dk-weather", "attempt " + i, e);
+      }
+    }
+    return null;
   }
 
   /** The sign and the words for a code of the World Meteorological Organization. */

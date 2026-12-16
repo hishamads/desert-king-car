@@ -123,6 +123,8 @@ public final class PlacePageButtons extends Fragment implements Observer<List<Pl
     else
       tint = R.attr.iconTint;
     icon.setImageDrawable(Graphics.tint(getContext(), current.getIcon(), tint));
+    if (current.getType() == ButtonType.ROUTE_TO && RoutingController.get().getEndPoint() == null)
+      sa.desertking.MenuTiles.makeMain(parent, icon, title);
     parent.setOnClickListener((view) -> {
       if (current.getType() == ButtonType.MORE)
         showMoreBottomSheet();

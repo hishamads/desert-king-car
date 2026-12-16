@@ -347,7 +347,7 @@ public class MapButtonsController extends Fragment
       return;
     final UpdateInfo info = MapManager.nativeGetUpdateInfo(null);
     final int count = (info == null ? 0 : info.filesCount);
-    final int verticalOffset = dpToPx(8, context) + dpToPx(Integer.toString(0).length() * 5, context);
+    final int verticalOffset = dpToPx(19, context);
 
     if (count == 0)
     {
@@ -355,7 +355,7 @@ public class MapButtonsController extends Fragment
       mBadgeDrawable = BadgeDrawable.create(context);
       mBadgeDrawable.setMaxCharacterCount(0);
       mBadgeDrawable.setHorizontalOffset(verticalOffset);
-      mBadgeDrawable.setVerticalOffset(dpToPx(9, context));
+      mBadgeDrawable.setVerticalOffset(dpToPx(14, context));
       mBadgeDrawable.setBackgroundColor(ContextCompat.getColor(context, R.color.active_track_recording));
       mBadgeDrawable.setVisible(enable);
       BadgeUtils.attachBadgeDrawable(mBadgeDrawable, menuButton);
@@ -372,12 +372,12 @@ public class MapButtonsController extends Fragment
       return;
     final UpdateInfo info = MapManager.nativeGetUpdateInfo(null);
     final int count = (info == null ? 0 : info.filesCount);
-    final int verticalOffset = dpToPx(8, context) + dpToPx(Integer.toString(0).length() * 5, context);
+    final int verticalOffset = dpToPx(19, context);
     BadgeUtils.detachBadgeDrawable(mBadgeDrawable, menuButton);
     mBadgeDrawable = BadgeDrawable.create(context);
     mBadgeDrawable.setMaxCharacterCount(3);
     mBadgeDrawable.setHorizontalOffset(verticalOffset);
-    mBadgeDrawable.setVerticalOffset(dpToPx(9, context));
+    mBadgeDrawable.setVerticalOffset(dpToPx(14, context));
     mBadgeDrawable.setNumber(count);
     mBadgeDrawable.setVisible(count > 0);
     BadgeUtils.attachBadgeDrawable(mBadgeDrawable, menuButton);

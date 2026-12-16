@@ -5,7 +5,9 @@
     <item name="android:layout_height">wrap_content</item>
     <item name="android:gravity">center</item>
     <item name="android:textAllCaps">true</item>
-    <item name="android:textSize">10sp</item>
+    <item name="android:textSize">@dimen/place_page_button_text</item>
+    <item name="android:maxLines">1</item>
+    <item name="android:ellipsize">end</item>
     <item name="android:color">?iconTint</item>
   </style>
 
