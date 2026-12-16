@@ -39,6 +39,13 @@ public final class UiScale
     // Only what is set here is changed; all the rest goes on following the device.
     final Configuration c = new Configuration();
     c.densityDpi = now.densityDpi * icons / 100;
+    if (icons != 100)
+    {
+      // The same screen has fewer of the larger units. Android 9 makes windows of messages too wide without this.
+      c.screenWidthDp = now.screenWidthDp * 100 / icons;
+      c.screenHeightDp = now.screenHeightDp * 100 / icons;
+      c.smallestScreenWidthDp = now.smallestScreenWidthDp * 100 / icons;
+    }
     c.fontScale = now.fontScale * text / icons; // The density makes the letters larger as well.
     return base.createConfigurationContext(c);
   }

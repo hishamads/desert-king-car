@@ -38,6 +38,10 @@ double constexpr kGpsBearingLifetimeSec = 5.0;
 double constexpr kMaxTimeInBackgroundSec = 60.0 * 60 * 30;  // 30 hours before starting detecting position again
 double constexpr kMaxNotFollowRoutingTimeSec = 20.0;
 double constexpr kReturnToHeadingSpeedMps = 2.8;  // 10 km/h
+int constexpr kWorldZoomLevel = 9;
+int constexpr kNearZoomLevel = 12;
+int constexpr kStartZoomLevel = 15;
+int constexpr kStartZoomAttempts = 6;
 double constexpr kMaxUpdateLocationInvervalSec = 30.0;
 double constexpr kMaxBlockAutoZoomTimeSec = 10.0;
 
@@ -685,6 +689,20 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
     // The map was moved by hand, and the car goes on: back to the car, as in navigation.
     ChangeMode(location::Follow);
     UpdateViewport(kDoNotChangeZoom);
+  }
+
+  // A start that shows half of the world, as after an end without a saved view: down to the streets around the car.
+  // Asked for until it is there, because each new position may break the movement off.
+  int const zoomNow = static_cast<int>(df::GetZoomLevel(screen.GetScale()));
+  if (!m_isPositionAssigned && zoomNow < kWorldZoomLevel)
+    m_startZoomAttempts = kStartZoomAttempts;
+  if (m_startZoomAttempts > 0)
+  {
+    --m_startZoomAttempts;
+    if (zoomNow >= kNearZoomLevel || m_isInRouting || !IsModeChangeViewport())
+      m_startZoomAttempts = 0;
+    else
+      UpdateViewport(kStartZoomLevel);
   }
 
   m_isPositionAssigned = true;

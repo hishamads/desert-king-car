@@ -36,11 +36,19 @@ def rows():
     return [n.get("text") for n in nodes() if n.get("text") and n.get("package") == PKG]
 
 
+def side(name):
+    for n in nodes():
+        if n.get("resource-id", "").endswith(":id/" + name):
+            b = [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
+            return ("left" if b[0] + b[2] < 1920 else "right", "top" if b[1] + b[3] < 760 else "bottom")
+    return None
+
+
 def to_map():
     sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
     time.sleep(3)
     for _ in range(4):
-        if find("أنماط الخريطة", 1):
+        if side("layers_button") and side("menu_button"):
             return
         sh("input keyevent BACK")
         time.sleep(1.5)
@@ -102,14 +110,6 @@ def choose(row, value, page="الواجهة"):
     time.sleep(1)
 
 
-def side(name):
-    for n in nodes():
-        if n.get("resource-id", "").endswith(":id/" + name):
-            b = [int(v) for v in re.findall(r"\d+", n.get("bounds"))]
-            return ("left" if b[0] + b[2] < 1920 else "right", "top" if b[1] + b[3] < 760 else "bottom")
-    return None
-
-
 def corner(name, *where):
     got = side(name)
     print("OK  " if got == where else "FAIL", name, got)
@@ -161,6 +161,14 @@ shot("both200-recording")
 sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
 time.sleep(8)
 shot("both200-card")
+tap("المنزل / العمل")
+b = find("العمل", 3)
+print("the question of the place", b)
+if not b or b[2] > 1920:
+    failed.append("question outside the screen")
+shot("both200-question")
+sh("input keyevent BACK")
+time.sleep(1)
 to_map()
 tap("إيقاف تسجيل المسار")
 tap("احفظ")

@@ -216,6 +216,7 @@ private:
   location::EMyPositionMode m_mode;
   MapDirection m_mapDirection = MapDirection::Heading;
   bool m_hasGpsCourse = false;
+  int m_startZoomAttempts = 0;
   location::EMyPositionMode ApplyMapDirection(location::EMyPositionMode mode) const;
   /// @brief The desired mode to switch to when the location is resolved
   location::EMyPositionMode m_desiredInitMode;
