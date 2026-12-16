@@ -2621,6 +2621,9 @@ public class MwmActivity extends BaseMwmFragmentActivity
       if (mDesertKing != null)
         mDesertKing.addMenuItems(items);
 
+      // Always, also when the button beside the search is for them: without both nobody finds the settings again.
+      items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
+
       if (!BUTTON_ADD_PLACE_CODE.equals(activeLeftButton))
         items.add(new MenuBottomSheetItem(R.string.placepage_add_place_button, R.drawable.ic_plus,
                                           this::onAddPlaceOptionSelected));
@@ -2631,9 +2634,6 @@ public class MwmActivity extends BaseMwmFragmentActivity
       mDonatesUrl = Utils.getDonateUrl(getApplicationContext());
       if (!mDonatesUrl.isEmpty())
         items.add(new MenuBottomSheetItem(R.string.donate, R.drawable.ic_donate, this::onDonateOptionSelected));
-
-      if (!BUTTON_SETTINGS_CODE.equals(activeLeftButton))
-        items.add(new MenuBottomSheetItem(R.string.settings, R.drawable.ic_settings, this::onSettingsOptionSelected));
 
       items.add(new MenuBottomSheetItem(R.string.share_my_location, R.drawable.ic_share,
                                         this::onShareLocationOptionSelected));

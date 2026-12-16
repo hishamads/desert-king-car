@@ -135,6 +135,12 @@ expect("سجل مسار", 3)
 shot("record-sign")
 lists("100")
 
+# The button beside the search for the settings: the row of the menu stays, and the button survives a new start.
+choose("إعداد الزر الأيسر", "الإعدادات")
+to_map()
+menu("الإعدادات")
+to_map()
+
 choose("حجم خط الإعدادات والقوائم", "كبير جدا (150%)")
 time.sleep(16)
 lists("text150")
