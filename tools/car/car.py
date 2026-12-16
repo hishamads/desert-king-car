@@ -181,15 +181,7 @@ time.sleep(16)
 sh("am start -a android.intent.action.VIEW -d 'geo:26.4207,50.0888?z=15' -p " + PKG)
 time.sleep(8)
 shot("card")
-tap("المسار إلى")
-time.sleep(10)
-shot("route")
-if tap("ابدأ", 4, required=False):
-    for ok in ("موافق", "حسنا", "قبول", "OK"):
-        if tap(ok, 1, required=False):
-            break
-    time.sleep(5)
-    shot("navigation")
+# The navigation itself is in nav.py, on Android 11: the emulator of Android 9 stops answering there.
 sh(f"am force-stop {PKG}")
 
 # The other side, chosen in the settings.

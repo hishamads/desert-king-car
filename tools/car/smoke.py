@@ -19,7 +19,7 @@ count = 0
 
 
 def adb(*args, check=False):
-    r = subprocess.run(["adb", *args], capture_output=True, timeout=600)
+    r = subprocess.run(["adb", *args], capture_output=True, timeout=120)
     if check and r.returncode:
         sys.exit(f"adb {args}: {r.stdout.decode()} {r.stderr.decode()}")
     return r.stdout

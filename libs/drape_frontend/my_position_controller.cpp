@@ -694,8 +694,12 @@ void MyPositionController::OnLocationUpdate(location::GpsInfo const & info,
   // A start that shows half of the world, as after an end without a saved view: down to the streets around the car.
   // Asked for until it is there, because each new position may break the movement off.
   int const zoomNow = static_cast<int>(df::GetZoomLevel(screen.GetScale()));
-  if (!m_isPositionAssigned && zoomNow < kWorldZoomLevel)
+  if (!m_isPositionAssigned && zoomNow < kWorldZoomLevel && !m_hints.m_isLaunchByDeepLink)
+  {
     m_startZoomAttempts = kStartZoomAttempts;
+    if (!IsModeChangeViewport() && !m_isInRouting)
+      ChangeMode(location::Follow, true);
+  }
   if (m_startZoomAttempts > 0)
   {
     --m_startZoomAttempts;
