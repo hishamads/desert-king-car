@@ -110,7 +110,7 @@ jobs:
   car:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: { part: [lists, places] }
@@ -125,6 +125,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        id: try1
+        continue-on-error: true
+        timeout-minutes: 30
         with:
           api-level: 28
           target: google_apis
@@ -134,6 +137,38 @@ jobs:
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080 -grpc 8554
           script: PART=${{ matrix.part }} ABI=x86_64 python3 tools/car/car.py DesertKingEmulator.apk shots
+      # The emulator may die, not the app: then the whole try once more, and it has to pass.
+      - uses: reactivecircus/android-emulator-runner@v2
+        id: try2
+        if: steps.try1.outcome == 'failure' && hashFiles('emulator-died') != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080 -grpc 8554
+          script: PART=${{ matrix.part }} ABI=x86_64 python3 tools/car/car.py DesertKingEmulator.apk shots
+      - uses: reactivecircus/android-emulator-runner@v2
+        id: try3
+        if: steps.try2.outcome == 'failure' && hashFiles('emulator-died') != ''
+        continue-on-error: true
+        timeout-minutes: 30
+        with:
+          api-level: 28
+          target: google_apis
+          arch: x86_64
+          cores: 4
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080 -grpc 8554
+          script: PART=${{ matrix.part }} ABI=x86_64 python3 tools/car/car.py DesertKingEmulator.apk shots
+      - name: Passed in one go
+        if: steps.try1.outcome != 'success' && steps.try2.outcome != 'success' && steps.try3.outcome != 'success'
+        run: exit 1
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: 'shots-${{ matrix.part }}', path: shots }

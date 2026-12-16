@@ -6,6 +6,7 @@ Usage: car.py APK OUT_DIR, with ABI=x86_64 on Android 9. The beginning is the on
 """
 import os
 import subprocess
+import threading
 import time
 from pathlib import Path
 
@@ -19,6 +20,24 @@ def wait_boot():
         time.sleep(2)
 
 
+def watch():
+    """The emulator of Android 9 dies at times while it draws. Nothing is proved then: the whole try begins anew."""
+    lost = 0
+    while True:
+        time.sleep(15)
+        try:
+            r = subprocess.run(["adb", "shell", "echo here"], capture_output=True, text=True, timeout=25)
+            lost = 0 if "here" in r.stdout else lost + 1
+        except subprocess.TimeoutExpired:
+            lost += 1
+        if lost == 3:
+            print("THE EMULATOR DIED", flush=True)
+            Path("emulator-died").touch()
+            os._exit(9)
+
+
+Path("emulator-died").unlink(missing_ok=True)
+threading.Thread(target=watch, daemon=True).start()
 subprocess.run(["adb", "root"])
 time.sleep(4)
 subprocess.run(["adb", "wait-for-device"])
@@ -267,6 +286,28 @@ if "places" in PART:
         else:
             expect("افتح ملك الصحراء", 4)
         shot("started")
+
+if "places" in PART:
+    # Inside the large card of قمر قنبر: the window has the place and the size that it was given.
+    choose("عند تشغيل السيارة", "لا تفعل شيئًا")
+    sh("input keyevent HOME")
+    sh(f"am start -a sa.desertking.car.OPEN_IN_QAMAR -p {PKG} --es qq_mode card"
+       " --ei qq_x 500 --ei qq_y 60 --ei qq_w 1300 --ei qq_h 600")
+    time.sleep(12)
+    shot("qamar-card")
+    box = [[int(v) for v in re.findall(r"\d+", n.get("bounds"))] for n in nodes()
+           if n.get("resource-id", "").split("/")[-1] in ("my_position", "layers_button", "menu_button", "nav_zoom_in")]
+    ok = len(box) == 4 and all(b[0] >= 500 and b[2] <= 1800 and b[1] >= 60 and b[3] <= 660 for b in box)
+    print("OK  " if ok else "FAIL", "the buttons inside the card", box)
+    if not ok:
+        failed.append("card of qamar")
+    tap_id("menu_button")
+    shot("qamar-card-menu")
+    sh("input keyevent BACK")
+    time.sleep(1)
+    tap("كامل الشاشة")
+    time.sleep(3)
+    shot("qamar-full")
 
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)
