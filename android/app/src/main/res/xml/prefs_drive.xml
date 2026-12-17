@@ -65,6 +65,15 @@
       android:summary="@string/dk_new_tracks_summary"
       app:icon="@drawable/ic_dk_track_look"
       app:singleLineTitle="false" />
+    <ListPreference
+      android:entries="@array/dk_name_sizes"
+      android:entryValues="@array/dk_name_size_values"
+      android:key="dk_track_name_size"
+      android:persistent="false"
+      android:summary="%s"
+      android:title="@string/dk_track_name_size"
+      app:icon="@drawable/ic_dk_text_size"
+      app:singleLineTitle="false" />
   </androidx.preference.PreferenceCategory>
   <androidx.preference.PreferenceCategory android:title="@string/dk_head_speed">
     <SwitchPreferenceCompat

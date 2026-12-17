@@ -192,6 +192,8 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
     final long[] line = BookmarkManager.nativeGetTrackLine(id);
     mLook = new sa.desertking.TrackLook(requireContext(), state == null ? (int) line[0] : state.getInt("dk_style"),
                                         state == null ? (int) line[1] : state.getInt("dk_width"), mColor, false);
+    mLook.addSwitches(state == null ? line[3] != 0 : state.getBoolean("dk_shown"),
+                      state == null ? line[4] != 0 : state.getBoolean("dk_named"));
     mLook.setName(mTrack.getName());
     mLook.setListener(color -> {
       mColor = color;
@@ -308,6 +310,8 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
       final long[] line = BookmarkManager.nativeGetTrackLine(mTrack.getTrackId());
       if (line[0] != mLook.style() || line[1] != mLook.width())
         BookmarkManager.nativeSetTrackLine(mTrack.getTrackId(), mLook.style(), mLook.width());
+      if ((line[3] != 0) != mLook.isShownOnMap() || (line[4] != 0) != mLook.isNamedOnMap())
+        BookmarkManager.nativeSetTrackShown(mTrack.getTrackId(), mLook.isShownOnMap(), mLook.isNamedOnMap());
     }
     if (mListener != null)
       mListener.onBookmarkSaved(mTrack.getTrackId(), movedFromCategory);
@@ -325,6 +329,8 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
     {
       outState.putInt("dk_style", mLook.style());
       outState.putInt("dk_width", mLook.width());
+      outState.putBoolean("dk_shown", mLook.isShownOnMap());
+      outState.putBoolean("dk_named", mLook.isNamedOnMap());
     }
   }
 

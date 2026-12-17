@@ -422,7 +422,8 @@ public class Holders
       final String date = sa.desertking.TrackLook.recordedAt(trackId);
       mDistance.setText(mDistance.getContext().getString(R.string.length) + " "
                         + track.getLength().toString(mDistance.getContext())
-                        + (date.isEmpty() ? "" : "  ·  " + date));
+                        + (date.isEmpty() ? "" : "  ·  " + date)
+                        + (BookmarkManager.nativeGetTrackLine(trackId)[3] != 0 ? "" : "  ·  مخفي"));
       Drawable circle =
           Graphics.drawCircle(track.getColor(), R.dimen.track_circle_size, mIcon.getContext().getResources());
       mIcon.setImageDrawable(circle);

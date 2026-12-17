@@ -69,9 +69,14 @@ public:
   void ForEachGeometry(GeometryFnT && fn) const override;
   Style GetStyle() const override;
   std::string GetTitle() const override;
-  bool IsHidden() const override { return !ms_shown; }
+  float GetTitleSize() const override { return ms_nameSize; }
+  bool IsHidden() const override { return !ms_shown || !IsShown(); }
 
   void SetLine(Style style, float width);
+  /// The switches of this track alone, kept in its file.
+  bool IsShown() const;
+  bool IsNamed() const;
+  void SetShown(bool shown, bool named);
   void SetDirty() { m_isDirty = true; }
   /// When it was recorded: its first point with a time, else the time of its saving. Seconds, 0 when not known.
   int64_t GetRecordedAt() const;
@@ -79,6 +84,7 @@ public:
   // For all the tracks: the switches «مساراتي» and «أسماء المسارات».
   static bool ms_shown;
   static bool ms_named;
+  static float ms_nameSize;
 
   void Attach(kml::MarkGroupId groupId);
   void Detach();

@@ -125,6 +125,7 @@ public:
   virtual Style GetStyle() const { return Style::Solid; }
   // The name along the line; empty when it is not to be shown.
   virtual std::string GetTitle() const { return {}; }
+  virtual float GetTitleSize() const { return 13.0f; }
   virtual bool IsHidden() const { return false; }
 
   using GeometryFnT = std::function<void(std::vector<m2::PointD> &&)>;

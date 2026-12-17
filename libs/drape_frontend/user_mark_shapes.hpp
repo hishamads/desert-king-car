@@ -86,6 +86,7 @@ struct UserLineRenderParams
   UserLineMark::Style m_style = UserLineMark::Style::Solid;
   std::string m_title;
   uint32_t m_titleIndex = 0;
+  float m_titleSize = 13.0f;
   std::vector<LineLayer> m_layers;
   std::vector<m2::SharedSpline> m_splines;
 };

@@ -45,6 +45,7 @@ namespace
 {
 std::string_view constexpr kTracksShown = "DesertKingTracksShown";
 std::string_view constexpr kTracksNamed = "DesertKingTracksNamed";
+std::string_view constexpr kTrackNameSize = "DesertKingTrackNameSize";
 std::string_view constexpr kNewTrackStyle = "DesertKingNewTrackStyle";
 std::string_view constexpr kNewTrackWidth = "DesertKingNewTrackWidth";
 std::string_view constexpr kNewTrackColor = "DesertKingNewTrackColor";
@@ -928,7 +929,7 @@ Track::TrackSelectionInfo BookmarkManager::FindNearestTrack(m2::RectD const & to
     for (auto trackId : category.GetUserLines())
     {
       auto const track = GetTrack(trackId);
-      if (tracksFilter && !tracksFilter(track))
+      if (tracksFilter ? !tracksFilter(track) : track->IsHidden())
         continue;
 
       track->UpdateSelectionInfo(touchRect, selectionInfo);
@@ -1945,6 +1946,9 @@ void BookmarkManager::LoadState()
   settings::TryGet(kLastEditedBookmarkCategory, m_lastCategoryUrl);
   settings::TryGet(kTracksShown, Track::ms_shown);
   settings::TryGet(kTracksNamed, Track::ms_named);
+  double nameSize = Track::ms_nameSize;
+  settings::TryGet(kTrackNameSize, nameSize);
+  Track::ms_nameSize = static_cast<float>(math::Clamp(nameSize, 8.0, 40.0));
   SetNewTrack(GetNewTrack());
 
   uint32_t color;
@@ -2353,6 +2357,20 @@ void BookmarkManager::ChangeTrackLine(kml::TrackId trackId, Track::Style style, 
   GetTrackForEdit(trackId)->SetLine(style, width);
 }
 
+void BookmarkManager::ChangeTrackShown(kml::TrackId trackId, bool shown, bool named)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  GetTrackForEdit(trackId)->SetShown(shown, named);
+}
+
+void BookmarkManager::SetTrackNameSize(float size)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  Track::ms_nameSize = math::Clamp(size, 8.0f, 40.0f);
+  settings::Set(kTrackNameSize, static_cast<double>(Track::ms_nameSize));
+  RedrawTracks();
+}
+
 void BookmarkManager::SetTracksShown(bool shown, bool named)
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
@@ -2362,6 +2380,11 @@ void BookmarkManager::SetTracksShown(bool shown, bool named)
   Track::ms_named = named;
   settings::Set(kTracksShown, shown);
   settings::Set(kTracksNamed, named);
+  RedrawTracks();
+}
+
+void BookmarkManager::RedrawTracks()
+{
   for (auto & pair : m_tracks)
   {
     if (pair.second->GetGroupId() == kml::kInvalidMarkGroupId)
@@ -3862,6 +3885,11 @@ void BookmarkManager::EditSession::UpdateTrack(kml::TrackId trackId, kml::TrackD
 void BookmarkManager::EditSession::ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width)
 {
   m_bmManager.ChangeTrackLine(trackId, style, width);
+}
+
+void BookmarkManager::EditSession::ChangeTrackShown(kml::TrackId trackId, bool shown, bool named)
+{
+  m_bmManager.ChangeTrackShown(trackId, shown, named);
 }
 
 void BookmarkManager::EditSession::ChangeTrackColor(kml::TrackId trackId, dp::Color color)

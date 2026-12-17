@@ -817,18 +817,20 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_n
                          static_cast<kml::MarkGroupId>(newCat));
 }
 
-// {style, width in pixels, when it was recorded: seconds or 0}
+// {style, width in pixels, when it was recorded: seconds or 0, shown, named}
 JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTrackLine(JNIEnv * env, jclass, jlong trackId)
 {
-  jlong line[3] = {0, 5, 0};
+  jlong line[5] = {0, 5, 0, 1, 1};
   if (auto const * track = frm()->GetBookmarkManager().GetTrack(static_cast<kml::TrackId>(trackId)))
   {
     line[0] = static_cast<jlong>(track->GetStyle());
     line[1] = static_cast<jlong>(std::lround(track->GetWidth(0)));
     line[2] = static_cast<jlong>(track->GetRecordedAt());
+    line[3] = track->IsShown() ? 1 : 0;
+    line[4] = track->IsNamed() ? 1 : 0;
   }
-  jlongArray result = env->NewLongArray(3);
-  env->SetLongArrayRegion(result, 0, 3, line);
+  jlongArray result = env->NewLongArray(5);
+  env->SetLongArrayRegion(result, 0, 5, line);
   return result;
 }
 
@@ -836,6 +838,21 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_n
 {
   frm()->GetBookmarkManager().GetEditSession().ChangeTrackLine(static_cast<kml::TrackId>(trackId),
                                                                static_cast<Track::Style>(style), width);
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetTrackShown(JNIEnv *, jclass, jlong trackId, jboolean shown, jboolean named)
+{
+  frm()->GetBookmarkManager().GetEditSession().ChangeTrackShown(static_cast<kml::TrackId>(trackId), shown, named);
+}
+
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTrackNameSize(JNIEnv *, jclass)
+{
+  return static_cast<jint>(std::lround(Track::ms_nameSize));
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetTrackNameSize(JNIEnv *, jclass, jint size)
+{
+  frm()->GetBookmarkManager().SetTrackNameSize(size);
 }
 
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetTracksShown(JNIEnv *, jclass, jboolean shown, jboolean named)

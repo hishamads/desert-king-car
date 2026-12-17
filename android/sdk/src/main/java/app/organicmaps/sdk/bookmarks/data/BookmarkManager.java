@@ -684,11 +684,19 @@ public enum BookmarkManager {
     nativeSetTrackParams(trackId, name, color, descr);
   }
 
-  /** Style (0 solid, 1 dashes, 2 dots), width in pixels, and when it was recorded: seconds or 0. */
+  /** Style (0 solid, 1 dashes, 2 dots), width in pixels, when it was recorded (seconds or 0), shown (0, 1), named (0, 1). */
   @NonNull
   public static native long[] nativeGetTrackLine(long trackId);
 
   public static native void nativeSetTrackLine(long trackId, int style, int width);
+
+  /** This track alone: on the map or not, with its name or without. */
+  public static native void nativeSetTrackShown(long trackId, boolean shown, boolean named);
+
+  /** The size of the names along the tracks, in dp. */
+  public static native int nativeGetTrackNameSize();
+
+  public static native void nativeSetTrackNameSize(int size);
 
   public static native void nativeSetTracksShown(boolean shown, boolean named);
 

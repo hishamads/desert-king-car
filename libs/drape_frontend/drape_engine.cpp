@@ -1019,6 +1019,7 @@ drape_ptr<UserLineRenderParams> DrapeEngine::GenerateLineRenderInfo(UserLineMark
     return renderInfo;
   renderInfo->m_style = mark->GetStyle();
   renderInfo->m_title = mark->GetTitle();
+  renderInfo->m_titleSize = mark->GetTitleSize();
   // Only to tell the names of two tracks in one tile from each other.
   renderInfo->m_titleIndex = static_cast<uint32_t>(mark->GetId() & 0xFFFF);
 

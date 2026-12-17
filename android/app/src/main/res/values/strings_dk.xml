@@ -154,4 +154,17 @@
   <string name="dk_track_names" translatable="false">أسماء المسارات</string>
   <string name="dk_new_tracks" translatable="false">شكل المسارات الجديدة</string>
   <string name="dk_new_tracks_summary" translatable="false">لون الخط ونوعه وسماكته، أثناء التسجيل وبعد الحفظ</string>
+  <string name="dk_track_name_size" translatable="false">حجم أسماء المسارات على الخريطة</string>
+  <string-array name="dk_name_sizes" translatable="false">
+    <item>صغير</item>
+    <item>متوسط</item>
+    <item>كبير</item>
+    <item>كبير جدًا</item>
+  </string-array>
+  <string-array name="dk_name_size_values" translatable="false">
+    <item>13</item>
+    <item>16</item>
+    <item>20</item>
+    <item>26</item>
+  </string-array>
 </resources>

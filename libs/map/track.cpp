@@ -198,11 +198,14 @@ void Track::ForEachGeometry(GeometryFnT && fn) const
 
 bool Track::ms_shown = true;
 bool Track::ms_named = true;
+float Track::ms_nameSize = 16.0f;
 
 namespace
 {
 // Kept with the track in its file.
 std::string const kStyleProperty = "dk_line";
+std::string const kHiddenProperty = "dk_hidden";
+std::string const kNamelessProperty = "dk_nameless";
 }  // namespace
 
 Track::Style Track::GetStyle() const
@@ -215,7 +218,31 @@ Track::Style Track::GetStyle() const
 
 std::string Track::GetTitle() const
 {
-  return ms_named ? GetName() : std::string();
+  return ms_named && IsNamed() ? GetName() : std::string();
+}
+
+bool Track::IsShown() const
+{
+  return m_data.m_properties.find(kHiddenProperty) == m_data.m_properties.end();
+}
+
+bool Track::IsNamed() const
+{
+  return m_data.m_properties.find(kNamelessProperty) == m_data.m_properties.end();
+}
+
+void Track::SetShown(bool shown, bool named)
+{
+  m_isDirty = true;
+  auto const set = [this](std::string const & key, bool on)
+  {
+    if (on)
+      m_data.m_properties[key] = "1";
+    else
+      m_data.m_properties.erase(key);
+  };
+  set(kHiddenProperty, !shown);
+  set(kNamelessProperty, !named);
 }
 
 void Track::SetLine(Style style, float width)

@@ -568,7 +568,7 @@ void DrawTrackName(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey
   };
   params.m_textFont.m_color = dp::Color(shade(c.GetRed()), shade(c.GetGreen()), shade(c.GetBlue()), 255);
   params.m_textFont.m_outlineColor = dark ? dp::Color(0, 0, 0, 230) : dp::Color(255, 255, 255, 240);
-  params.m_textFont.m_size = static_cast<float>(13.0 * vs);
+  params.m_textFont.m_size = static_cast<float>(line.m_titleSize * vs);
 
   uint32_t index = kTrackNameIndexBase + line.m_titleIndex * kNamesInTile;
   for (auto const & part : m2::ClipSplineByRect(tileRect, calm))

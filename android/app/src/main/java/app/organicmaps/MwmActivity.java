@@ -334,7 +334,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     else if (trackId != -1)
     {
       Objects.requireNonNull(BookmarkManager.INSTANCE.getTrack(trackId));
-      sa.desertking.TrackLook.makeSeen(this);
+      sa.desertking.TrackLook.makeSeen(this, trackId);
       Framework.nativeShowTrackRect(trackId);
       return;
     }

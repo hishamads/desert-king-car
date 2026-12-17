@@ -169,6 +169,7 @@ public:
     void DetachTrack(kml::TrackId trackId, kml::MarkGroupId groupId);
     void ChangeTrackColor(kml::TrackId trackId, dp::Color color);
     void ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width);
+    void ChangeTrackShown(kml::TrackId trackId, bool shown, bool named);
     void UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData);
 
     void SetCategoryName(kml::MarkGroupId categoryId, std::string const & name);
@@ -232,6 +233,7 @@ public:
 
   /// All the tracks on the map or none, with their names or without. Nothing changes in their files.
   void SetTracksShown(bool shown, bool named);
+  void SetTrackNameSize(float size);
 
   /// How new tracks are drawn, and the one being recorded.
   struct NewTrack
@@ -635,6 +637,8 @@ private:
   void MoveTrack(kml::TrackId trackID, kml::MarkGroupId curGroupID, kml::MarkGroupId newGroupID);
   void ChangeTrackColor(kml::TrackId trackId, dp::Color color);
   void ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width);
+  void ChangeTrackShown(kml::TrackId trackId, bool shown, bool named);
+  void RedrawTracks();
   void UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData);
 
   void ClearGroup(kml::MarkGroupId groupId);

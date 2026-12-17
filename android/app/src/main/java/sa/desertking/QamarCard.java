@@ -154,6 +154,12 @@ public final class QamarCard
     sBar.bringToFront();
   }
 
+  /** How much of the top of the map the buttons of قمر قنبر take, in pixels. */
+  static int barHeight(@NonNull Context c)
+  {
+    return sBar != null && sBar.getContext() == c && sBar.getVisibility() == View.VISIBLE ? sBar.getHeight() : 0;
+  }
+
   private static LinearLayout buildBar(Activity a)
   {
     final float d = a.getResources().getDisplayMetrics().density;
@@ -172,6 +178,7 @@ public final class QamarCard
                                                                     Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     p.topMargin = (int) (8 * d);
     a.addContentView(bar, p);
+    Sides.keepBelowBar(bar, 8, false);
     return bar;
   }
 

@@ -9,6 +9,7 @@ import androidx.preference.ListPreference;
 import androidx.preference.TwoStatePreference;
 import app.organicmaps.R;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 
 /** «القيادة»: all that concerns the screen of the car and its driver, on one page. */
 @Keep
@@ -69,6 +70,12 @@ public class DriveSettingsFragment extends BaseXmlSettingsFragment
     });
     getPreference("dk_new_tracks").setOnPreferenceClickListener(p -> {
       sa.desertking.TrackLook.editNew(requireContext());
+      return true;
+    });
+    final ListPreference names = getPreference("dk_track_name_size");
+    names.setValue(String.valueOf(BookmarkManager.nativeGetTrackNameSize()));
+    names.setOnPreferenceChangeListener((p, v) -> {
+      BookmarkManager.nativeSetTrackNameSize(Integer.parseInt((String) v));
       return true;
     });
     final TwoStatePreference quiet = getPreference("dk_quiet");
