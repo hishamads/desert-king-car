@@ -1,0 +1,88 @@
+09:27:43 free 14380 emu  app 
+09:27:49 free 14292 emu  app 
+09:27:55 free 14213 emu  app 
+09:28:01 free 14032 emu  app 
+09:28:07 free 13816 emu  app 
+09:28:13 free 14004 emu  app 
+09:28:19 free 13972 emu  app 
+09:28:25 free 13953 emu  app 
+09:28:31 free 13878 emu 409040 qemu-system-x86 app 
+09:28:37 free 13143 emu 1213828 qemu-system-x86 app 
+09:28:43 free 13126 emu 1299888 qemu-system-x86 app 
+09:28:49 free 12285 emu 2184720 qemu-system-x86 app 
+09:28:55 free 11058 emu 3414504 qemu-system-x86 app 
+09:29:01 free 10598 emu 3875744 qemu-system-x86 app 
+09:29:07 free 10574 emu 3890448 qemu-system-x86 app 
+09:29:13 free 10390 emu 4104000 qemu-system-x86 app 
+09:29:19 free 10259 emu 4216772 qemu-system-x86 app 
+09:29:25 free 9951 emu 4538604 qemu-system-x86 app 
+09:29:31 free 9943 emu 4591872 qemu-system-x86 app 
+09:29:37 free 9957 emu 4591876 qemu-system-x86 app 
+09:29:43 free 9956 emu 4591876 qemu-system-x86 app 
+09:29:49 free 9953 emu 4591904 qemu-system-x86 app 
+09:29:55 free 9954 emu 4591904 qemu-system-x86 app 
+09:30:01 free 9942 emu 4591924 qemu-system-x86 app 
+09:30:07 free 9945 emu 4591836 qemu-system-x86 app 
+09:30:13 free 9857 emu 4681992 qemu-system-x86 app 
+09:30:19 free 9857 emu 4682008 qemu-system-x86 app 
+09:30:25 free 9858 emu 4681996 qemu-system-x86 app 
+09:30:31 free 9857 emu 4682008 qemu-system-x86 app 
+09:30:37 free 9847 emu 4681624 qemu-system-x86 app 
+09:30:43 free 9851 emu 4681576 qemu-system-x86 app 
+09:30:50 free 9850 emu 4681600 qemu-system-x86 app 
+09:30:56 free 9853 emu 4681496 qemu-system-x86 app 
+09:31:02 free 9851 emu 4681508 qemu-system-x86 app 
+09:31:08 free 9836 emu 4681508 qemu-system-x86 app 
+09:31:14 free 9836 emu 4681508 qemu-system-x86 app 
+09:31:20 free 9838 emu 4681508 qemu-system-x86 app 
+09:31:26 free 9839 emu 4681540 qemu-system-x86 app 
+09:31:32 free 9838 emu 4681540 qemu-system-x86 app 
+09:31:38 free 10203 emu 4681540 qemu-system-x86 app 
+09:31:44 free 10208 emu 4681568 qemu-system-x86 app 
+09:31:50 free 10206 emu 4681568 qemu-system-x86 app 
+09:31:56 free 10206 emu 4681568 qemu-system-x86 app 
+09:32:02 free 10206 emu 4681448 qemu-system-x86 app 
+09:32:08 free 10205 emu 4681576 qemu-system-x86 app 
+09:32:14 free 10188 emu 4699932 qemu-system-x86 app 
+09:32:20 free 10029 emu 4867880 qemu-system-x86 app 
+09:32:26 free 10033 emu 4867940 qemu-system-x86 app 
+09:32:32 free 10032 emu 4867940 qemu-system-x86 app 
+09:32:38 free 10033 emu 4867968 qemu-system-x86 app 
+09:32:44 free 10032 emu 4868004 qemu-system-x86 app 
+09:32:50 free 10035 emu 4867984 qemu-system-x86 app 
+09:32:56 free 10035 emu 4867876 qemu-system-x86 app 
+09:33:02 free 10034 emu 4868000 qemu-system-x86 app 
+09:33:08 free 10035 emu 4868000 qemu-system-x86 app 
+09:33:14 free 10037 emu 4867848 qemu-system-x86 app 
+09:33:20 free 10037 emu 4867848 qemu-system-x86 app 
+09:33:26 free 10036 emu 4867848 qemu-system-x86 app 
+09:33:32 free 10035 emu 4867688 qemu-system-x86 app 
+09:33:38 free 10036 emu 4867688 qemu-system-x86 app 
+09:33:44 free 10036 emu 4868032 qemu-system-x86 app 
+09:33:50 free 10036 emu 4867828 qemu-system-x86 app 
+09:33:57 free 10036 emu 4867828 qemu-system-x86 app 
+09:34:03 free 10034 emu 4867828 qemu-system-x86 app 
+09:34:09 free 10032 emu 4867900 qemu-system-x86 app 
+09:34:15 free 10033 emu 4867988 qemu-system-x86 app 
+09:34:21 free 10034 emu 4867892 qemu-system-x86 app 
+09:34:27 free 10035 emu 4867528 qemu-system-x86 app 
+09:34:33 free 10035 emu 4867976 qemu-system-x86 app 
+09:34:39 free 10034 emu 4867976 qemu-system-x86 app 
+09:34:45 free 10028 emu 4870048 qemu-system-x86 app 
+09:34:51 free 10027 emu 4871728 qemu-system-x86 app 
+09:34:57 free 10027 emu 4871752 qemu-system-x86 app 
+09:35:03 free 10022 emu 4871752 qemu-system-x86 app 
+09:35:09 free 10021 emu 4871752 qemu-system-x86 app 
+09:35:15 free 10022 emu 4872368 qemu-system-x86 app 
+09:35:21 free 10022 emu 4872916 qemu-system-x86 app 
+09:35:27 free 10020 emu 4872916 qemu-system-x86 app 
+09:35:33 free 10021 emu 4872916 qemu-system-x86 app 
+09:35:39 free 10021 emu 4873896 qemu-system-x86 app 
+09:35:45 free 10001 emu 4898400 qemu-system-x86 app 
+09:35:51 free 9999 emu 4898408 qemu-system-x86 app 
+09:35:57 free 9999 emu 4898408 qemu-system-x86 app 
+09:36:03 free 9998 emu 4898408 qemu-system-x86 app 
+09:36:09 free 9998 emu 4898436 qemu-system-x86 app 
+09:36:15 free 9999 emu 4898436 qemu-system-x86 app 
+09:36:21 free 9982 emu 4914664 qemu-system-x86 app 
+09:36:27 free 10006 emu 4914056 qemu-system-x86 app 
