@@ -43,6 +43,11 @@ if not any("says:" in l for l in said):
 sh("am force-stop " + PKG)
 sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
 time.sleep(10)
+for _ in range(4):  # stopped in the middle of the way, the app may open on its route
+    if any(n.get("resource-id", "").endswith(":id/menu_button") for n in nodes()):
+        break
+    sh("input keyevent BACK")
+    time.sleep(2)
 menu("الإعدادات")
 tap("القيادة")
 tap_below("صوت التوجيه")
