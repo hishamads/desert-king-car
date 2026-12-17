@@ -97,9 +97,15 @@ def tap_id(name, required=True):
 
 def tap_below(text):
     """A row of a long page."""
-    for _ in range(5):
-        if tap(text, 1, required=False):
-            return True
+    for _ in range(6):
+        b = find(text, 1)
+        if b:
+            # Not while it lies under the bar at the bottom: a touch there is lost.
+            high = max([int(re.findall(r"\d+", n.get("bounds"))[3]) for n in nodes() if n.get("bounds")] or [1080])
+            if b[3] > high - 110:
+                sh("input swipe 960 600 960 450 600")
+                time.sleep(1.5)
+            return tap(text, 4)
         sh("input swipe 960 600 960 250 400")
         time.sleep(1)
     print("NOT ON THE PAGE:", text)
