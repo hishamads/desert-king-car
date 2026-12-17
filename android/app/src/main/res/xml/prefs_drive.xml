@@ -21,6 +21,12 @@
       app:icon="@drawable/ic_dk_icons_size"
       app:singleLineTitle="false" />
     <Preference
+      android:title="@string/dk_voice"
+      android:summary="@string/dk_voice_summary"
+      app:fragment="app.organicmaps.settings.VoiceInstructionsSettingsFragment"
+      app:icon="@drawable/ic_voice_on"
+      app:singleLineTitle="false" />
+    <Preference
       android:title="@string/dk_sides"
       android:summary="@string/dk_sides_summary"
       app:fragment="app.organicmaps.settings.SidesSettingsFragment"

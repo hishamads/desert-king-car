@@ -98,7 +98,8 @@ public class MediaPlayerWrapper
       if (params.length == 0)
         throw new IllegalArgumentException("Params not found");
       int resId = params[0];
-      MediaPlayer player = MediaPlayer.create(mWrapper.mContext, resId);
+      MediaPlayer player = MediaPlayer.create(mWrapper.mContext, resId, AudioFocusManager.AUDIO_ATTRIBUTES,
+          ((android.media.AudioManager) mWrapper.mContext.getSystemService(Context.AUDIO_SERVICE)).generateAudioSessionId());
       return new InitializationResult(player, resId);
     }
 

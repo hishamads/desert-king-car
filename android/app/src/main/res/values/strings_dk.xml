@@ -136,4 +136,18 @@
   <string name="dk_head_direction" translatable="false">الخريطة والمسار</string>
   <string name="dk_head_speed" translatable="false">السرعة</string>
   <string name="dk_head_start" translatable="false">التشغيل</string>
+  <string name="dk_voice" translatable="false">صوت التوجيه</string>
+  <string name="dk_voice_summary" translatable="false">تجربة الصوت ومستواه ومن يتكلم</string>
+  <string name="dk_voice_test" translatable="false">جرّب الصوت</string>
+  <string name="dk_voice_source" translatable="false">من يتكلم</string>
+  <string-array name="dk_voice_sources" translatable="false">
+    <item>تلقائي</item>
+    <item>محرك النطق في السيارة</item>
+    <item>صوت قوقل</item>
+  </string-array>
+  <string-array name="dk_voice_source_values" translatable="false">
+    <item>auto</item>
+    <item>engine</item>
+    <item>net</item>
+  </string-array>
 </resources>

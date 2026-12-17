@@ -479,6 +479,7 @@ public final class Config
       String LANGUAGE = "TtsLanguage";
       String VOLUME = "TtsVolume";
       String STREETS = "TtsStreetNames";
+      String SOURCE = "DesertKingVoiceSource";
     }
 
     public interface Defaults
@@ -511,6 +512,19 @@ public final class Config
     public static void setLanguage(@NonNull final String language)
     {
       setString(Keys.LANGUAGE, language);
+    }
+
+    /** Who speaks: "auto", "engine" (of the car) or "net" (Google). */
+    @NonNull
+    public static String getSource()
+    {
+      final String s = getString(Keys.SOURCE);
+      return s.isEmpty() ? "auto" : s;
+    }
+
+    public static void setSource(@NonNull final String source)
+    {
+      setString(Keys.SOURCE, source);
     }
 
     public static float getVolume()

@@ -1936,7 +1936,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
 
   private void deliverTtsMessage()
   {
-    if (Config.isTtsMessageDelivered())
+    if (Config.isTtsMessageDelivered() || TtsPlayer.isNet())
       return;
 
     String languageDisplayName = TtsPlayer.INSTANCE.getLanguageDisplayName();

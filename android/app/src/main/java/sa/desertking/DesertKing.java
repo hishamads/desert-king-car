@@ -126,6 +126,14 @@ public final class DesertKing
       if (Config.UiTheme.isDefault(Config.UiTheme.getUiThemeSettings()))
         Config.UiTheme.setUiThemeSettings(Config.UiTheme.AUTO);
     }
+    if (!p.getBoolean("voice_media", false))
+    {
+      // Where the car had no Arabic voice, the voice was switched off for good, or turned to English. Once.
+      p.edit().putBoolean("voice_media", true).apply();
+      Config.TTS.setLanguage("ar");
+      Config.TTS.setEnabled(true);
+      root.postDelayed(() -> TtsPlayer.INSTANCE.refreshLanguages(), 3000);
+    }
     if (!p.getBoolean("streets", false))
     {
       p.edit().putBoolean("streets", true).apply();

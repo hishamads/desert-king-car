@@ -94,6 +94,13 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     mTtsVolume.setVisible(true);
     mTtsVoiceTest.setVisible(true);
 
+    if (TtsPlayer.isNet())
+    {
+      TtsPlayer.setEnabled(true);
+      requireView().post(this::updateTts);
+      return true;
+    }
+
     if (mCurrentLanguage != null && mCurrentLanguage.downloaded)
     {
       setLanguage(mCurrentLanguage);
@@ -165,14 +172,18 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
 
     mTtsVoiceTest = getPreference(getString(R.string.pref_tts_test_voice));
     mTtsVoiceTest.setOnPreferenceClickListener(pref -> {
-      if (mTtsTestStringArray == null)
-        return false;
+      TtsPlayer.INSTANCE.speak(TEST[mTestStringIndex++ % TEST.length]);
+      // Who speaks may change when the engine of the car stays silent.
+      updateVoiceState();
+      view.postDelayed(this::updateVoiceState, 6000);
+      return true;
+    });
 
-      Utils.showSnackbar(view, getString(R.string.pref_tts_playing_test_voice));
-      TtsPlayer.INSTANCE.speak(mTtsTestStringArray.get(mTestStringIndex));
-      mTestStringIndex++;
-      if (mTestStringIndex >= mTtsTestStringArray.size())
-        mTestStringIndex = 0;
+    final androidx.preference.ListPreference source = getPreference("DesertKingVoiceSourceList");
+    source.setValue(Config.TTS.getSource());
+    source.setOnPreferenceChangeListener((pref, value) -> {
+      TtsPlayer.INSTANCE.setSource((String) value);
+      view.post(this::updateTts);
       return true;
     });
 
@@ -228,14 +239,51 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     updateTts();
   }
 
+  private static final String[] TEST = {"بعد خمسمئة متر انعطف يميناً.", "بعد مئتي متر الزم اليسار.",
+                                        "بعد كيلومتر واحد استدر للعودة."};
+
+  /** Under the trial: who speaks, and why nothing may be heard. */
+  private void updateVoiceState()
+  {
+    if (!isAdded())
+      return;
+    final android.media.AudioManager a =
+        (android.media.AudioManager) requireContext().getSystemService(android.content.Context.AUDIO_SERVICE);
+    String s = TtsPlayer.isNet() ? "يتكلم الآن: صوت قوقل. يحفظ الجمل في أول اتصال، ثم يعمل بدون إنترنت"
+                                 : "يتكلم الآن: محرك النطق في السيارة";
+    if (a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) == 0)
+      s = "⚠️ صوت الوسائط في السيارة صفر، ارفعه لتسمع التوجيه";
+    mTtsVoiceTest.setSummary(s);
+  }
+
   private void updateTts()
   {
+    if (!isAdded())
+      return;
+    updateVoiceState();
     enableListeners(false);
 
     final List<LanguageData> languages = TtsPlayer.INSTANCE.refreshLanguages();
     mLanguages.clear();
     mCurrentLanguage = null;
     mTtsTestStringArray = null;
+
+    if (TtsPlayer.isNet())
+    {
+      final boolean on = TtsPlayer.isEnabled();
+      mTtsPrefEnabled.setEnabled(true);
+      mTtsPrefEnabled.setSummary(null);
+      mTtsPrefEnabled.setChecked(on);
+      mTtsPrefLanguages.setVisible(false);
+      mTtsPrefStreetNames.setVisible(on);
+      mTtsVolume.setVisible(on);
+      mTtsVoiceTest.setVisible(on);
+      mTtsLangInfo.setVisible(false);
+      enableListeners(true);
+      return;
+    }
+    mTtsLangInfo.setVisible(true);
+    mTtsPrefEnabled.setEnabled(true);
 
     if (languages.isEmpty())
     {

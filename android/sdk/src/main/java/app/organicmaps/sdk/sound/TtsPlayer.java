@@ -12,6 +12,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.Pair;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -65,7 +66,7 @@ public enum TtsPlayer
   private final AudioFocusRequestCompat mAudioFocusRequest =
       new AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
           .setAudioAttributes(new AudioAttributesCompat.Builder()
-                                  .setUsage(AudioAttributesCompat.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                  .setUsage(AudioAttributesCompat.USAGE_MEDIA)
                                   .setContentType(AudioAttributesCompat.CONTENT_TYPE_SPEECH)
                                   .build())
           .setOnAudioFocusChangeListener(focusChange -> {})
@@ -82,6 +83,20 @@ public enum TtsPlayer
 
   // TTS is locked down due to absence of supported languages
   private boolean mUnavailable;
+
+  private static final String ARABIC = "ar";
+  private static final long ENGINE_START_MS = 5000;
+  // The engine of the car has the language and has not failed.
+  private boolean mEngineOk;
+  // It said that it has the language, and nothing was heard.
+  private boolean mEngineFailed;
+  private NetVoice mNet;
+  private final Runnable mEngineSilent = () ->
+  {
+    Log.w(NetVoice.TAG, "the engine of the car does not speak");
+    engineFailed();
+  };
+  private String mLastText;
 
   private LocaleListCompat mInstalledSystemLocales;
 
@@ -189,7 +204,51 @@ public enum TtsPlayer
   private void lockDown()
   {
     mUnavailable = true;
-    setEnabled(false);
+    mEngineOk = false;
+    if ("engine".equals(Config.TTS.getSource()))
+      setEnabled(false);
+    else
+      speakByNet();
+  }
+
+  /** The sentences are made in Arabic and said by {@link NetVoice}; the voice is not switched off. */
+  private void speakByNet()
+  {
+    nativeSetTurnNotificationsLocale(ARABIC);
+    setEnabled(Config.TTS.isEnabled());
+  }
+
+  private void engineFailed()
+  {
+    delayHandler.removeCallbacks(mEngineSilent);
+    if (isNet() || "engine".equals(Config.TTS.getSource()))
+      return;
+    mEngineOk = false;
+    mEngineFailed = true;
+    speakByNet();
+    if (mLastText != null && mNet != null)
+      mNet.speak(mLastText, getVolume());
+  }
+
+  /** No voice engine in the car, or it has no Arabic. */
+  public static boolean isNet()
+  {
+    final String source = Config.TTS.getSource();
+    return INSTANCE.mNet != null && ("net".equals(source) || (!"engine".equals(source) && !INSTANCE.mEngineOk));
+  }
+
+  @Nullable
+  public String getEngineName()
+  {
+    return mTts == null || mUnavailable ? null : mTts.getDefaultEngine();
+  }
+
+  public void setSource(@NonNull String source)
+  {
+    stop();
+    Config.TTS.setSource(source);
+    mEngineFailed = false;
+    refreshLanguages();
   }
 
   public void initialize(@NonNull Context context)
@@ -198,6 +257,22 @@ public enum TtsPlayer
 
     if (mTts != null || mInitializing || mUnavailable)
       return;
+
+    mAudioManager = ContextCompat.getSystemService(context, AudioManager.class);
+    if (mNet == null)
+      mNet = new NetVoice(context.getApplicationContext(), new NetVoice.Focus() {
+        @Override
+        public void take()
+        {
+          AudioManagerCompat.requestAudioFocus(mAudioManager, mAudioFocusRequest);
+        }
+
+        @Override
+        public void leave()
+        {
+          AudioManagerCompat.abandonAudioFocusRequest(mAudioManager, mAudioFocusRequest);
+        }
+      });
 
     mInitializing = true;
     // TextToSpeech.OnInitListener() can be called from a non-main thread
@@ -222,6 +297,8 @@ public enum TtsPlayer
         @Override
         public void onStart(String utteranceId)
         {
+          delayHandler.removeCallbacks(mEngineSilent);
+          Log.i(NetVoice.TAG, "the engine says: " + utteranceId);
           AudioManagerCompat.requestAudioFocus(mAudioManager, mAudioFocusRequest);
         }
 
@@ -236,15 +313,16 @@ public enum TtsPlayer
         public void onError(String utteranceId)
         {
           AudioManagerCompat.abandonAudioFocusRequest(mAudioManager, mAudioFocusRequest);
+          UiThread.run(TtsPlayer.this::engineFailed);
         }
 
         @Override
         public void onError(String utteranceId, int errorCode)
         {
           AudioManagerCompat.abandonAudioFocusRequest(mAudioManager, mAudioFocusRequest);
+          UiThread.run(TtsPlayer.this::engineFailed);
         }
       });
-      mAudioManager = ContextCompat.getSystemService(context, AudioManager.class);
       mParams.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, Config.TTS.getVolume());
       mInitializing = false;
       if (mReloadTriggered && sOnReloadCallback != null)
@@ -277,7 +355,7 @@ public enum TtsPlayer
 
   public static boolean isReady()
   {
-    return (INSTANCE.mTts != null && !INSTANCE.mUnavailable && !INSTANCE.mInitializing);
+    return !INSTANCE.mInitializing && (isNet() || (INSTANCE.mTts != null && !INSTANCE.mUnavailable));
   }
 
   public Locale getVoiceLocale()
@@ -299,10 +377,26 @@ public enum TtsPlayer
     if (Config.TTS.isEnabled())
       try
       {
+        if (isNet())
+        {
+          mNet.speak(textToSpeak, getVolume());
+          return;
+        }
+        if (mTts == null || mUnavailable)
+          return;
+        mLastText = textToSpeak;
+        if (!mTts.isSpeaking())
+        {
+          delayHandler.removeCallbacks(mEngineSilent);
+          delayHandler.postDelayed(mEngineSilent, ENGINE_START_MS);
+        }
         final boolean isMusicActive = mAudioManager.isMusicActive();
         AudioManagerCompat.requestAudioFocus(mAudioManager, mAudioFocusRequest);
         final long delay = isMusicActive ? TTS_SPEAK_DELAY_MILLIS : 0;
-        delayHandler.postDelayed(() -> mTts.speak(textToSpeak, TextToSpeech.QUEUE_ADD, mParams, textToSpeak), delay);
+        delayHandler.postDelayed(() -> {
+          if (mTts != null && mTts.speak(textToSpeak, TextToSpeech.QUEUE_ADD, mParams, textToSpeak) != TextToSpeech.SUCCESS)
+            engineFailed();
+        }, delay);
       }
       catch (IllegalArgumentException e)
       {
@@ -319,7 +413,10 @@ public enum TtsPlayer
 
   public void stop()
   {
-    if (isReady())
+    delayHandler.removeCallbacks(mEngineSilent);
+    if (mNet != null)
+      mNet.stop();
+    if (isReady() && mTts != null && !mUnavailable)
       try
       {
         AudioManagerCompat.abandonAudioFocusRequest(mAudioManager, mAudioFocusRequest);
@@ -432,10 +529,31 @@ public enum TtsPlayer
   {
     List<LanguageData> res = new ArrayList<>();
     if (mUnavailable || mTts == null)
+    {
+      if (isNet())
+        speakByNet();
       return res;
+    }
+
+    final String source = Config.TTS.getSource();
+    final String wanted = TextUtils.isEmpty(Config.TTS.getLanguage()) ? ARABIC : Config.TTS.getLanguage();
+    if (!"engine".equals(source))
+    {
+      // Arabic is wanted: an engine without it does not speak English instead.
+      if (!getUsableLanguages(res))
+        return res;
+      final LanguageData found = findSupportedLanguage(wanted, res);
+      mEngineOk = !mEngineFailed && found != null && found.downloaded && setLanguage(found);
+      Log.i(NetVoice.TAG, "engine " + mTts.getDefaultEngine() + " has " + wanted + ": " + mEngineOk);
+      if (isNet())
+        speakByNet();
+      else
+        setEnabled(Config.TTS.isEnabled());
+      return res;
+    }
 
     LanguageData lang = refreshLanguagesInternal(res);
-    setLanguage(lang);
+    mEngineOk = setLanguage(lang);
 
     setEnabled(Config.TTS.isEnabled());
     return res;

@@ -11,9 +11,10 @@ import androidx.annotation.Nullable;
 
 public class AudioFocusManager
 {
+  // The screen of the car mutes the navigation channel of all applications; what goes to the media channel is heard.
   public static final AudioAttributes AUDIO_ATTRIBUTES =
       new AudioAttributes.Builder()
-          .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+          .setUsage(AudioAttributes.USAGE_MEDIA)
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build();
 
@@ -45,7 +46,7 @@ public class AudioFocusManager
     {
       isMusicActive = mAudioManager.isMusicActive();
       if (Build.VERSION.SDK_INT < 26)
-        mAudioManager.requestAudioFocus(mOnFocusChange, AudioManager.STREAM_VOICE_CALL,
+        mAudioManager.requestAudioFocus(mOnFocusChange, AudioManager.STREAM_MUSIC,
                                         AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
       else
         mAudioManager.requestAudioFocus(mAudioFocusRequest);

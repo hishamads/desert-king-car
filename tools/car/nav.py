@@ -33,6 +33,39 @@ shot("navigation-driving")
 tap_id("menu_button", required=False)
 time.sleep(1)
 shot("navigation-menu")
+said = [l for l in adb("logcat", "-d", "-v", "brief", "-s", "dk-voice").decode(errors="replace").splitlines()]
+print("\n".join(said[-30:]))
+if not any("says:" in l for l in said):
+    print("FAIL the guidance says nothing")
+    failed.append("voice of the guidance")
+
+# The page of the voice and its trial. The sound has to go to the media channel: the car mutes the navigation channel.
+sh("am force-stop " + PKG)
+sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
+time.sleep(10)
+menu("الإعدادات")
+tap("القيادة")
+tap_below("صوت التوجيه")
+time.sleep(2)
+shot("voice")
+tap("جرّب الصوت")
+players = ""
+for _ in range(8):
+    time.sleep(0.7)
+    players += "\n".join(l for l in sh("dumpsys audio").splitlines() if "AudioPlaybackConfiguration" in l and "started" in l) + "\n"
+shot("voice-tried")
+print("players:", players[:1500])
+for source in ("صوت قوقل", "محرك النطق في السيارة", "تلقائي"):
+    tap("من يتكلم")
+    tap(source)
+    time.sleep(1)
+    tap("جرّب الصوت")
+    time.sleep(8)
+    shot("voice-" + source)
+said = adb("logcat", "-d", "-v", "brief", "-s", "dk-voice").decode(errors="replace").splitlines()
+print("\n".join(said[-30:]))
+if "USAGE_ASSISTANCE_NAVIGATION" in players:
+    failed.append("the voice is in the muted channel")
 print("alive", sh(f"pidof {PKG}").strip())
 log = adb("logcat", "-d", "-v", "brief").decode(errors="replace")
 (OUT / "logcat.txt").write_text(log)

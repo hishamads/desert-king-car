@@ -3,7 +3,6 @@ package sa.desertking;
 import android.app.Activity;
 import android.graphics.drawable.GradientDrawable;
 import android.location.Location;
-import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +16,7 @@ import app.organicmaps.MwmApplication;
 import app.organicmaps.R;
 import app.organicmaps.sdk.location.LocationHelper;
 import app.organicmaps.sdk.location.LocationListener;
+import app.organicmaps.sdk.sound.TtsPlayer;
 import app.organicmaps.util.ThemeUtils;
 import java.util.List;
 import java.util.Locale;
@@ -39,9 +39,6 @@ final class PathGuide implements LocationListener
 
   private PathFollower mPath;
   private String mName = "";
-  private TextToSpeech mTts;
-  private boolean mTtsReady;
-  private String mPending;
   private int mOffCount;
   private long mWarnedAt;
   private boolean mArrived;
@@ -148,9 +145,6 @@ final class PathGuide implements LocationListener
       stop();
     else if (mPath != null)
       mLocation.removeListener(this);
-    if (mTts != null)
-      mTts.shutdown();
-    mTts = null;
   }
 
   @Override
@@ -208,21 +202,6 @@ final class PathGuide implements LocationListener
 
   void say(String s)
   {
-    if (mTtsReady)
-    {
-      mTts.speak(s, TextToSpeech.QUEUE_ADD, null, "dk");
-      return;
-    }
-    mPending = s;
-    if (mTts == null)
-      mTts = new TextToSpeech(mActivity.getApplicationContext(), status -> mActivity.runOnUiThread(() -> {
-        if (status != TextToSpeech.SUCCESS || mTts == null)
-          return;
-        mTts.setLanguage(new Locale("ar"));
-        mTtsReady = true;
-        if (mPending != null)
-          say(mPending);
-        mPending = null;
-      }));
+    TtsPlayer.INSTANCE.speak(s);
   }
 }
