@@ -804,7 +804,7 @@ Status Storage::CountryStatus(CountryId const & countryId) const
     return Status::InQueue;
   }
 
-  if (IsDiffApplyingInProgressToCountry(countryId))
+  if (IsDiffApplyingInProgressToCountry(countryId) || m_checkedCountries.count(countryId) != 0)
     return Status::Applying;
 
   return Status::UnknownError;
@@ -904,6 +904,11 @@ void Storage::DownloadCountry(CountryId const & countryId, MapFileType type)
   CHECK_THREAD_CHECKER(m_threadChecker, ());
 
   if (IsCountryInQueue(countryId) || IsDiffApplyingInProgressToCountry(countryId))
+    return;
+
+  // Its file is there and is being checked. Registered from here too, it would be registered twice, and the second time
+  // the map would be removed from the disk while it is in use.
+  if (m_checkedCountries.count(countryId) != 0)
     return;
 
   m_failedCountries.erase(countryId);
@@ -1129,9 +1134,14 @@ void Storage::OnDownloadFinished(QueuedCountry const & queuedCountry, DownloadSt
     /// should make this kind of checks (taking expecting SHA as input). But now it's
     /// not so simple as it may seem ..
 
+    m_checkedCountries.insert(countryId);
     GetPlatform().RunTask(Platform::Thread::File,
                           [path = GetFileDownloadPath(countryId, fileType), sha1 = GetCountryFile(countryId).GetSha1(),
-                           fn = std::move(finishFn)]()
+                           fn = [this, countryId, finishFn](DownloadStatus status)
+                           {
+                             m_checkedCountries.erase(countryId);
+                             finishFn(status);
+                           }]()
     {
       DownloadStatus status = DownloadStatus::Completed;
 
@@ -1197,12 +1207,12 @@ void Storage::RegisterDownloadedFiles(CountryId const & countryId, MapFileType t
 
   CountryFile const countryFile = GetCountryFile(countryId);
   LocalFilePtr localFile = GetLocalFile(countryId, m_currentVersion);
+  bool const isRegistered = localFile && !localFile->IsInBundle();
 
-  if (!localFile || localFile->IsInBundle())
+  if (!isRegistered)
     localFile = PreparePlaceForCountryFiles(m_currentVersion, m_dataDir, countryFile);
   else
   {
-    /// @todo If localFile already exists, we will remove it from disk below?
     LOG(LWARNING, ("Downloaded country file for already existing one", *localFile));
   }
 
@@ -1216,7 +1226,12 @@ void Storage::RegisterDownloadedFiles(CountryId const & countryId, MapFileType t
   string const path = GetFileDownloadPath(countryId, type);
   if (!base::RenameFileX(path, localFile->GetPath(type)))
   {
-    /// @todo If localFile already exists (valid), remove it from disk and return false?
+    if (isRegistered)
+    {
+      // The same map is there already and is in use: keep it.
+      NotifyStatusChangedForHierarchy(countryId);
+      return;
+    }
     localFile->DeleteFromDisk(type);
     fn(false);
     return;

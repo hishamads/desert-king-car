@@ -234,6 +234,9 @@ private:
   /// mwm group.
   CountriesSet m_justDownloaded;
 
+  /// Downloaded and not in the queue any more, but the checksum of the file is still being counted.
+  CountriesSet m_checkedCountries;
+
   /// stores countries whose download has failed recently
   CountriesSet m_failedCountries;
 
