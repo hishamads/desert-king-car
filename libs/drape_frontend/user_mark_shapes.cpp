@@ -3,6 +3,7 @@
 #include "drape_frontend/colored_symbol_shape.hpp"
 #include "drape_frontend/line_shape.hpp"
 #include "drape_frontend/map_shape.hpp"
+#include "drape_frontend/path_text_shape.hpp"
 #include "drape_frontend/poi_symbol_shape.hpp"
 #include "drape_frontend/shape_view_params.hpp"
 #include "drape_frontend/text_layout.hpp"
@@ -22,6 +23,8 @@
 #include "drape/utils/vertex_decl.hpp"
 
 #include "indexer/feature_decl.hpp"
+#include "indexer/map_style.hpp"
+#include "indexer/map_style_reader.hpp"
 #include "indexer/scales.hpp"
 
 #include "geometry/clipping.hpp"
@@ -524,6 +527,62 @@ void ProcessSplineSegmentRects(m2::SharedSpline const & spline, double maxSegmen
   }
 }
 
+namespace
+{
+int constexpr kTrackNameMinZoom = 9;
+// The names of the roads have the numbers of their features; these have only this index.
+uint32_t constexpr kTrackNameIndexBase = 0x40000000;
+uint32_t constexpr kNamesInTile = 1024;
+
+void DrawTrackName(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey, m2::RectD const & tileRect,
+                   ref_ptr<dp::TextureManager> textures, UserLineRenderParams const & line,
+                   m2::SharedSpline const & spline, dp::Batcher & batcher)
+{
+  double const vs = df::VisualParams::Instance().GetVisualScale();
+  // A recorded track trembles; the letters need a calm line.
+  auto const calm = SimplifySpline(spline, math::Pow2(14.0 * vs * GetScreenScale(tileKey.m_zoomLevel)));
+  if (calm->GetSize() < 2)
+    return;
+
+  PathTextViewParams params;
+  params.m_tileCenter = tileRect.Center();
+  params.m_depthLayer = DepthLayer::RoutingMarkLayer;
+  params.m_depthTestEnabled = false;
+  params.m_depth = 9000;  // before the names of the roads
+  params.m_minVisibleScale = 1;
+  params.m_rank = 0;
+  params.m_mainText = line.m_title;
+  params.m_mainTextLanguageIndex = localisation::kUnsupportedLanguageIndex;
+  params.m_auxTextLanguageIndex = localisation::kUnsupportedLanguageIndex;
+  params.m_baseGtoPScale = 1.0 / GetScreenScale(tileKey.m_zoomLevel);
+
+  // The colour of the line itself, made dark enough to be read on white, or light enough on black.
+  bool const dark = MapStyleIsDark(GetStyleReader().GetCurrentStyle());
+  dp::Color const c = line.m_layers.front().m_color;
+  double const light = (0.3 * c.GetRed() + 0.59 * c.GetGreen() + 0.11 * c.GetBlue()) / 255.0;
+  auto const shade = [&](uint8_t v) -> uint8_t
+  {
+    if (dark)
+      return static_cast<uint8_t>(light < 0.6 ? v + (255 - v) * (0.6 - light) : v);
+    return static_cast<uint8_t>(light > 0.35 ? v * 0.35 / light : v);
+  };
+  params.m_textFont.m_color = dp::Color(shade(c.GetRed()), shade(c.GetGreen()), shade(c.GetBlue()), 255);
+  params.m_textFont.m_outlineColor = dark ? dp::Color(0, 0, 0, 230) : dp::Color(255, 255, 255, 240);
+  params.m_textFont.m_size = static_cast<float>(13.0 * vs);
+
+  uint32_t index = kTrackNameIndexBase + line.m_titleIndex * kNamesInTile;
+  for (auto const & part : m2::ClipSplineByRect(tileRect, calm))
+  {
+    PathTextShape shape(part, params, tileKey, index, index + kNamesInTile);
+    if (shape.CalculateLayout(textures) && shape.GetOffsets().size() < 64)
+      shape.Draw(context, make_ref(&batcher), textures);
+    index += 64;
+    if (index >= kTrackNameIndexBase + (line.m_titleIndex + 1) * kNamesInTile)
+      break;
+  }
+}
+}  // namespace
+
 void CacheUserLines(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey, ref_ptr<dp::TextureManager> textures,
                     kml::TrackIdCollection const & linesId, UserLinesRenderCollection const & renderParams,
                     dp::Batcher & batcher)
@@ -595,9 +654,20 @@ void CacheUserLines(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKe
           params.m_minVisibleScale = 1;
           params.m_rank = 0;
 
+          if (renderInfo.m_style != UserLineMark::Style::Solid)
+          {
+            // A third of the mask has to hold whole periods: 480 / 3 = 4 * (24 + 16), 504 / 3 = 6 * (16 + 12).
+            bool const dots = renderInfo.m_style == UserLineMark::Style::Dots;
+            params.m_pattern = dots ? dp::PenPatternT{16, 12, 0} : dp::PenPatternT{24, 16};
+            params.m_patternScale = params.m_width / (dots ? 16.0f : 8.0f);
+            params.m_baseGtoPScale = 1.0 / GetScreenScale(tileKey.m_zoomLevel);
+          }
           LineShape(clippedSpline, params).Draw(context, make_ref(&batcher), textures);
         }
       }
+
+      if (!renderInfo.m_title.empty() && !renderInfo.m_layers.empty() && tileKey.m_zoomLevel >= kTrackNameMinZoom)
+        DrawTrackName(context, tileKey, tileRect, textures, renderInfo, spline, batcher);
     }
   }
 }

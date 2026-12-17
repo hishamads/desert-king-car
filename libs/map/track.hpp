@@ -67,6 +67,18 @@ public:
   float GetWidth(size_t layerIndex) const override;
   float GetDepth(size_t layerIndex) const override;
   void ForEachGeometry(GeometryFnT && fn) const override;
+  Style GetStyle() const override;
+  std::string GetTitle() const override;
+  bool IsHidden() const override { return !ms_shown; }
+
+  void SetLine(Style style, float width);
+  void SetDirty() { m_isDirty = true; }
+  /// When it was recorded: its first point with a time, else the time of its saving. Seconds, 0 when not known.
+  int64_t GetRecordedAt() const;
+
+  // For all the tracks: the switches «مساراتي» and «أسماء المسارات».
+  static bool ms_shown;
+  static bool ms_named;
 
   void Attach(kml::MarkGroupId groupId);
   void Detach();

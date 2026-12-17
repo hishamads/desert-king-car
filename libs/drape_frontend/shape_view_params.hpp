@@ -89,6 +89,8 @@ struct LineViewParams : CommonViewParams
   dp::LineJoin m_join;
   dp::PenPatternT m_pattern;
   double m_baseGtoPScale = 1.0;
+  // The pattern is drawn so many times longer than it is written, to go with the width of the line.
+  float m_patternScale = 1.0f;
   int m_zoomLevel = -1;
 };
 

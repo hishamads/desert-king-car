@@ -116,6 +116,17 @@ public:
   virtual float GetWidth(size_t layerIndex) const = 0;
   virtual float GetDepth(size_t layerIndex) const = 0;
 
+  enum class Style : uint8_t
+  {
+    Solid = 0,
+    Dashes = 1,
+    Dots = 2
+  };
+  virtual Style GetStyle() const { return Style::Solid; }
+  // The name along the line; empty when it is not to be shown.
+  virtual std::string GetTitle() const { return {}; }
+  virtual bool IsHidden() const { return false; }
+
   using GeometryFnT = std::function<void(std::vector<m2::PointD> &&)>;
   virtual void ForEachGeometry(GeometryFnT && fn) const = 0;
 

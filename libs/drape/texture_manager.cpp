@@ -44,7 +44,7 @@ uint32_t constexpr kGlyphsTextureSize = 1024;
 size_t constexpr kInvalidGlyphGroup = std::numeric_limits<size_t>::max();
 
 // Reserved for elements like RuleDrawer or other LineShapes.
-uint32_t constexpr kReservedPatterns = 10;
+uint32_t constexpr kReservedPatterns = 40;  // the lines of the tracks: 1 row for dashes and 16 for dots
 size_t constexpr kReservedColors = 384;
 
 // TODO(AB): Investigate if it can be set to 1.0.

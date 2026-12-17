@@ -1015,6 +1015,12 @@ drape_ptr<UserLineRenderParams> DrapeEngine::GenerateLineRenderInfo(UserLineMark
   auto renderInfo = make_unique_dp<UserLineRenderParams>();
   renderInfo->m_minZoom = mark->GetMinZoom();
   renderInfo->m_depthLayer = mark->GetDepthLayer();
+  if (mark->IsHidden())
+    return renderInfo;
+  renderInfo->m_style = mark->GetStyle();
+  renderInfo->m_title = mark->GetTitle();
+  // Only to tell the names of two tracks in one tile from each other.
+  renderInfo->m_titleIndex = static_cast<uint32_t>(mark->GetId() & 0xFFFF);
 
   mark->ForEachGeometry([&renderInfo](std::vector<m2::PointD> && points)
   { renderInfo->m_splines.emplace_back(std::move(points)); });

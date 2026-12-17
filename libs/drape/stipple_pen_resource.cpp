@@ -41,6 +41,11 @@ StipplePenRasterizator::StipplePenRasterizator(StipplePenKey const & key) : m_ke
     m_patternLength = 2 * m_key.m_pattern[0] + m_key.m_pattern[1];
     m_height = m_key.m_pattern[2] + m_key.m_pattern[3];
   }
+  else if (IsDotPattern(m_key.m_pattern))
+  {
+    m_patternLength = m_key.m_pattern[0] + m_key.m_pattern[1];
+    m_height = m_key.m_pattern[0];
+  }
   else
   {
     m_patternLength = std::accumulate(m_key.m_pattern.begin(), m_key.m_pattern.end(), 0);
@@ -57,6 +62,8 @@ void StipplePenRasterizator::Rasterize(uint8_t * buffer) const
 {
   if (IsTrianglePattern(m_key.m_pattern))
     RasterizeTriangle(buffer);
+  else if (IsDotPattern(m_key.m_pattern))
+    RasterizeDots(buffer);
   else
     RasterizeDash(buffer);
 }
@@ -77,6 +84,22 @@ void StipplePenRasterizator::RasterizeDash(uint8_t * pixels) const
   }
 
   ClonePattern(pixels);
+}
+
+void StipplePenRasterizator::RasterizeDots(uint8_t * pixels) const
+{
+  double const r = m_key.m_pattern[0] / 2.0;
+  for (uint32_t y = 0; y < m_height; ++y)
+  {
+    memset(pixels, 0, m_pixelLength + 2);
+    for (uint32_t x = 0; x < m_key.m_pattern[0]; ++x)
+    {
+      double const dist = std::hypot(x + 0.5 - r, y + 0.5 - r);
+      pixels[1 + x] = static_cast<uint8_t>(255 * math::Clamp(r - dist + 0.5, 0.0, 1.0));
+    }
+    ClonePattern(pixels);
+    pixels += kMaxStipplePenLength;
+  }
 }
 
 void StipplePenRasterizator::ClonePattern(uint8_t * pixels) const

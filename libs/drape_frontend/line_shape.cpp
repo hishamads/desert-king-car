@@ -34,9 +34,9 @@ namespace
 class TextureCoordGenerator
 {
 public:
-  explicit TextureCoordGenerator(dp::TextureManager::StippleRegion const & region)
+  TextureCoordGenerator(dp::TextureManager::StippleRegion const & region, float scale)
     : m_region(region)
-    , m_maskSize(m_region.GetMaskPixelSize())
+    , m_maskLength(m_region.GetMaskPixelSize().x * scale)
   {}
 
   glsl::vec4 GetTexCoordsByDistance(float distance, bool isLeft) const
@@ -45,13 +45,13 @@ public:
     return {distance / GetMaskLength(), texRect.minX(), texRect.SizeX(), isLeft ? texRect.minY() : texRect.maxY()};
   }
 
-  uint32_t GetMaskLength() const { return m_maskSize.x; }
+  float GetMaskLength() const { return m_maskLength; }
 
   dp::TextureManager::StippleRegion const & GetRegion() const { return m_region; }
 
 private:
   dp::TextureManager::StippleRegion const m_region;
-  m2::PointU const m_maskSize;
+  float const m_maskLength;
 };
 
 struct BaseBuilderParams
@@ -372,11 +372,12 @@ public:
   {
     dp::TextureManager::StippleRegion m_stipple;
     float m_baseGtoP;
+    float m_patternScale;
   };
 
   DashedLineBuilder(BuilderParams const & params, size_t pointsInSpline)
     : TBase(params, pointsInSpline * 8, (pointsInSpline - 2) * 8)
-    , m_texCoordGen(params.m_stipple)
+    , m_texCoordGen(params.m_stipple, params.m_patternScale)
     , m_baseGtoPScale(params.m_baseGtoP)
   {}
 
@@ -632,6 +633,7 @@ void LineShape::Prepare(ref_ptr<dp::TextureManager> textures) const
     commonParamsBuilder(p);
     p.m_stipple = maskRegion;
     p.m_baseGtoP = static_cast<float>(m_params.m_baseGtoPScale);
+    p.m_patternScale = m_params.m_patternScale;
 
     auto builder = std::make_unique<DashedLineBuilder>(p, m_spline->GetPath().size());
     Construct<DashedLineBuilder>(*builder);

@@ -145,6 +145,7 @@ set(SRC
   read_metaline_task.hpp
   read_mwm_task.cpp
   read_mwm_task.hpp
+  recorded_line.hpp
   render_group.cpp
   render_group.hpp
   render_node.hpp

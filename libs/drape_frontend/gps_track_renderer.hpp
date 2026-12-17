@@ -47,8 +47,7 @@ public:
 
 private:
   size_t GetAvailablePointsCount() const;
-  dp::Color CalculatePointColor(size_t pointIndex, m2::PointD const & curPoint, double lengthFromStart,
-                                double fullLength) const;
+  dp::Color CalculatePointColor(size_t pointIndex, m2::PointD const & curPoint) const;
   dp::Color GetColorBySpeed(double speed) const;
 
   TRenderDataRequestFn m_dataRequestFn;

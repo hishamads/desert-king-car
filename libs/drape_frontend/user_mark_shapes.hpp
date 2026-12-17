@@ -83,6 +83,9 @@ struct UserLineRenderParams
 {
   int m_minZoom = 1;
   DepthLayer m_depthLayer = DepthLayer::UserLineLayer;
+  UserLineMark::Style m_style = UserLineMark::Style::Solid;
+  std::string m_title;
+  uint32_t m_titleIndex = 0;
   std::vector<LineLayer> m_layers;
   std::vector<m2::SharedSpline> m_splines;
 };

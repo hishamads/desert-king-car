@@ -168,6 +168,7 @@ public:
     void AttachTrack(kml::TrackId trackId, kml::MarkGroupId groupId);
     void DetachTrack(kml::TrackId trackId, kml::MarkGroupId groupId);
     void ChangeTrackColor(kml::TrackId trackId, dp::Color color);
+    void ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width);
     void UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData);
 
     void SetCategoryName(kml::MarkGroupId categoryId, std::string const & name);
@@ -228,6 +229,19 @@ public:
   UserMark const * GetUserMark(kml::MarkId markId) const;
   Bookmark const * GetBookmark(kml::MarkId markId) const;
   Track const * GetTrack(kml::TrackId trackId) const;
+
+  /// All the tracks on the map or none, with their names or without. Nothing changes in their files.
+  void SetTracksShown(bool shown, bool named);
+
+  /// How new tracks are drawn, and the one being recorded.
+  struct NewTrack
+  {
+    Track::Style m_style = Track::Style::Solid;
+    float m_width = 6.0f;
+    uint32_t m_rgba = 0;  // 0 - another colour for each track
+  };
+  static NewTrack GetNewTrack();
+  static void SetNewTrack(NewTrack const & line);
 
   kml::MarkIdSet const & GetUserMarkIds(kml::MarkGroupId groupId) const;
   kml::TrackIdSet const & GetTrackIds(kml::MarkGroupId groupId) const;
@@ -620,6 +634,7 @@ private:
   void DeleteTrack(kml::TrackId trackId);
   void MoveTrack(kml::TrackId trackID, kml::MarkGroupId curGroupID, kml::MarkGroupId newGroupID);
   void ChangeTrackColor(kml::TrackId trackId, dp::Color color);
+  void ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width);
   void UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData);
 
   void ClearGroup(kml::MarkGroupId groupId);

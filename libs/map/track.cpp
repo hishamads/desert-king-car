@@ -196,6 +196,47 @@ void Track::ForEachGeometry(GeometryFnT && fn) const
   }
 }
 
+bool Track::ms_shown = true;
+bool Track::ms_named = true;
+
+namespace
+{
+// Kept with the track in its file.
+std::string const kStyleProperty = "dk_line";
+}  // namespace
+
+Track::Style Track::GetStyle() const
+{
+  auto const it = m_data.m_properties.find(kStyleProperty);
+  if (it == m_data.m_properties.end())
+    return Style::Solid;
+  return it->second == "1" ? Style::Dashes : it->second == "2" ? Style::Dots : Style::Solid;
+}
+
+std::string Track::GetTitle() const
+{
+  return ms_named ? GetName() : std::string();
+}
+
+void Track::SetLine(Style style, float width)
+{
+  m_isDirty = true;
+  m_data.m_properties[kStyleProperty] = std::to_string(static_cast<int>(style));
+  for (auto & layer : m_data.m_layers)
+    layer.m_lineWidth = width;
+}
+
+int64_t Track::GetRecordedAt() const
+{
+  for (auto const & times : m_data.m_geometry.m_timestamps)
+    for (auto const t : times)
+      if (t > 0)
+        return static_cast<int64_t>(t);
+  if (m_data.m_timestamp == kml::Timestamp{})
+    return 0;
+  return static_cast<int64_t>(kml::TimestampClock::to_time_t(m_data.m_timestamp));
+}
+
 void Track::Attach(kml::MarkGroupId groupId)
 {
   ASSERT_EQUAL(m_groupID, kml::kInvalidMarkGroupId, ());

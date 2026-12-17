@@ -36,6 +36,12 @@ inline bool IsTrianglePattern(PenPatternT const & p)
   return p.size() == 4;
 }
 
+// Round dots: diameter, space, nothing. For the tracks of the user.
+inline bool IsDotPattern(PenPatternT const & p)
+{
+  return p.size() == 3;
+}
+
 class StipplePenKey : public Texture::Key
 {
 public:
@@ -62,6 +68,7 @@ public:
 private:
   void RasterizeDash(uint8_t * buffer) const;
   void RasterizeTriangle(uint8_t * buffer) const;
+  void RasterizeDots(uint8_t * buffer) const;
   void ClonePattern(uint8_t * pixels) const;
 
 private:

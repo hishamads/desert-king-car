@@ -5,6 +5,7 @@
 #include "map/user_mark_id_storage.hpp"
 
 #include "drape_frontend/drape_engine.hpp"
+#include "drape_frontend/recorded_line.hpp"
 #include "drape_frontend/selection_shape.hpp"
 #include "drape_frontend/visual_params.hpp"
 
@@ -42,6 +43,11 @@
 
 namespace
 {
+std::string_view constexpr kTracksShown = "DesertKingTracksShown";
+std::string_view constexpr kTracksNamed = "DesertKingTracksNamed";
+std::string_view constexpr kNewTrackStyle = "DesertKingNewTrackStyle";
+std::string_view constexpr kNewTrackWidth = "DesertKingNewTrackWidth";
+std::string_view constexpr kNewTrackColor = "DesertKingNewTrackColor";
 std::string const kLastEditedBookmarkCategory = "LastBookmarkCategory";
 std::string const kLastEditedBookmarkColor = "LastBookmarkColor";
 std::string const kMetadataFileName = "bm.json";
@@ -910,6 +916,8 @@ Track::TrackSelectionInfo BookmarkManager::FindNearestTrack(m2::RectD const & to
 {
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   Track::TrackSelectionInfo selectionInfo;
+  if (!Track::ms_shown && !tracksFilter)
+    return selectionInfo;  // What is not seen is not touched.
 
   for (auto const & pair : m_categories)
   {
@@ -1137,8 +1145,10 @@ kml::TrackId BookmarkManager::SaveTrackRecording(std::string trackName)
   kml::SetDefaultStr(trackData.m_name, trackName);
 
   kml::ColorData colorData;
-  colorData.m_rgba = GenerateTrackRecordingColor().GetRGBA();
+  auto const newTrack = GetNewTrack();
+  colorData.m_rgba = newTrack.m_rgba != 0 ? newTrack.m_rgba : GenerateTrackRecordingColor().GetRGBA();
   kml::TrackLayer layer;
+  layer.m_lineWidth = newTrack.m_width;
   layer.m_color = std::move(colorData);
 
   std::vector<kml::TrackLayer> m_layers;
@@ -1146,8 +1156,11 @@ kml::TrackId BookmarkManager::SaveTrackRecording(std::string trackName)
   trackData.m_layers = std::move(m_layers);
   trackData.m_timestamp = kml::TimestampClock::now();
 
+  if (!Track::ms_shown)
+    SetTracksShown(true, Track::ms_named);  // What was just saved has to be seen.
   auto editSession = GetEditSession();
   auto const track = editSession.CreateTrack(std::move(trackData));
+  track->SetLine(newTrack.m_style, newTrack.m_width);
   auto const groupId = LastEditedBMCategory();
   auto const trackId = track->GetId();
   AttachTrack(trackId, groupId);
@@ -1189,8 +1202,10 @@ kml::TrackId BookmarkManager::SaveRoute(std::vector<geometry::PointWithAltitude>
   kml::SetDefaultStr(trackData.m_name, GenerateSavedRouteName(from, to));
 
   kml::ColorData colorData;
-  colorData.m_rgba = GenerateTrackRecordingColor().GetRGBA();
+  auto const line = GetNewTrack();
+  colorData.m_rgba = line.m_rgba != 0 ? line.m_rgba : GenerateTrackRecordingColor().GetRGBA();
   kml::TrackLayer layer;
+  layer.m_lineWidth = line.m_width;
   layer.m_color = colorData;
 
   std::vector<kml::TrackLayer> layers;
@@ -1199,8 +1214,11 @@ kml::TrackId BookmarkManager::SaveRoute(std::vector<geometry::PointWithAltitude>
 
   trackData.m_timestamp = kml::TimestampClock::now();
 
+  if (!Track::ms_shown)
+    SetTracksShown(true, Track::ms_named);  // What was just saved has to be seen.
   auto editSession = GetEditSession();
   auto const track = editSession.CreateTrack(std::move(trackData));
+  track->SetLine(line.m_style, line.m_width);
   auto const groupId = LastEditedBMCategory();
   auto const trackId = track->GetId();
   AttachTrack(trackId, groupId);
@@ -1925,6 +1943,9 @@ void BookmarkManager::SaveState() const
 void BookmarkManager::LoadState()
 {
   settings::TryGet(kLastEditedBookmarkCategory, m_lastCategoryUrl);
+  settings::TryGet(kTracksShown, Track::ms_shown);
+  settings::TryGet(kTracksNamed, Track::ms_named);
+  SetNewTrack(GetNewTrack());
 
   uint32_t color;
   if (settings::Get(kLastEditedBookmarkColor, color) && color > static_cast<uint32_t>(kml::PredefinedColor::None) &&
@@ -2324,6 +2345,54 @@ void BookmarkManager::ChangeTrackColor(kml::TrackId trackId, dp::Color color)
   CHECK_THREAD_CHECKER(m_threadChecker, ());
   auto * track = GetTrackForEdit(trackId);
   track->SetColor(color);
+}
+
+void BookmarkManager::ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  GetTrackForEdit(trackId)->SetLine(style, width);
+}
+
+void BookmarkManager::SetTracksShown(bool shown, bool named)
+{
+  CHECK_THREAD_CHECKER(m_threadChecker, ());
+  if (shown == Track::ms_shown && named == Track::ms_named)
+    return;
+  Track::ms_shown = shown;
+  Track::ms_named = named;
+  settings::Set(kTracksShown, shown);
+  settings::Set(kTracksNamed, named);
+  for (auto & pair : m_tracks)
+  {
+    if (pair.second->GetGroupId() == kml::kInvalidMarkGroupId)
+      continue;
+    pair.second->SetDirty();
+    m_changesTracker.OnUpdateLine(pair.first);
+  }
+  NotifyChanges(false /* saveChangesOnDisk */);
+}
+
+// static
+BookmarkManager::NewTrack BookmarkManager::GetNewTrack()
+{
+  NewTrack line;
+  uint32_t style = 0;
+  double width = line.m_width;
+  settings::TryGet(kNewTrackStyle, style);
+  settings::TryGet(kNewTrackWidth, width);
+  settings::TryGet(kNewTrackColor, line.m_rgba);
+  line.m_style = static_cast<Track::Style>(std::min(style, 2u));
+  line.m_width = static_cast<float>(math::Clamp(width, 2.0, 20.0));
+  return line;
+}
+
+// static
+void BookmarkManager::SetNewTrack(NewTrack const & line)
+{
+  settings::Set(kNewTrackStyle, static_cast<uint32_t>(line.m_style));
+  settings::Set(kNewTrackWidth, static_cast<double>(line.m_width));
+  settings::Set(kNewTrackColor, line.m_rgba);
+  df::RecordedLine::Set(static_cast<int>(line.m_style), line.m_width, line.m_rgba);
 }
 
 void BookmarkManager::UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData)
@@ -3788,6 +3857,11 @@ void BookmarkManager::EditSession::UpdateBookmark(kml::MarkId bmId, kml::Bookmar
 void BookmarkManager::EditSession::UpdateTrack(kml::TrackId trackId, kml::TrackData const & trackData)
 {
   return m_bmManager.UpdateTrack(trackId, trackData);
+}
+
+void BookmarkManager::EditSession::ChangeTrackLine(kml::TrackId trackId, Track::Style style, float width)
+{
+  m_bmManager.ChangeTrackLine(trackId, style, width);
 }
 
 void BookmarkManager::EditSession::ChangeTrackColor(kml::TrackId trackId, dp::Color color)

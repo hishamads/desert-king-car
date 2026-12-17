@@ -80,7 +80,7 @@ void PathTextShape::DrawPathTextPlain(ref_ptr<dp::GraphicsContext> context, ref_
   dp::TextureManager::ColorRegion color;
   textures->GetColorRegion(m_params.m_textFont.m_color, color);
 
-  auto state = CreateRenderState(gpu::Program::Text, DepthLayer::OverlayLayer);
+  auto state = CreateRenderState(gpu::Program::Text, m_params.m_depthLayer);
   state.SetProgram3d(gpu::Program::TextBillboard);
   state.SetDepthTestEnabled(m_params.m_depthTestEnabled);
   state.SetColorTexture(color.GetTexture());
@@ -116,7 +116,7 @@ void PathTextShape::DrawPathTextOutlined(ref_ptr<dp::GraphicsContext> context, r
   textures->GetColorRegion(m_params.m_textFont.m_color, color);
   textures->GetColorRegion(m_params.m_textFont.m_outlineColor, outline);
 
-  auto state = CreateRenderState(gpu::Program::TextOutlined, DepthLayer::OverlayLayer);
+  auto state = CreateRenderState(gpu::Program::TextOutlined, m_params.m_depthLayer);
   state.SetProgram3d(gpu::Program::TextOutlinedBillboard);
   state.SetDepthTestEnabled(m_params.m_depthTestEnabled);
   state.SetColorTexture(color.GetTexture());

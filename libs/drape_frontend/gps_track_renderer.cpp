@@ -4,6 +4,7 @@
 #include "drape_frontend/color_constants.hpp"
 #include "drape_frontend/frame_values.hpp"
 #include "drape_frontend/map_shape.hpp"
+#include "drape_frontend/recorded_line.hpp"
 #include "drape_frontend/shape_view_params.hpp"
 #include "drape_frontend/visual_params.hpp"
 
@@ -16,9 +17,6 @@
 #include "drape/render_state.hpp"
 #include "drape/vertex_array_buffer.hpp"
 
-#include "indexer/map_style.hpp"
-#include "indexer/map_style_reader.hpp"
-
 #include "geometry/rect2d.hpp"
 #include "geometry/screenbase.hpp"
 
@@ -28,7 +26,7 @@
 #include "base/stl_helpers.hpp"
 
 #include <algorithm>
-#include <array>
+#include <cmath>
 
 namespace df
 {
@@ -43,22 +41,9 @@ int constexpr kMinVisibleZoomLevel = 5;
 
 uint32_t constexpr kAveragePointsCount = 512;
 
-// Radius of circles depending on zoom levels.
-std::array<float, 20> constexpr kRadiusInPixel = {
-    // 1   2     3     4     5     6     7     8     9     10
-    0.8f, 0.8f, 1.5f, 2.5f, 2.5f, 2.5f, 2.5f, 2.5f, 2.5f, 2.5f,
-    // 11   12    13    14    15    16    17    18    19     20
-    2.5f, 2.5f, 2.5f, 2.5f, 3.0f, 4.0f, 4.5f, 4.5f, 5.0f, 5.5f};
-
 double constexpr kHumanSpeed = 2.6;  // meters per second
 double constexpr kCarSpeed = 6.2;    // meters per second
-uint8_t constexpr kMinDayAlpha = 90;
-uint8_t constexpr kMaxDayAlpha = 144;
-uint8_t constexpr kMinNightAlpha = 50;
-uint8_t constexpr kMaxNightAlpha = 102;
 double constexpr kUnknownDistanceTime = 5 * 60;  // seconds
-
-double constexpr kDistanceScalar = 0.4;
 
 #ifdef DEBUG
 bool GpsPointsSortPredicate(GpsTrackPoint const & pt1, GpsTrackPoint const & pt2)
@@ -143,8 +128,7 @@ size_t GpsTrackRenderer::GetAvailablePointsCount() const
   return pointsCount;
 }
 
-dp::Color GpsTrackRenderer::CalculatePointColor(size_t pointIndex, m2::PointD const & curPoint, double lengthFromStart,
-                                                double fullLength) const
+dp::Color GpsTrackRenderer::CalculatePointColor(size_t pointIndex, m2::PointD const & curPoint) const
 {
   ASSERT_LESS(pointIndex, m_points.size(), ());
   if (pointIndex + 1 == m_points.size())
@@ -153,22 +137,14 @@ dp::Color GpsTrackRenderer::CalculatePointColor(size_t pointIndex, m2::PointD co
   GpsTrackPoint const & start = m_points[pointIndex];
   GpsTrackPoint const & end = m_points[pointIndex + 1];
 
-  double startAlpha = kMinDayAlpha;
-  double endAlpha = kMaxDayAlpha;
-  auto const style = GetStyleReader().GetCurrentStyle();
-  if (MapStyleIsDark(style))
-  {
-    startAlpha = kMinNightAlpha;
-    endAlpha = kMaxNightAlpha;
-  }
-
-  double const ta = math::Clamp(lengthFromStart / fullLength, 0.0, 1.0);
-  double const alpha = startAlpha * (1.0 - ta) + endAlpha * ta;
+  // The circles lie on each other: any transparency would be seen as beads.
+  if (uint32_t const rgba = RecordedLine::ms_rgba; rgba != 0)
+    return dp::Color(rgba);
 
   if ((end.m_timestamp - start.m_timestamp) > kUnknownDistanceTime)
   {
     dp::Color const color = df::GetColorConstant(df::kTrackUnknownDistanceColor);
-    return dp::Color(color.GetRed(), color.GetGreen(), color.GetBlue(), static_cast<uint8_t>(alpha));
+    return dp::Color(color.GetRed(), color.GetGreen(), color.GetBlue(), 255);
   }
 
   double const length = (end.m_point - start.m_point).Length();
@@ -177,7 +153,7 @@ dp::Color GpsTrackRenderer::CalculatePointColor(size_t pointIndex, m2::PointD co
 
   double const speed = std::max(start.m_speedMPS * (1.0 - td) + end.m_speedMPS * td, 0.0);
   dp::Color const color = GetColorBySpeed(speed);
-  return dp::Color(color.GetRed(), color.GetGreen(), color.GetBlue(), static_cast<uint8_t>(alpha));
+  return dp::Color(color.GetRed(), color.GetGreen(), color.GetBlue(), 255);
 }
 
 dp::Color GpsTrackRenderer::GetColorBySpeed(double speed) const
@@ -215,11 +191,16 @@ void GpsTrackRenderer::RenderTrack(ref_ptr<dp::GraphicsContext> context, ref_ptr
     if (m_waitForRenderData)
       return;
 
-    m_radius = CalculateRadius(screen, kRadiusInPixel);
+    // The same width as the track will have when it is saved.
+    m_radius = static_cast<float>(0.5 * RecordedLine::ms_width * (zoomLevel <= 10 ? 0.7 : 1.0) *
+                                  VisualParams::Instance().GetVisualScale());
     double const currentScaleGtoP = 1.0 / screen.GetScale();
     double const radiusMercator = m_radius / currentScaleGtoP;
     double const diameterMercator = 2.0 * radiusMercator;
-    double const step = diameterMercator + kDistanceScalar * diameterMercator;
+    // A line is made of circles: close to each other for a solid one, in groups for dashes.
+    int const style = RecordedLine::ms_style;
+    double const step = style == 2 ? diameterMercator * 1.75 : radiusMercator * 0.5;
+    double const period = 5.0 * diameterMercator;
 
     // Update points' positions and colors.
     ASSERT(!m_renderData.empty(), ());
@@ -238,26 +219,50 @@ void GpsTrackRenderer::RenderTrack(ref_ptr<dp::GraphicsContext> context, ref_ptr
     size_t cacheIndex = 0;
     if (m_points.size() == 1)
     {
-      dp::Color const color = GetColorBySpeed(m_points.front().m_speedMPS);
+      uint32_t const rgba = RecordedLine::ms_rgba;
+      dp::Color const color = rgba != 0 ? dp::Color(rgba) : GetColorBySpeed(m_points.front().m_speedMPS);
       m2::PointD const pt = MapShape::ConvertToLocal(m_points.front().m_point, m_pivot, kShapeCoordScalar);
       m_handlesCache[cacheIndex].first->SetPoint(0, pt, m_radius, color);
       m_handlesCache[cacheIndex].second++;
     }
     else
     {
-      m2::Spline::iterator it;
-      it.Attach(m_pointsSpline);
-      auto const fullLength = it.GetFullLength();
+      // By the pieces between the points: what lies off the screen is passed at once, however long the track is.
       double lengthFromStart = 0.0;
-      while (!it.BeginAgain())
+      double next = 0.0;  // from the beginning of the piece to the next circle
+      for (size_t i = 0; i + 1 < m_points.size(); ++i)
       {
-        m2::PointD const pt = it.m_pos;
-        m2::RectD pointRect(pt.x - radiusMercator, pt.y - radiusMercator, pt.x + radiusMercator, pt.y + radiusMercator);
-        if (screen.ClipRect().IsIntersect(pointRect))
+        m2::PointD const & from = m_points[i].m_point;
+        m2::PointD const & to = m_points[i + 1].m_point;
+        double const length = (to - from).Length();
+        if (length <= 0.0)
+          continue;
+
+        m2::RectD rect(from, to);
+        rect.Inflate(radiusMercator, radiusMercator);
+        if (!screen.ClipRect().IsIntersect(rect))
         {
-          dp::Color const color = CalculatePointColor(it.GetIndex(), pt, lengthFromStart, fullLength);
+          if (next < length)
+            next += (std::floor((length - next) / step) + 1.0) * step;
+          next -= length;
+          lengthFromStart += length;
+          continue;
+        }
+
+        for (; next < length; next += step)
+        {
+          // Half a diameter is added at both ends of a dash by its round circles.
+          if (style == 1 && std::fmod(lengthFromStart + next, period) > 2.0 * diameterMercator)
+            continue;
+          m2::PointD const pt = from + (to - from) * (next / length);
+          m2::RectD const pointRect(pt.x - radiusMercator, pt.y - radiusMercator, pt.x + radiusMercator,
+                                    pt.y + radiusMercator);
+          if (!screen.ClipRect().IsIntersect(pointRect))
+            continue;
+
           m2::PointD const convertedPt = MapShape::ConvertToLocal(pt, m_pivot, kShapeCoordScalar);
-          m_handlesCache[cacheIndex].first->SetPoint(m_handlesCache[cacheIndex].second, convertedPt, m_radius, color);
+          m_handlesCache[cacheIndex].first->SetPoint(m_handlesCache[cacheIndex].second, convertedPt, m_radius,
+                                                     CalculatePointColor(i, pt));
           m_handlesCache[cacheIndex].second++;
           if (m_handlesCache[cacheIndex].second >= m_handlesCache[cacheIndex].first->GetPointsCount())
             cacheIndex++;
@@ -269,8 +274,8 @@ void GpsTrackRenderer::RenderTrack(ref_ptr<dp::GraphicsContext> context, ref_ptr
             return;
           }
         }
-        lengthFromStart += step;
-        it.Advance(step);
+        next -= length;
+        lengthFromStart += length;
       }
 
 #ifdef GPS_TRACK_SHOW_RAW_POINTS
