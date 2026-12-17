@@ -81,9 +81,10 @@ final class PathGuide implements LocationListener
     final int screen = activity.getResources().getDisplayMetrics().widthPixels;
     final FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(
         Math.min(dp(440), screen - dp(24)), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-    fp.topMargin = dp(36);
+    fp.topMargin = dp(40); // until the height of the bar is known
     mCard.setVisibility(View.GONE);
     root.addView(mCard, fp);
+    Sides.keepBelowBar(mCard, 16, true);
 
     // The screen was rebuilt (rotation, day and night) in the middle of a walk: go on.
     if (sPath != null)

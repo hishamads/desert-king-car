@@ -15,6 +15,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import app.organicmaps.R;
 import app.organicmaps.util.ThemeUtils;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -216,6 +218,35 @@ public final class Sides
       v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), hidden);
       v.post(v::requestLayout);
     });
+  }
+
+  /**
+   * What stands at the top of the map begins under the bar of the car, however high it is, and under the buttons of
+   * قمر قنبر. Asked at each layout: before Android 11 the views are often not told of the bars.
+   */
+  static void keepBelowBar(@NonNull View v, int gapDp, boolean underQamar)
+  {
+    final View root = (View) v.getParent();
+    final int gap = Math.round(gapDp * v.getResources().getDisplayMetrics().density);
+    final Runnable place = () -> {
+      final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(root);
+      if (insets == null)
+        return;
+      final int[] at = new int[2];
+      root.getLocationInWindow(at);
+      int top = Math.max(0, insets.getInsets(WindowInsetsCompat.Type.systemBars()).top - at[1]) + gap;
+      final int bar = underQamar ? QamarCard.barHeight(v.getContext()) : 0;
+      if (bar > 0)
+        top += bar + Math.round(8 * v.getResources().getDisplayMetrics().density);
+      final ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+      if (lp.topMargin == top)
+        return;
+      lp.topMargin = top;
+      v.setLayoutParams(lp);
+    };
+    root.addOnLayoutChangeListener((x, l, t, r, b, ol, ot, or, ob) -> root.post(place));
+    v.addOnLayoutChangeListener((x, l, t, r, b, ol, ot, or, ob) -> v.post(place));
+    root.post(place);
   }
 
   /** The end of a long list must not stay under the bar of the car: the content ends where the visible screen does. */

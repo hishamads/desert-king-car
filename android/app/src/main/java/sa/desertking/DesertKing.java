@@ -111,6 +111,7 @@ public final class DesertKing
         FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
     lp.topMargin = dp(22); // Between the system's status bar and the card of the way back.
     root.addView(mCredit, lp);
+    Sides.keepBelowBar(mCredit, 0, true);
     sCurrent = this;
 
     mGuide = new PathGuide(activity, root);
@@ -624,7 +625,7 @@ public final class DesertKing
   // ---------------------------------------------------------------- saved tracks and places
 
   /** «اتبع المسار» on the card of a saved track. */
-  public static void followTrack(@NonNull Activity a, long trackId, @NonNull String name)
+  public static void followTrack(@NonNull Activity a, long trackId, @NonNull String name, @NonNull Runnable started)
   {
     final double[] p = BookmarkManager.nativeGetTrackPoints(trackId);
     final List<double[]> pts = new ArrayList<>();
@@ -634,13 +635,17 @@ public final class DesertKing
         .setTitle(name)
         .setPositiveButton("من البداية للنهاية",
                            (d, w) -> {
-                             if (sCurrent != null)
-                               sCurrent.guide("〰 " + name, pts, false);
+                             if (sCurrent == null)
+                               return;
+                             started.run(); // The card of the track would cover the way.
+                             sCurrent.guide("〰 " + name, pts, false);
                            })
         .setNegativeButton("من النهاية للبداية",
                            (d, w) -> {
-                             if (sCurrent != null)
-                               sCurrent.guide("🔙 " + name, pts, true);
+                             if (sCurrent == null)
+                               return;
+                             started.run(); // The card of the track would cover the way.
+                             sCurrent.guide("🔙 " + name, pts, true);
                            })
         .show();
   }

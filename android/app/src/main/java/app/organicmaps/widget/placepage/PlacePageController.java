@@ -471,7 +471,17 @@ public class PlacePageController
   private int calculatePeekHeight()
   {
     if (mMapObject != null && mMapObject.getOpeningMode() == MapObject.OPENING_MODE_PREVIEW_PLUS)
-      return (int) (mCoordinator.getHeight() * PREVIEW_PLUS_RATIO);
+    {
+      final int part = (int) (mCoordinator.getHeight() * PREVIEW_PLUS_RATIO);
+      // In the car the card stands beside the map, not over it: a track is shown to the end of its picture of heights,
+      // not cut in the middle of it.
+      if (!mMapObject.isTrack() || !sa.desertking.Sides.isWide(requireContext()) || mFrameHeight == 0)
+        return part;
+      final Insets bars = mCurrentWindowInsets == null
+                            ? Insets.NONE
+                            : mCurrentWindowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+      return Math.max(part, Math.min(mFrameHeight, mCoordinator.getHeight() - bars.top - bars.bottom));
+    }
     return mPreviewHeight + mButtonsHeight;
   }
 
@@ -530,7 +540,8 @@ public class PlacePageController
     case TRACK_FOLLOW ->
     {
       if (mMapObject != null && mMapObject.isTrack())
-        sa.desertking.DesertKing.followTrack(requireActivity(), ((Track) mMapObject).getTrackId(), mMapObject.getTitle());
+        sa.desertking.DesertKing.followTrack(requireActivity(), ((Track) mMapObject).getTrackId(), mMapObject.getTitle(),
+                                             this::close);
     }
     case BACK -> onBackBtnClicked();
     case ROUTE_FROM -> onRouteFromBtnClicked();
