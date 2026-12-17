@@ -19,7 +19,8 @@ jobs:
           for id in $(gh run list -w build-car.yml -L 10 --json databaseId -q '.[].databaseId'); do
             gh run download "$id" -n DesertKingCar && break
           done
-          ls -la DesertKingCar.apk
+          gh release download b47 -p '*.apk' -O old.apk
+          ls -la *.apk
       - run: pip install uiautomator2 grpcio pillow --break-system-packages
       - name: Enable KVM
         run: |
@@ -34,14 +35,14 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -skin 1920x1080 -grpc 8554
-          script: adb shell wm density 160 && python3 tools/car/smoke.py DesertKingCar.apk shots
+          script: adb shell wm density 160 && OLD=old.apk python3 tools/car/update.py DesertKingCar.apk shots
       - uses: actions/upload-artifact@v6
         if: always()
         with: { name: shots, path: shots }
       - name: Keep the pictures of the last try in the «shots» branch
         if: always() && hashFiles('shots/*.png') != ''
         run: |
-          cd shots && git init -q -b shots && git add -A
+          cd shots && git init -q -b shots-update && git add -A
           git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Try of build ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-update
 
