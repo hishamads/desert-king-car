@@ -88,7 +88,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
       return true;
     }
 
-    mTtsLangInfo.setSummary(R.string.prefs_languages_information);
+    mTtsLangInfo.setSummary(R.string.dk_voice_hint);
     mTtsPrefLanguages.setVisible(true);
     mTtsPrefStreetNames.setVisible(true);
     mTtsVolume.setVisible(true);
@@ -151,6 +151,8 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     mTtsPrefEnabled = getPreference(getString(R.string.pref_tts_enabled));
     mTtsPrefLanguages = getPreference(getString(R.string.pref_tts_language));
     mTtsPrefStreetNames = findPreference(getString(R.string.pref_tts_street_names));
+    // The setting is kept elsewhere; without this the switch showed «off» while the names were spoken.
+    mTtsPrefStreetNames.setChecked(Config.TTS.getAnnounceStreets());
     mTtsLangInfo = getPreference(getString(R.string.pref_tts_info));
 
     Preference mTtsOpenSystemSettings = getPreference(getString(R.string.pref_tts_open_system_settings));
@@ -302,7 +304,7 @@ public class VoiceInstructionsSettingsFragment extends BaseXmlSettingsFragment
     }
 
     final boolean enabled = TtsPlayer.isEnabled();
-    mTtsLangInfo.setSummary(enabled ? R.string.prefs_languages_information : R.string.prefs_languages_information_off);
+    mTtsLangInfo.setSummary(enabled ? R.string.dk_voice_hint : R.string.prefs_languages_information_off);
 
     final CharSequence[] entries = new CharSequence[languages.size()];
     final CharSequence[] values = new CharSequence[languages.size()];

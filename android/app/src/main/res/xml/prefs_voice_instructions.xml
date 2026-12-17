@@ -48,7 +48,7 @@
       android:key="@string/pref_tts_info"
       android:persistent="false"
       android:selectable="false"
-      android:summary="@string/prefs_languages_information"
+      android:summary="@string/dk_voice_hint"
       app:iconSpaceReserved="false" />
   <Preference
       android:enabled="true"
