@@ -556,15 +556,15 @@ void DrawTrackName(ref_ptr<dp::GraphicsContext> context, TileKey const & tileKey
   params.m_auxTextLanguageIndex = localisation::kUnsupportedLanguageIndex;
   params.m_baseGtoPScale = 1.0 / GetScreenScale(tileKey.m_zoomLevel);
 
-  // The colour of the line itself, made dark enough to be read on white, or light enough on black.
+  // The name lies on the line: only a hint of its colour, far darker by day and far lighter by night, or it is lost.
   bool const dark = MapStyleIsDark(GetStyleReader().GetCurrentStyle());
   dp::Color const c = line.m_layers.front().m_color;
   double const light = (0.3 * c.GetRed() + 0.59 * c.GetGreen() + 0.11 * c.GetBlue()) / 255.0;
   auto const shade = [&](uint8_t v) -> uint8_t
   {
     if (dark)
-      return static_cast<uint8_t>(light < 0.6 ? v + (255 - v) * (0.6 - light) : v);
-    return static_cast<uint8_t>(light > 0.35 ? v * 0.35 / light : v);
+      return static_cast<uint8_t>(v + (255 - v) * 0.75);
+    return static_cast<uint8_t>(light > 0.2 ? v * 0.2 / light : v);
   };
   params.m_textFont.m_color = dp::Color(shade(c.GetRed()), shade(c.GetGreen()), shade(c.GetBlue()), 255);
   params.m_textFont.m_outlineColor = dark ? dp::Color(0, 0, 0, 230) : dp::Color(255, 255, 255, 240);

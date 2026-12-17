@@ -383,14 +383,15 @@ public final class TrackLook extends LinearLayout
       if (!mName.isEmpty() && isNamedOnMap())
       {
         mPaint.setPathEffect(null);
-        mPaint.setTextSize(dp(14));
+        mPaint.setTextSize(dp(19));
+        mPaint.setFakeBoldText(true);
         mPaint.setTextAlign(Paint.Align.CENTER);
         final PathMeasure m = new PathMeasure(mPath, false);
         final float[] at = new float[2];
         m.getPosTan(m.getLength() / 2, at, null);
-        final float y = at[1] + dp(5);
+        final float y = at[1] + dp(6);
         mPaint.setStyle(Paint.Style.STROKE);
-        mPaint.setStrokeWidth(dp(4));
+        mPaint.setStrokeWidth(dp(6));
         mPaint.setColor(dark ? Color.BLACK : Color.WHITE);
         g.drawText(mName, at[0], y, mPaint);
         mPaint.setStyle(Paint.Style.FILL);
@@ -407,8 +408,7 @@ public final class TrackLook extends LinearLayout
     final double light = (0.3 * Color.red(c) + 0.59 * Color.green(c) + 0.11 * Color.blue(c)) / 255;
     final int[] v = {Color.red(c), Color.green(c), Color.blue(c)};
     for (int i = 0; i < 3; i++)
-      v[i] = (int) (dark ? (light < 0.6 ? v[i] + (255 - v[i]) * (0.6 - light) : v[i])
-                         : (light > 0.35 ? v[i] * 0.35 / light : v[i]));
+      v[i] = (int) (dark ? v[i] + (255 - v[i]) * 0.75 : light > 0.2 ? v[i] * 0.2 / light : v[i]);
     return Color.rgb(v[0], v[1], v[2]);
   }
 

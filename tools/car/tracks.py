@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The tracks: recorded, saved, their line changed, named on the map, hidden and shown. Usage as smoke.py."""
 import io
+import math
 import subprocess
 from pathlib import Path
 
