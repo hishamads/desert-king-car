@@ -617,13 +617,14 @@ time.sleep(4)
 menu("الإعدادات")
 tap("القيادة")
 time.sleep(1)
-for item in ("السرعة على الخريطة", "تنبيه تجاوز سرعة الطريق", "اتجاه الخريطة"):
+for item in ("اتجاه الخريطة", "السرعة على الخريطة", "تنبيه تجاوز سرعة الطريق"):
     if not find(item, 2):
         sh("input swipe 960 900 960 400 300")
         time.sleep(1)
     expect(item, 4)
 shot("settings-navigation")
-sh("input swipe 960 300 960 900 300")
+for _ in range(3):
+    sh("input swipe 960 300 960 900 300")
 time.sleep(1)
 tap_below("حجم الأيقونات والأزرار")
 time.sleep(1)
