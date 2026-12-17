@@ -38,6 +38,7 @@ def bounds(name):
 
 
 def open_track():
+    to_map()
     tap_id("btn_bookmarks")
     time.sleep(3)
     tap("أماكني", 6, required=False) or tap("My Places", 3, required=False)
@@ -46,7 +47,8 @@ def open_track():
 
 def to_map():
     for _ in range(4):
-        if bounds("btn_bookmarks"):
+        # The buttons of the map are still there below the card of a place.
+        if bounds("btn_bookmarks") and not bounds("pp_buttons_layout") and not find("من البداية للنهاية", 0.1):
             return
         sh("input keyevent BACK")
         time.sleep(2)
@@ -57,8 +59,8 @@ def to_map():
 def record(lat, lon, turn):
     menu("سجل مسار")
     time.sleep(3)
-    for i in range(22):
-        fix(lat + i * 0.00025, lon + turn * math.sin(i / 4) * 0.0015)
+    for i in range(30):
+        fix(lat + i * 0.0006, lon + turn * math.sin(i / 8) * 0.004)
         time.sleep(1.1)
 
 
@@ -89,6 +91,7 @@ time.sleep(3)
 shot("saved")
 
 # The list, with the date.
+to_map()
 tap_id("btn_bookmarks")
 time.sleep(3)
 shot("lists")
@@ -124,12 +127,8 @@ check("the bars of any colour", bars is not None)
 tap_id("save")
 time.sleep(4)
 shot("track-dots")
-for _ in range(2):
-    sh("input keyevent BACK")
-    time.sleep(2)
-sh(f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
-time.sleep(4)
-view(26.3969, 50.1528, 16)
+to_map()
+view(26.4020, 50.1528, 16)
 time.sleep(5)
 shot("map-dots-name")
 before = Image.open(OUT / f"{count:02d}-map-dots-name.png").convert("RGB")
@@ -160,13 +159,15 @@ def differ(a, b):
 print("pixels: hidden", differ(before, hidden), "again", differ(hidden, again))
 check("the tracks go from the map", differ(before, hidden) > 1500)
 check("the tracks come back", differ(hidden, again) > 1500)
-view(26.3969, 50.1528, 13)
+view(26.4020, 50.1528, 13)
 time.sleep(4)
 shot("map-z13")
 
 # In the search, with the restaurants and the hotels.
 tap_id("btn_search")
 time.sleep(3)
+tap("التصنيفات")
+time.sleep(2)
 shot("search")
 check("the switch in the search", find("مساراتي", 4) is not None)
 

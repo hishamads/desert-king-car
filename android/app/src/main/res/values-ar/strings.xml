@@ -800,11 +800,11 @@
     <!-- Prompt for stopping a track recording. -->
     <string name="stop_track_recording">أوقِف تسجيل المسار</string>
     <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="stop_without_saving">التوقف بدون حفظ</string>
+    <string name="stop_without_saving">لا تحفظ</string>
     <!-- Title for the "Stop Without Saving" action for the alert when saving a track recording. -->
-    <string name="continue_recording">استمر التسجيل</string>
+    <string name="continue_recording">أكمل التسجيل</string>
     <!-- Title for the alert when saving a track recording. -->
-    <string name="track_recording_alert_title">حفظ إلى المفضلة؟</string>
+    <string name="track_recording_alert_title">حفظ المسار؟</string>
     <!-- Message for the toast when saving the track recording is finished but nothing to save. -->
     <string name="track_recording_toast_nothing_to_save">المسار فارغ - لا يوجد شيء للحفظ</string>
     <!-- Error message when there are no File Manager apps installed to select a folder when importing Bookmarks and Tracks -->
