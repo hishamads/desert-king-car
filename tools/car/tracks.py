@@ -59,9 +59,9 @@ def to_map():
 def record(lat, lon, turn):
     menu("سجل مسار")
     time.sleep(3)
-    for i in range(30):
-        fix(lat + i * 0.0006, lon + turn * math.sin(i / 8) * 0.004)
-        time.sleep(1.1)
+    for i in range(80):  # some twenty metres a second: what is faster is not believed
+        fix(lat + i * 0.00018, lon + turn * math.sin(i / 25) * 0.002)
+        time.sleep(1)
 
 
 # How the new ones are drawn: the first colour of the list is another for each, the next is chosen here.
