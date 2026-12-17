@@ -5,7 +5,7 @@
   xmlns:tools="http://schemas.android.com/tools"
   android:id="@+id/rl__bookmark_details"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
+  android:layout_height="wrap_content"
   android:background="?appBackground"
   android:padding="@dimen/margin_half">
   <LinearLayout
@@ -85,13 +85,33 @@
       android:padding="@dimen/margin_half"
       tools:src="@drawable/ic_bookmark_none" />
   </RelativeLayout>
+  <FrameLayout
+    android:id="@+id/dk_track_look"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_below="@id/rl__bookmark_set"
+    android:layout_marginStart="@dimen/margin_half"
+    android:layout_marginEnd="@dimen/margin_half"
+    android:layout_marginTop="@dimen/margin_half"
+    android:visibility="gone" />
+  <com.google.android.material.textview.MaterialTextView
+    android:id="@+id/dk_track_date"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_below="@id/dk_track_look"
+    android:layout_marginStart="@dimen/margin_half_plus"
+    android:layout_marginEnd="@dimen/margin_half_plus"
+    android:layout_marginTop="@dimen/margin_base"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/MwmTextAppearance.Body3"
+    android:visibility="gone" />
   <com.google.android.material.textfield.TextInputLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="@dimen/margin_base"
     android:layout_marginEnd="@dimen/margin_half"
     android:layout_marginStart="@dimen/margin_half"
-    android:layout_below="@id/rl__bookmark_set"
+    android:layout_below="@id/dk_track_date"
     android:hint="@string/placepage_personal_notes_hint"
     android:textColorHint="?android:textColorSecondary">
 

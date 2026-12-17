@@ -3,12 +3,40 @@ package app.organicmaps.sdk.maplayer;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import app.organicmaps.sdk.Framework;
+import app.organicmaps.sdk.bookmarks.data.BookmarkManager;
 import app.organicmaps.sdk.maplayer.isolines.IsolinesManager;
 import app.organicmaps.sdk.maplayer.subway.SubwayManager;
 import app.organicmaps.sdk.maplayer.traffic.TrafficManager;
 
 public enum Mode
 {
+  TRACKS {
+    @Override
+    public boolean isEnabled(@NonNull Context context)
+    {
+      return (BookmarkManager.nativeGetTracksShown() & 1) != 0;
+    }
+
+    @Override
+    public void setEnabled(@NonNull Context context, boolean isEnabled)
+    {
+      BookmarkManager.nativeSetTracksShown(isEnabled, (BookmarkManager.nativeGetTracksShown() & 2) != 0);
+    }
+  },
+  TRACK_NAMES {
+    @Override
+    public boolean isEnabled(@NonNull Context context)
+    {
+      return BookmarkManager.nativeGetTracksShown() == 3;
+    }
+
+    @Override
+    public void setEnabled(@NonNull Context context, boolean isEnabled)
+    {
+      // Names without their lines say nothing.
+      BookmarkManager.nativeSetTracksShown(isEnabled || TRACKS.isEnabled(context), isEnabled);
+    }
+  },
   SATELLITE {
     @Override
     public boolean isEnabled(@NonNull Context context)

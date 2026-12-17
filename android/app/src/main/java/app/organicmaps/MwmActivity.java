@@ -334,6 +334,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
     else if (trackId != -1)
     {
       Objects.requireNonNull(BookmarkManager.INSTANCE.getTrack(trackId));
+      sa.desertking.TrackLook.makeSeen(this);
       Framework.nativeShowTrackRect(trackId);
       return;
     }
@@ -2570,7 +2571,7 @@ public class MwmActivity extends BaseMwmFragmentActivity
   private void saveAndStopTrackRecording()
   {
     if (!TrackRecorder.nativeIsTrackRecordingEmpty())
-      TrackRecorder.nativeSaveTrackRecordingWithName("");
+      TrackRecorder.nativeSaveTrackRecordingWithName(sa.desertking.TrackLook.newName());
     TrackRecorder.nativeStopTrackRecording();
     stopTrackRecording();
   }

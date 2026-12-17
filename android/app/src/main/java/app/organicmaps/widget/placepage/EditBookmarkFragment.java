@@ -67,6 +67,8 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
   private Track mTrack;
   private int mType;
   private int mColor = -1;
+  @Nullable
+  private sa.desertking.TrackLook mLook;
 
   public interface EditBookmarkListener
   {
@@ -136,6 +138,8 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
       public void onTextChanged(CharSequence charSequence, int i, int i1, int i2)
       {
         clearNameBtn.setEndIconVisible(charSequence.length() > 0);
+        if (mLook != null)
+          mLook.setName(charSequence);
       }
 
       @Override
@@ -175,10 +179,34 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
       mColor = mTrack.getColor();
       if (savedInstanceState != null)
         mColor = savedInstanceState.getInt(STATE_COLOR, mColor);
+      addLook(view, id, savedInstanceState);
       refreshTrack();
     }
     }
     initToolbar(view);
+  }
+
+  /** The colour, the kind and the width of the line, with a picture of it; and when the track was recorded. */
+  private void addLook(@NonNull View view, long id, @Nullable Bundle state)
+  {
+    final long[] line = BookmarkManager.nativeGetTrackLine(id);
+    mLook = new sa.desertking.TrackLook(requireContext(), state == null ? (int) line[0] : state.getInt("dk_style"),
+                                        state == null ? (int) line[1] : state.getInt("dk_width"), mColor, false);
+    mLook.setName(mTrack.getName());
+    mLook.setListener(color -> {
+      mColor = color;
+      refreshTrackColor();
+    });
+    final ViewGroup place = view.findViewById(R.id.dk_track_look);
+    place.addView(mLook);
+    UiUtils.show(place);
+    // The same colours are in the row below the picture.
+    UiUtils.hide(mIvColor);
+
+    final String date = sa.desertking.TrackLook.recordedAt(id);
+    final MaterialTextView when = view.findViewById(R.id.dk_track_date);
+    when.setText("سُجّل: " + date);
+    UiUtils.showIf(!date.isEmpty(), when);
   }
 
   @Override
@@ -223,6 +251,9 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
     MaterialToolbar toolbar = view.findViewById(R.id.toolbar);
 
     ViewCompat.setOnApplyWindowInsetsListener(toolbar, PaddingInsetsListener.excludeBottom());
+    final View scroll = view.findViewById(R.id.dk_scroll);
+    ViewCompat.setOnApplyWindowInsetsListener(
+        scroll, new app.organicmaps.util.WindowInsetUtils.ScrollableContentInsetsListener(scroll));
 
     final ShapeableImageView imageView = toolbar.findViewById(R.id.save);
     switch (mType)
@@ -272,6 +303,12 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
       BookmarkManager.INSTANCE.notifyCategoryChanging(mTrack, mBookmarkCategory.getId());
     BookmarkManager.INSTANCE.notifyParametersUpdating(mTrack, mEtName.getText().toString(), mColor,
                                                       mEtDescription.getText().toString());
+    if (mLook != null)
+    {
+      final long[] line = BookmarkManager.nativeGetTrackLine(mTrack.getTrackId());
+      if (line[0] != mLook.style() || line[1] != mLook.width())
+        BookmarkManager.nativeSetTrackLine(mTrack.getTrackId(), mLook.style(), mLook.width());
+    }
     if (mListener != null)
       mListener.onBookmarkSaved(mTrack.getTrackId(), movedFromCategory);
     dismiss();
@@ -284,6 +321,11 @@ public class EditBookmarkFragment extends DialogFragment implements View.OnClick
     outState.putParcelable(STATE_ICON, mIcon);
     outState.putParcelable(STATE_BOOKMARK_CATEGORY, mBookmarkCategory);
     outState.putInt(STATE_COLOR, mColor);
+    if (mLook != null)
+    {
+      outState.putInt("dk_style", mLook.style());
+      outState.putInt("dk_width", mLook.width());
+    }
   }
 
   @Override

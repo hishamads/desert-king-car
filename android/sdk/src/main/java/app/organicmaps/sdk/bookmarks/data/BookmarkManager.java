@@ -684,6 +684,23 @@ public enum BookmarkManager {
     nativeSetTrackParams(trackId, name, color, descr);
   }
 
+  /** Style (0 solid, 1 dashes, 2 dots), width in pixels, and when it was recorded: seconds or 0. */
+  @NonNull
+  public static native long[] nativeGetTrackLine(long trackId);
+
+  public static native void nativeSetTrackLine(long trackId, int style, int width);
+
+  public static native void nativeSetTracksShown(boolean shown, boolean named);
+
+  /** Bits: 1 - the tracks are on the map, 2 - with their names. */
+  public static native int nativeGetTracksShown();
+
+  /** How new tracks and the one being recorded are drawn: style, width, colour (0 - another for each). */
+  @NonNull
+  public static native int[] nativeGetNewTrackLine();
+
+  public static native void nativeSetNewTrackLine(int style, int width, int color);
+
   public void changeTrackColor(@IntRange(from = 0) long trackId, int color)
   {
     nativeChangeTrackColor(trackId, color);

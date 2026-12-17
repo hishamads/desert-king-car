@@ -150,4 +150,8 @@
     <item>engine</item>
     <item>net</item>
   </string-array>
+  <string name="dk_tracks" translatable="false">مساراتي</string>
+  <string name="dk_track_names" translatable="false">أسماء المسارات</string>
+  <string name="dk_new_tracks" translatable="false">شكل المسارات الجديدة</string>
+  <string name="dk_new_tracks_summary" translatable="false">لون الخط ونوعه وسماكته، أثناء التسجيل وبعد الحفظ</string>
 </resources>

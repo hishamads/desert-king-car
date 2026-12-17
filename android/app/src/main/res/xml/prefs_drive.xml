@@ -59,6 +59,12 @@
       android:widgetLayout="@layout/preference_switch"
       app:icon="@drawable/ic_dk_record"
       app:singleLineTitle="false" />
+    <Preference
+      android:key="dk_new_tracks"
+      android:title="@string/dk_new_tracks"
+      android:summary="@string/dk_new_tracks_summary"
+      app:icon="@drawable/ic_dk_track_look"
+      app:singleLineTitle="false" />
   </androidx.preference.PreferenceCategory>
   <androidx.preference.PreferenceCategory android:title="@string/dk_head_speed">
     <SwitchPreferenceCompat

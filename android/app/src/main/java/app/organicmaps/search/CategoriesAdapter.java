@@ -123,13 +123,19 @@ class CategoriesAdapter extends RecyclerView.Adapter<CategoriesAdapter.ViewHolde
   @Override
   public void onBindViewHolder(ViewHolder holder, int position)
   {
-    holder.setTextAndIcon(mCategoryResIds[position], mIconResIds[position], mInflater.getContext());
+    if (position == 0)
+    {
+      final boolean on = app.organicmaps.sdk.maplayer.Mode.TRACKS.isEnabled(mInflater.getContext());
+      holder.setTracks(on);
+      return;
+    }
+    holder.setTextAndIcon(mCategoryResIds[position - 1], mIconResIds[position - 1], mInflater.getContext());
   }
 
   @Override
   public int getItemCount()
   {
-    return mCategoryResIds.length;
+    return mCategoryResIds.length + 1; // «مساراتي» before them
   }
 
   class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener
@@ -184,7 +190,14 @@ class CategoriesAdapter extends RecyclerView.Adapter<CategoriesAdapter.ViewHolde
     @Override
     public final void onClick(View v)
     {
-      final int position = getBindingAdapterPosition();
+      final int position = getBindingAdapterPosition() - 1;
+      if (position < 0)
+      {
+        final app.organicmaps.sdk.maplayer.Mode tracks = app.organicmaps.sdk.maplayer.Mode.TRACKS;
+        tracks.setEnabled(v.getContext(), !tracks.isEnabled(v.getContext()));
+        notifyItemChanged(0);
+        return;
+      }
 
       @StringRes
       final int categoryId = mCategoryResIds[position];
@@ -197,8 +210,17 @@ class CategoriesAdapter extends RecyclerView.Adapter<CategoriesAdapter.ViewHolde
         mListener.onSearchCategorySelected(getEnglishString(categoryId) + " " /*, "en"*/);
     }
 
+    void setTracks(boolean on)
+    {
+      mTitle.setText(on ? "مساراتي: ظاهرة" : "مساراتي: مخفية");
+      mIcon.setImageResource(R.drawable.ic_layers_dk_tracks);
+      mIcon.setAlpha(on ? 1f : 0.4f);
+      mView.setSelected(on);
+    }
+
     void setTextAndIcon(@StringRes int textResId, @DrawableRes int iconResId, Context context)
     {
+      mIcon.setAlpha(1f);
       mTitle.setText(textResId);
       mIcon.setImageDrawable(ContextCompat.getDrawable(context, iconResId));
     }

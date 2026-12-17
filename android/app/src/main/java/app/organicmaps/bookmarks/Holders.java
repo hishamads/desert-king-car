@@ -419,11 +419,10 @@ public class Holders
       final long trackId = sectionsDataSource.getTrackId(position);
       Track track = BookmarkManager.INSTANCE.getTrack(trackId);
       mName.setText(track.getName());
-      mDistance.setText(new StringBuilder()
-                            .append(mDistance.getContext().getString(R.string.length))
-                            .append(" ")
-                            .append(track.getLength().toString(mDistance.getContext()))
-                            .toString());
+      final String date = sa.desertking.TrackLook.recordedAt(trackId);
+      mDistance.setText(mDistance.getContext().getString(R.string.length) + " "
+                        + track.getLength().toString(mDistance.getContext())
+                        + (date.isEmpty() ? "" : "  ·  " + date));
       Drawable circle =
           Graphics.drawCircle(track.getColor(), R.dimen.track_circle_size, mIcon.getContext().getResources());
       mIcon.setImageDrawable(circle);

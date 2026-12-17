@@ -9,6 +9,8 @@ public class LayersUtils
   public static List<Mode> getAvailableLayers()
   {
     List<Mode> availableLayers = new ArrayList<>();
+    availableLayers.add(Mode.TRACKS);
+    availableLayers.add(Mode.TRACK_NAMES);
     availableLayers.add(Mode.SATELLITE);
     availableLayers.add(Mode.OUTDOORS);
     availableLayers.add(Mode.ISOLINES);

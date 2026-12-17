@@ -817,6 +817,58 @@ JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_n
                          static_cast<kml::MarkGroupId>(newCat));
 }
 
+// {style, width in pixels, when it was recorded: seconds or 0}
+JNIEXPORT jlongArray JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTrackLine(JNIEnv * env, jclass, jlong trackId)
+{
+  jlong line[3] = {0, 5, 0};
+  if (auto const * track = frm()->GetBookmarkManager().GetTrack(static_cast<kml::TrackId>(trackId)))
+  {
+    line[0] = static_cast<jlong>(track->GetStyle());
+    line[1] = static_cast<jlong>(std::lround(track->GetWidth(0)));
+    line[2] = static_cast<jlong>(track->GetRecordedAt());
+  }
+  jlongArray result = env->NewLongArray(3);
+  env->SetLongArrayRegion(result, 0, 3, line);
+  return result;
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetTrackLine(JNIEnv *, jclass, jlong trackId, jint style, jint width)
+{
+  frm()->GetBookmarkManager().GetEditSession().ChangeTrackLine(static_cast<kml::TrackId>(trackId),
+                                                               static_cast<Track::Style>(style), width);
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetTracksShown(JNIEnv *, jclass, jboolean shown, jboolean named)
+{
+  frm()->GetBookmarkManager().SetTracksShown(shown, named);
+}
+
+// 1 - on the map, 2 - with the names
+JNIEXPORT jint JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetTracksShown(JNIEnv *, jclass)
+{
+  return (Track::ms_shown ? 1 : 0) | (Track::ms_named ? 2 : 0);
+}
+
+// {style, width, colour as ARGB or 0}
+JNIEXPORT jintArray JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeGetNewTrackLine(JNIEnv * env, jclass)
+{
+  auto const line = BookmarkManager::GetNewTrack();
+  jint const values[3] = {static_cast<jint>(line.m_style), static_cast<jint>(std::lround(line.m_width)),
+                          line.m_rgba == 0 ? 0 : static_cast<jint>(dp::Color(line.m_rgba).GetARGB())};
+  jintArray result = env->NewIntArray(3);
+  env->SetIntArrayRegion(result, 0, 3, values);
+  return result;
+}
+
+JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeSetNewTrackLine(JNIEnv *, jclass, jint style, jint width, jint color)
+{
+  BookmarkManager::NewTrack line;
+  line.m_style = static_cast<Track::Style>(style);
+  line.m_width = width;
+  line.m_rgba = color == 0 ? 0 : static_cast<uint32_t>(shift(color, 8) + ExtractByte(color, 3));
+  BookmarkManager::SetNewTrack(line);
+}
+
 JNIEXPORT void JNICALL Java_app_organicmaps_sdk_bookmarks_data_BookmarkManager_nativeChangeTrackColor(JNIEnv *, jclass,
                                                                                                       jlong trackId,
                                                                                                       jint color)

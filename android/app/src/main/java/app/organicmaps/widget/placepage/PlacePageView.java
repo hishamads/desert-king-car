@@ -465,6 +465,9 @@ public class PlacePageView extends Fragment
     {
       UiUtils.hide(mTvSubtitle);
       UiUtils.hide(mAvDirection, mTvDistance);
+      final String date = sa.desertking.TrackLook.recordedAt(((Track) mMapObject).getTrackId());
+      UiUtils.showIf(!date.isEmpty(), mTvElevation);
+      mTvElevation.setText("سُجّل: " + date);
     }
   }
 

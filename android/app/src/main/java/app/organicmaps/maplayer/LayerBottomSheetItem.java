@@ -37,6 +37,16 @@ public class LayerBottomSheetItem
     @StringRes
     int buttonTextResource = switch (mode)
     {
+      case TRACKS ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_tracks;
+        yield R.string.dk_tracks;
+      }
+      case TRACK_NAMES ->
+      {
+        drawableResId = R.drawable.ic_layers_dk_track_names;
+        yield R.string.dk_track_names;
+      }
       case SATELLITE ->
       {
         drawableResId = R.drawable.ic_layers_satellite;

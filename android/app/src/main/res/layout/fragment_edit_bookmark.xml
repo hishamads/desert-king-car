@@ -23,11 +23,12 @@
         android:scaleType="centerInside"
         android:contentDescription="@string/save" />
   </com.google.android.material.appbar.MaterialToolbar>
-  <FrameLayout
-    style="@style/MwmWidget.FrameLayout.Elevation"
+  <androidx.core.widget.NestedScrollView
+    android:id="@+id/dk_scroll"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
     android:layout_below="@id/toolbar">
     <include layout="@layout/edit_bookmark_common" />
-  </FrameLayout>
+  </androidx.core.widget.NestedScrollView>
 </RelativeLayout>

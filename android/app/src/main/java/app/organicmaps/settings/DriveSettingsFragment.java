@@ -67,6 +67,10 @@ public class DriveSettingsFragment extends BaseXmlSettingsFragment
       Framework.nativeSetMapDirection(Integer.parseInt((String) v));
       return true;
     });
+    getPreference("dk_new_tracks").setOnPreferenceClickListener(p -> {
+      sa.desertking.TrackLook.editNew(requireContext());
+      return true;
+    });
     final TwoStatePreference quiet = getPreference("dk_quiet");
     quiet.setChecked(sa.desertking.QuietMap.isOn(requireContext()));
     quiet.setOnPreferenceChangeListener((p, on) -> {
