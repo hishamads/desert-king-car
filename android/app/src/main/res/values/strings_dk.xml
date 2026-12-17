@@ -168,4 +168,5 @@
     <item>26</item>
   </string-array>
   <string name="dk_voice_hint" translatable="false">لا تسمع شيئًا؟ ارفع صوت الوسائط في السيارة ثم اضغط «جرّب الصوت»، أو غيّر «من يتكلم».</string>
+  <string name="dk_head_tracks" translatable="false">المسارات</string>
 </resources>

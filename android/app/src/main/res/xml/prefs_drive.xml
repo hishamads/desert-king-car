@@ -51,6 +51,8 @@
       android:title="@string/dk_direction"
       app:icon="@drawable/ic_dk_heading"
       app:singleLineTitle="false" />
+  </androidx.preference.PreferenceCategory>
+  <androidx.preference.PreferenceCategory android:title="@string/dk_head_tracks">
     <SwitchPreferenceCompat
       android:key="dk_record_on_map"
       android:persistent="false"
