@@ -187,7 +187,7 @@ public final class TrackLook extends LinearLayout
     final TextView t = new TextView(getContext());
     t.setText(s);
     t.setTextSize(14);
-    t.setTextColor(ThemeUtils.getColor(getContext(), android.R.attr.textColorSecondary));
+    t.setTextColor(textColor(getContext(), android.R.attr.textColorSecondary));
     t.setPadding(0, dp(10), 0, dp(4));
     return t;
   }
@@ -217,6 +217,14 @@ public final class TrackLook extends LinearLayout
     p.setPathEffect(style == 0   ? null
                     : style == 1 ? new DashPathEffect(new float[] {width * 3, width * 2}, 0)
                                  : new DashPathEffect(new float[] {0.01f, width * 1.75f}, 0));
+  }
+
+  private static int textColor(@NonNull Context c, int attr)
+  {
+    final android.content.res.TypedArray a = c.obtainStyledAttributes(new int[] {attr});
+    final int color = a.getColor(0, Color.GRAY);
+    a.recycle();
+    return color;
   }
 
   private static boolean isDark(@NonNull Context c)
@@ -355,7 +363,7 @@ public final class TrackLook extends LinearLayout
     protected void onDraw(@NonNull Canvas g)
     {
       final float w = getWidth(), h = getHeight();
-      final int text = ThemeUtils.getColor(getContext(), android.R.attr.textColorPrimary);
+      final int text = textColor(getContext(), android.R.attr.textColorPrimary);
       mPaint.setShader(null);
       mPaint.setPathEffect(null);
       if (mKind == 0)
